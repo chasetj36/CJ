@@ -1,0 +1,362 @@
+/* ==========================================================================
+   绩枢 · 原型外壳与页面渲染
+   --------------------------------------------------------------------------
+   侧栏与各页数据区由本文件生成，页面本身只保留结构骨架。
+   接入后端时只需把 render 函数里的 MOCK 换成接口返回，DOM 结构不用改。
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  var MOCK = window.MOCK || {};
+
+  /* ------------------------------------------------------------- 图标 */
+
+  var ICON = {
+    home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/></svg>',
+    folder: '<svg viewBox="0 0 24 24"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h4l2 2.5h7A1.5 1.5 0 0 1 20 10v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7.5Z"/></svg>',
+    book: '<svg viewBox="0 0 24 24"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5V5.5Z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v2H6.5"/></svg>',
+    layout: '<svg viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M4 9.5h16M10 9.5v10"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M7 19.5a5 5 0 0 1 10 0"/></svg>',
+    gear: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.9"/><circle cx="15" cy="12" r="1.9"/><circle cx="9" cy="17" r="1.9"/></svg>',
+    exit: '<svg viewBox="0 0 24 24"><path d="M14 5.5H6.5A1.5 1.5 0 0 0 5 7v10a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M16 8.5 19.5 12 16 15.5M9.5 12h10"/></svg>',
+    grid: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="6.5" height="6" rx="1.2"/><rect x="13.5" y="5" width="6.5" height="6" rx="1.2"/><rect x="4" y="13" width="6.5" height="6" rx="1.2"/><rect x="13.5" y="13" width="6.5" height="6" rx="1.2"/></svg>',
+    db: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6.8" rx="7" ry="2.8"/><path d="M5 6.8v10.4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.8"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg>',
+    bars: '<svg viewBox="0 0 24 24"><path d="M6 19v-6M12 19V8M18 19v-8"/><path d="M4 19h16"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>',
+    pencil: '<svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M5.5 7.5h13M9.5 7.5V5.5h5v2M7.5 7.5 8.3 19h7.4l.8-11.5"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg>'
+  };
+
+  var NAV = {
+    teacher: [
+      { key: 'dashboard', href: 'dashboard.html', label: '教师看板', icon: 'home' },
+      { key: 'classes', href: 'classes.html', label: '班级目录', icon: 'folder' },
+      { key: 'courses', href: 'courses.html', label: '我的课程', icon: 'book' },
+      { key: 'workspace', href: 'workspace.html', label: '课程工作台', icon: 'layout' }
+    ],
+    student: [
+      { key: 'my-grades', href: 'my-grades.html', label: '我的课程与成绩', icon: 'book' },
+      { key: 'profile', href: 'profile.html', label: '个人信息', icon: 'user' },
+      { key: 'account', href: 'account.html', label: '账号设置', icon: 'gear' }
+    ]
+  };
+
+  /* ------------------------------------------------------------- 工具 */
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function chip(status, text) {
+    var cls = status === 'confirmed' ? 'chip-done' : 'chip-draft';
+    return '<span class="chip ' + cls + '">' + esc(text) + '</span>';
+  }
+
+  function donut(p) {
+    var full = p >= 100 ? ' is-full' : '';
+    return '<div class="donut' + full + '" style="--p:' + p + '"><span>' + p + '%</span></div>';
+  }
+
+  function avatarSq(glyph) {
+    return '<span class="avatar-sq">' + (ICON[glyph] || ICON.grid) + '</span>';
+  }
+
+  function filled(rows, fn) {
+    return rows.map(fn).join('');
+  }
+
+  /* ------------------------------------------------------------- 外壳 */
+
+  function mountShell() {
+    var shell = $('.shell');
+    if (!shell) return;
+
+    var role = document.body.dataset.role;
+    var active = document.body.dataset.nav;
+    var items = NAV[role] || [];
+    var me = role === 'teacher' ? MOCK.teacher : MOCK.student;
+    if (!me) return;
+
+    var navHtml = filled(items, function (it) {
+      return '<a class="nav-item' + (it.key === active ? ' is-active' : '') +
+        '" href="' + it.href + '">' + ICON[it.icon] + '<span>' + it.label + '</span></a>';
+    });
+
+    var html =
+      '<aside class="sidebar">' +
+        '<div class="side-logo">绩</div>' +
+        '<nav class="side-nav">' + navHtml + '</nav>' +
+        '<div class="side-foot">' +
+          '<div class="side-user">' +
+            '<span class="avatar">' + esc(me.name.charAt(0)) + '</span>' +
+            '<span><span class="side-user-name">' + esc(me.name) + '</span><br>' +
+            '<span class="side-user-role">' + (role === 'teacher' ? '教师' : '学生') + '</span></span>' +
+          '</div>' +
+          '<a class="side-exit" href="index.html">' + ICON.exit + '<span>退出</span></a>' +
+        '</div>' +
+      '</aside>';
+
+    shell.insertAdjacentHTML('afterbegin', html);
+  }
+
+  /* ------------------------------------------------------- 教师看板 */
+
+  function renderDashboard() {
+    var stats = $('#stats');
+    if (stats) {
+      stats.innerHTML = filled(MOCK.stats, function (s) {
+        return '<div class="stat">' +
+          '<div class="stat-ico ' + s.tone + '">' + esc(s.icon) + '</div>' +
+          '<div><div class="stat-label">' + esc(s.label) + '</div>' +
+          '<div class="stat-sub">' + esc(s.sub) + '</div></div>' +
+          '</div>';
+      });
+    }
+
+    var greet = $('.greet-title');
+    if (greet) greet.textContent = MOCK.greeting.title;
+    var greetSub = $('.greet-sub');
+    if (greetSub) greetSub.textContent = MOCK.greeting.sub;
+
+    var rows = $('#courseRows');
+    if (rows) {
+      rows.innerHTML = filled(MOCK.courseOverview, function (c) {
+        var chips = filled(c.sheets, function (s) {
+          return chip(s.status, s.cls + ' · ' + (s.status === 'draft' ? '草稿' : '已确认') +
+            ' ' + s.done + '/' + s.total) + ' ';
+        });
+        var action = c.progress >= 100
+          ? '<a class="btn btn-ghost btn-sm" href="workspace.html">查看成绩</a>'
+          : '<a class="btn btn-primary btn-sm" href="workspace.html">去录入</a>';
+        return '<tr>' +
+          '<td><div class="row">' + avatarSq(c.glyph) +
+            '<div class="row-main"><div style="font-weight:600">' + esc(c.code) + '</div>' +
+            '<div class="cell-sub">' + esc(c.meta) + '</div></div></div></td>' +
+          '<td>' + donut(c.progress) + '</td>' +
+          '<td><div class="pill-row"><span class="pill">总 ' + c.total + '</span>' +
+            '<span class="pill">未录 ' + c.missing + '</span>' +
+            '<span class="pill">不及格 ' + c.failed + '</span></div></td>' +
+          '<td>' + chips + '</td>' +
+          '<td>' + action + '</td>' +
+          '</tr>';
+      });
+    }
+
+    var pending = $('#pendingList');
+    if (pending) {
+      pending.innerHTML = filled(MOCK.pending, function (p, i) {
+        return '<div class="member-row" style="padding:12px 0">' +
+          '<div class="row-main"><div style="font-weight:600;margin-bottom:4px">' + esc(p.code) + '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted)">' + esc(p.hint) + '</div></div>' +
+          '<a class="btn btn-ghost btn-sm" href="workspace.html">去录 →</a>' +
+          '</div>';
+      });
+    }
+  }
+
+  /* ------------------------------------------------------- 班级目录 */
+
+  function renderClasses() {
+    var list = $('#classList');
+    var table = $('#studentRows');
+    var title = $('#classTitle');
+    var sub = $('#classSub');
+    var footTotal = $('#studentTotal');
+    if (!list) return;
+
+    var currentId = MOCK.classes[0].id;
+
+    function paintClasses() {
+      list.innerHTML = filled(MOCK.classes, function (c) {
+        return '<div class="class-item' + (c.id === currentId ? ' is-active' : '') + '" data-id="' + c.id + '">' +
+          '<span class="ci-ico">' + ICON.folder + '</span>' +
+          '<span class="ci-name">' + esc(c.name) + '</span>' +
+          '<span class="pill">' + c.count + ' 人</span>' +
+          '<span class="ci-actions">' + ICON.pencil + ICON.trash + '</span>' +
+          '</div>';
+      });
+    }
+
+    function paintStudents() {
+      var c = MOCK.classes.filter(function (x) { return x.id === currentId; })[0];
+      var rows = MOCK.students[currentId] || [];
+
+      if (title) title.textContent = c.name;
+      if (sub) sub.textContent = c.count + ' 名学生 · 当前班级据学生档案归属';
+
+      if (rows.length === 0) {
+        table.innerHTML = '<tr><td colspan="4" style="padding:34px 8px;text-align:center;color:var(--muted)">' +
+          '这个班还没有学生。点右上角「添加学生」录入第一名学生。</td></tr>';
+      } else {
+        table.innerHTML = filled(rows, function (s) {
+          return '<tr>' +
+            '<td class="mono">' + esc(s.no) + '</td>' +
+            '<td style="font-weight:600">' + esc(s.name) + '</td>' +
+            '<td class="num">' + esc(s.cls) + '</td>' +
+            '<td><a href="#" style="font-size:12px">转班</a>' +
+            '&nbsp;&nbsp;&nbsp;<a class="link-danger" href="#">删除</a></td>' +
+            '</tr>';
+        });
+      }
+      if (footTotal) footTotal.textContent = '共 ' + rows.length + ' 条';
+    }
+
+    paintClasses();
+    paintStudents();
+
+    list.addEventListener('click', function (e) {
+      var item = e.target.closest('.class-item');
+      if (!item) return;
+      currentId = Number(item.dataset.id);
+      paintClasses();
+      paintStudents();
+    });
+  }
+
+  /* ------------------------------------------------------- 我的课程 */
+
+  function renderMyCourses() {
+    var rows = $('#courseRows');
+    if (!rows) return;
+    rows.innerHTML = filled(MOCK.myCourses, function (c) {
+      var chips = filled(c.sheets, function (s) {
+        return chip(s.status, s.cls + ' · ' + (s.status === 'draft' ? '草稿' : '已确认')) + ' ';
+      });
+      return '<tr>' +
+        '<td><div class="row">' + avatarSq(c.glyph) +
+          '<div class="row-main"><div style="font-weight:600">' + esc(c.code) + '</div>' +
+          '<div class="cell-sub">' + esc(c.name) + '</div></div></div></td>' +
+        '<td><span class="pill">' + c.members + ' 人</span></td>' +
+        '<td><div class="stack-2">' + chips + '</div></td>' +
+        '<td><div class="row" style="gap:12px">' +
+          '<a class="btn btn-primary btn-sm" href="workspace.html">进入课程</a>' +
+          '<a class="link-icon" href="#" title="编辑课程">' + ICON.pencil + '</a>' +
+        '</div></td>' +
+        '</tr>';
+    });
+  }
+
+  /* --------------------------------------------------- 课程工作台 */
+
+  function renderWorkspace() {
+    var w = MOCK.workspace;
+
+    var codeTag = $('#courseCode');
+    if (codeTag) codeTag.textContent = w.code;
+    var nameTag = $('#courseName');
+    if (nameTag) nameTag.textContent = w.name;
+
+    var members = $('#memberList');
+    if (members) {
+      var groupLabel = $('#groupLabel');
+      if (groupLabel) groupLabel.textContent = w.memberClass + ' · 加入时分组';
+      members.innerHTML = filled(w.members, function (m) {
+        return '<div class="member-row">' +
+          '<span class="m-no mono">' + esc(m.no) + '</span>' +
+          '<span class="m-name">' + esc(m.name) + '</span>' +
+          '<a class="link-danger" href="#">移除</a>' +
+          '</div>';
+      });
+    }
+
+    var sheetTitle = $('#sheetTitle');
+    if (sheetTitle) sheetTitle.textContent = w.sheet.cls + ' 成绩单';
+    var status = $('#sheetStatus');
+    if (status) status.innerHTML = chip(w.sheet.status, '草稿');
+
+    var head = $('#scoreHead');
+    if (head) {
+      head.textContent = '分数（0—' + w.sheet.maxScore + '，最多' +
+        (w.sheet.decimals === 0 ? '整数' : w.sheet.decimals + ' 位小数') + '）';
+    }
+
+    var rows = $('#gradeRows');
+    if (rows) {
+      rows.innerHTML = filled(w.sheet.rows, function (r) {
+        var val = r.score == null ? '' : r.score;
+        var ph = r.score == null ? '未录入' : '';
+        return '<tr>' +
+          '<td class="mono">' + esc(r.no) + '</td>' +
+          '<td style="font-weight:600">' + esc(r.name) + '</td>' +
+          '<td><input class="input' + (r.editing ? ' is-focus' : '') + '" value="' + esc(val) +
+          '" placeholder="' + ph + '" style="max-width:150px"></td>' +
+          '</tr>';
+      });
+    }
+
+    var foot = $('#gradeTotal');
+    if (foot) foot.textContent = '每页 20 条 · 共 ' + w.sheet.rows.length + ' 条';
+  }
+
+  /* --------------------------------------------------- 学生端成绩 */
+
+  function renderMyGrades() {
+    var r = MOCK.studentResult;
+    var card = $('#resultCard');
+    if (card) {
+      card.innerHTML =
+        '<span class="avatar-sq">' + esc(r.code.slice(0, 2)) + '</span>' +
+        '<div class="row-main">' +
+          '<div class="result-head"><span class="result-code">' + esc(r.code) + '</span>' +
+          '<span class="result-name">' + esc(r.name) + '</span></div>' +
+          '<div class="result-meta">任课教师：' + esc(r.teacher) + ' · 公布时间：' + esc(r.publishedAt) + '</div>' +
+          '<span class="chip chip-done">已公布</span>' +
+          '<span style="font-size:11.5px;color:var(--muted);margin-left:10px">仅本人可见</span>' +
+        '</div>' +
+        '<div class="result-score"><b>' + esc(r.score) + '</b><span>本人最终成绩</span></div>';
+    }
+
+    var summary = $('#summaryText');
+    if (summary) {
+      var published = MOCK.studentCourses.filter(function (c) { return c.published; }).length;
+      summary.textContent = '共 ' + MOCK.studentCourses.length + ' 门课程 · 已公布 ' +
+        published + ' 门 · 未公布 ' + (MOCK.studentCourses.length - published) + ' 门';
+    }
+
+    var list = $('#courseList');
+    if (list) {
+      list.innerHTML = filled(MOCK.studentCourses, function (c) {
+        return '<div class="course-row">' +
+          '<span class="avatar-sq">' + esc(c.code.slice(0, 2)) + '</span>' +
+          '<div class="course-row-main">' +
+            '<div class="course-row-title">' + esc(c.code) + '　' + esc(c.name) + '</div>' +
+            '<div class="course-row-sub">任课教师：' + esc(c.teacher) + ' · 加入时间：' + esc(c.joinedAt) + '</div>' +
+          '</div>' +
+          '<div class="course-row-status">' +
+            '<span class="chip ' + (c.published ? 'chip-done' : 'chip-plain') + '">' + esc(c.statusText) + '</span>' +
+            '<div class="hint">' + esc(c.hint) + '</div>' +
+          '</div>' +
+          '</div>';
+      });
+    }
+
+    var total = $('#courseTotal');
+    if (total) total.textContent = '共 ' + MOCK.studentCourses.length + ' 门';
+  }
+
+  /* ------------------------------------------------------------- 启动 */
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var page = document.body.dataset.nav;
+    if (!page) return;
+
+    mountShell();
+
+    ({
+      dashboard: renderDashboard,
+      classes: renderClasses,
+      courses: renderMyCourses,
+      workspace: renderWorkspace,
+      'my-grades': renderMyGrades
+    }[page] || function () {})();
+  });
+
+  window.APP = { ICON: ICON, esc: esc, chip: chip };
+})();

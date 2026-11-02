@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="login-body">
+
+<div class="login-card">
+
+  <aside class="login-side">
+    <div class="login-brand">
+      <span class="login-badge">绩</span>
+      <span>绩枢</span>
+    </div>
+
+    <h1 class="login-headline">成绩管理<br>一手掌握</h1>
+    <p class="login-desc">教师录入 · 学生查看 · 双角色协同<br>暂存、确认、只读，每一步都有据可循</p>
+
+    <div class="login-feats">
+      <div class="login-feat">
+        <span class="fi"><svg viewBox="0 0 24 24"><path d="M6 19v-6M12 19V8M18 19v-8"/><path d="M4 19h16"/></svg></span>
+        <span>成绩录入 · 暂存 · 确认发布</span>
+      </div>
+      <div class="login-feat">
+        <span class="fi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M8.5 12.2 11 14.7l4.6-5"/></svg></span>
+        <span>确认后锁定 · 修改留痕</span>
+      </div>
+      <div class="login-feat">
+        <span class="fi"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3.5 19c.6-3 3-4.6 5.5-4.6S14 16 14.6 19"/><path d="M16 6.2a3 3 0 0 1 0 5.6M17 14.6c2 .5 3.3 2 3.7 4.4"/></svg></span>
+        <span>教师 / 学生双角色分流</span>
+      </div>
+    </div>
+  </aside>
+
+  <section class="login-main">
+    <h2 class="login-title">欢迎登录</h2>
+    <p class="login-sub">使用教师下发的账号与口令</p>
+
+    <div class="login-error" id="err">账号或口令不正确。请检查后重新输入，账号与口令都不会保留。</div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label for="account">账号</label>
+        <input class="input" id="account" placeholder="学号 / 姓名全拼">
+      </div>
+
+      <div class="field">
+        <label for="password">登录口令</label>
+        <div class="input-wrap">
+          <input class="input" id="password" type="password" placeholder="请输入口令" style="padding-right:34px">
+          <span class="eye" id="eye">
+            <svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <button class="login-btn" type="submit">登录</button>
+    </form>
+
+    <div class="login-demo">
+      <b>演示账号（教学初始口令 Init1234）</b>
+      教师：zhangwei（姓名全拼）<br>
+      学生：2026010101（学号即登录名）
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('loginForm');
+  var err = document.getElementById('err');
+  var eye = document.getElementById('eye');
+  var pwd = document.getElementById('password');
+
+  eye.addEventListener('click', function () {
+    pwd.type = pwd.type === 'password' ? 'text' : 'password';
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var account = document.getElementById('account').value.trim();
+    var password = pwd.value;
+
+    if (!account || !password) {
+      err.classList.add('is-on');
+      return;
+    }
+
+    err.classList.remove('is-on');
+    // 原型演示：学号登录进学生端，其余进教师端；接入后端后由服务端判定角色（BR01）
+    var isStudent = /^\d+$/.test(account);
+    window.location.href = isStudent ? 'my-grades.html' : 'dashboard.html';
+  });
+})();
+</script>
+
+</body>
+</html>

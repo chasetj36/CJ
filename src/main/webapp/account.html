@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号设置 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-role="student" data-nav="account">
+
+<div class="shell">
+  <div class="main">
+
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">账号设置</h1>
+        <p class="page-sub">仅本人可修改自己的登录口令</p>
+      </div>
+    </div>
+
+    <section class="card" style="max-width:520px">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">修改登录口令</h2>
+          <p class="card-sub">修改成功后保持当前登录，下次登录须使用新口令</p>
+        </div>
+      </div>
+
+      <form autocomplete="off" onsubmit="return false">
+        <div class="field">
+          <label for="oldPwd">当前口令</label>
+          <div class="input-wrap">
+            <input class="input" id="oldPwd" type="password" placeholder="请输入当前使用中的口令" style="padding-right:34px">
+            <span class="eye">
+              <svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="newPwd">新口令</label>
+          <div class="input-wrap">
+            <input class="input" id="newPwd" type="password" placeholder="至少 8 位，须同时包含字母和数字" style="padding-right:34px">
+            <span class="eye">
+              <svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="newPwd2">再次输入新口令</label>
+          <div class="input-wrap">
+            <input class="input" id="newPwd2" type="password" placeholder="再输一次，确认无误" style="padding-right:34px">
+            <span class="eye">
+              <svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>
+            </span>
+          </div>
+          <p class="hint">新口令至少 8 位，须同时包含字母和数字；两次输入必须一致。</p>
+        </div>
+
+        <button class="btn btn-primary" type="submit" style="margin-top:4px">保存</button>
+      </form>
+
+      <div class="note">
+        旧口令不正确、新口令少于 8 位或未同时包含字母和数字、两次输入不一致时，拒绝修改且原口令不变（BR16）。<br>
+        修改成功后保持当前登录，下次登录须使用新口令。
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="assets/js/mock.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

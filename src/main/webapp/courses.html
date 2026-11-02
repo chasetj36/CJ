@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的课程 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-role="teacher" data-nav="courses">
+
+<div class="shell">
+  <div class="main">
+
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">我的课程</h1>
+        <p class="page-sub">维护课程基本信息；学生与成绩在课程工作台管理</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">课程列表</h2>
+          <p class="card-sub">共 3 门 · 只显示本人创建的课程（BR15）</p>
+        </div>
+        <div class="card-actions">
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
+            <input placeholder="搜索课程代码或名称">
+          </div>
+          <button class="btn btn-ghost">录分设置</button>
+          <button class="btn btn-primary">新建课程</button>
+        </div>
+      </div>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:34%">课程</th>
+            <th style="width:16%">当前成员数</th>
+            <th style="width:34%">成绩单状态（按加入时的班级）</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="courseRows"></tbody>
+      </table>
+
+      <div class="t-foot">
+        <span>共 3 条</span>
+        <div class="pager">
+          <span class="disabled">上一页</span>
+          <span class="current">1 / 1</span>
+          <span class="disabled">下一页</span>
+        </div>
+      </div>
+
+      <div class="note">
+        删除课程需先移除全部成员（成员数为 0 才可删除）；点「进入课程」打开课程工作台（界面 5），成绩按加入时的班级分组呈现。
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="assets/js/mock.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教师看板 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-role="teacher" data-nav="dashboard">
+
+<div class="shell">
+  <div class="main">
+
+    <div class="greet-head">
+      <div>
+        <h1 class="greet-title">你好，张老师</h1>
+        <p class="greet-sub">今天有 2 门课还有学生成绩未录入。</p>
+      </div>
+      <div class="greet-right">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
+          <input placeholder="搜索课程或学生">
+        </div>
+        <div class="greet-user">
+          <span class="avatar">张</span>
+          <div class="row-main">
+            <div class="greet-user-name">张伟</div>
+            <div class="greet-user-role">教师 · zhangwei</div>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="index.html">退出</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="cols cols-wide">
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">课程成绩一览</h2>
+            <p class="card-sub">课程级三项统计与班级级完成情况同源同口径（S25、S30、BR13）</p>
+          </div>
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:32%">课程</th>
+              <th style="width:11%">录入进度</th>
+              <th style="width:28%">人数统计</th>
+              <th>班级级完成情况（按班）</th>
+              <th style="width:11%">操作</th>
+            </tr>
+          </thead>
+          <tbody id="courseRows"></tbody>
+        </table>
+
+        <div class="note">
+          统计口径：总人数按实际成员；已保存分数低于及格线（默认 60，教师可按 BR20 调整）判为不及格；草稿计入；未录入只计入未录，不计入不及格。<br>
+          班级级完成情况与课程级同源同口径（BR13）：按加入时的班级分组，草稿与已确认都按实际已保存分数计算；看板只呈现计数，不呈现具体分数。
+        </div>
+      </section>
+
+      <div>
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">待录入</h2>
+              <p class="card-sub">点击进入课程工作台成绩区</p>
+            </div>
+          </div>
+          <div id="pendingList"></div>
+          <div class="note">全部处理完后，这里显示完成提示。</div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div><h2 class="card-title">当前登录</h2></div>
+          </div>
+          <div class="row">
+            <span class="avatar">张</span>
+            <div class="row-main">
+              <div style="font-weight:600">张伟</div>
+              <div style="font-size:11.5px;color:var(--muted)">教师 · zhangwei</div>
+            </div>
+          </div>
+          <div class="note">
+            身份由服务端判定，前端不信任角色参数（BR01，讨论结论 9）。<br>
+            退出后暂存的成绩保留，未提交的页面输入作废（S19、S02）。
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="assets/js/mock.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

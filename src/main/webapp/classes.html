@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>班级目录 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-role="teacher" data-nav="classes">
+
+<div class="shell">
+  <div class="main">
+
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">班级与学生目录</h1>
+        <p class="page-sub">维护班级与学生档案；成绩与课程信息在各页面管理</p>
+      </div>
+    </div>
+
+    <div class="class-layout">
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">班级</h2>
+            <p class="card-sub">共 4 个</p>
+          </div>
+        </div>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
+          <input placeholder="搜索班级名称">
+        </div>
+
+        <div class="class-list" id="classList"></div>
+
+        <button class="btn btn-primary btn-block" style="margin-top:26px">新建班级</button>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="classTitle">软工2501班</h2>
+            <p class="card-sub" id="classSub"></p>
+          </div>
+          <div class="card-actions">
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
+              <input placeholder="搜索学号或姓名">
+            </div>
+            <button class="btn btn-primary">添加学生</button>
+          </div>
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:24%">学号</th>
+              <th style="width:20%">姓名</th>
+              <th style="width:30%">当前班级</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="studentRows"></tbody>
+        </table>
+
+        <div class="t-foot">
+          <span id="studentTotal">共 7 条</span>
+          <div class="pager">
+            <span class="disabled">上一页</span>
+            <span class="current">1 / 1</span>
+            <span class="disabled">下一页</span>
+          </div>
+        </div>
+
+        <div class="note">
+          删除学生需先解除课程成员关联；此处当前班级与学生加入课程时的分组是两个概念（BR05）。
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="assets/js/mock.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
