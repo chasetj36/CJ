@@ -104,6 +104,79 @@
       '</aside>';
 
     shell.insertAdjacentHTML('afterbegin', html);
+    bindLogout();
+  }
+
+  /* ------------------------------------------------------------- 会话 */
+
+  /**
+   * 退出登录：先让服务端作废会话，再回登录页。
+   * 若直接跳转，服务端会话还在，按浏览器后退键又能回到内页，
+   * 而且已登录状态访问登录页会被过滤器再送回内页，看起来像"退不出去"。
+   *
+   * 页面里有两个退出入口（侧栏底部、看板右上角），必须都绑上。
+   */
+  function bindLogout() {
+    var exits = document.querySelectorAll('.side-exit, a[href="index.html"]');
+    Array.prototype.forEach.call(exits, function (el) {
+      el.addEventListener('click', function (e) {
+        e.preventDefault();
+        fetch('api/session', { method: 'DELETE' })
+          .catch(function () { /* 网络失败也要放行，本地会话已无意义 */ })
+          .then(function () {
+            window.location.href = 'index.html';
+          });
+      });
+    });
+  }
+
+  /**
+   * 用服务端会话校正界面：姓名、角色、以及"这个人该不该看这个页面"。
+   *
+   * 后端没启动时（直接双击打开 html 预览原型）这里会静默失败，
+   * 页面继续用 MOCK 数据渲染，原型依然可看。
+   */
+  function syncSession() {
+    fetch('api/me', { headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (res.status === 401) {
+          window.location.href = 'index.html';
+          return null;
+        }
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body || !body.success || !body.data) return;
+        var user = body.data;
+        var actual = user.role === 'TEACHER' ? 'teacher' : 'student';
+        var expected = document.body.dataset.role;
+
+        // 账号设置页是两种角色共用的（首次登录强制改密会落到这里），
+        // 因此不参与角色归属校验，否则教师改密会被弹回看板、又被拦截回来，来回打转。
+        if (expected && expected !== actual && document.body.dataset.nav !== 'account') {
+          window.location.href = actual === 'teacher' ? 'dashboard.html' : 'my-grades.html';
+          return;
+        }
+
+        var roleLabel = actual === 'teacher' ? '教师' : '学生';
+        fill('[data-me="name"]', user.displayName);
+        fill('[data-me="login"]', user.loginName);
+        fill('[data-me="role-line"]', roleLabel + ' · ' + user.loginName);
+
+        var nameEl = $('.side-user-name');
+        var roleEl = $('.side-user-role');
+        var avatarEl = $('.side-user .avatar');
+        if (nameEl) nameEl.textContent = user.displayName;
+        if (roleEl) roleEl.textContent = roleLabel;
+        if (avatarEl) avatarEl.textContent = user.displayName.charAt(0);
+      })
+      .catch(function () { /* 离线预览，保持 MOCK 渲染结果 */ });
+  }
+
+  function fill(selector, text) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
+      el.textContent = text;
+    });
   }
 
   /* ------------------------------------------------------- 教师看板 */
@@ -348,6 +421,7 @@
     if (!page) return;
 
     mountShell();
+    syncSession();
 
     ({
       dashboard: renderDashboard,

@@ -26,7 +26,8 @@
         </div>
       </div>
 
-      <form autocomplete="off" onsubmit="return false">
+      <form id="pwdForm" autocomplete="off">
+        <p class="form-msg" id="pwdMsg" hidden></p>
         <div class="field">
           <label for="oldPwd">当前口令</label>
           <div class="input-wrap">
@@ -58,7 +59,7 @@
           <p class="hint">新口令至少 8 位，须同时包含字母和数字；两次输入必须一致。</p>
         </div>
 
-        <button class="btn btn-primary" type="submit" style="margin-top:4px">保存</button>
+        <button class="btn btn-primary" type="submit" id="pwdSubmit" style="margin-top:4px">保存</button>
       </form>
 
       <div class="note">
@@ -72,5 +73,81 @@
 
 <script src="assets/js/mock.js"></script>
 <script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('pwdForm');
+  var msg = document.getElementById('pwdMsg');
+  var oldPwd = document.getElementById('oldPwd');
+  var newPwd = document.getElementById('newPwd');
+  var newPwd2 = document.getElementById('newPwd2');
+  var submit = document.getElementById('pwdSubmit');
+
+  function show(text, ok) {
+    msg.textContent = text;
+    msg.className = 'form-msg ' + (ok ? 'is-ok' : 'is-err');
+    msg.hidden = false;
+  }
+
+  // 三个输入框旁的"眼睛"统一处理
+  Array.prototype.forEach.call(form.querySelectorAll('.input-wrap'), function (wrap) {
+    var eye = wrap.querySelector('.eye');
+    var input = wrap.querySelector('input');
+    if (!eye || !input) return;
+    eye.addEventListener('click', function () {
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var oldValue = oldPwd.value;
+    var newValue = newPwd.value;
+    var repeatValue = newPwd2.value;
+
+    // 前端先挡一遍明显的问题，省一次往返；最终仍以服务端校验为准
+    if (!oldValue) { show('请输入当前口令。', false); return; }
+    if (newValue.length < 8) { show('新口令至少 8 位。', false); return; }
+    if (!/[A-Za-z]/.test(newValue) || !/[0-9]/.test(newValue)) {
+      show('新口令须同时包含字母和数字。', false);
+      return;
+    }
+    if (newValue !== repeatValue) { show('两次输入的新口令不一致。', false); return; }
+
+    submit.disabled = true;
+    submit.textContent = '保存中…';
+
+    fetch('api/password', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        oldPassword: oldValue,
+        newPassword: newValue,
+        confirmPassword: repeatValue
+      })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (body) {
+        if (!body || !body.success) {
+          show((body && body.message) || '修改失败，请重试。', false);
+          return;
+        }
+        form.reset();
+        show(body.message || '口令已修改。', true);
+        // 首次登录被拦在此页的人，改完得有个出口，否则点侧栏会被弹回来
+        var home = document.body.dataset.role === 'teacher' ? 'dashboard.html' : 'my-grades.html';
+        msg.insertAdjacentHTML('beforeend', ' <a href="' + home + '">继续进入系统 →</a>');
+        submit.disabled = false;
+      })
+      .catch(function () {
+        show('无法连接服务器，请稍后重试。', false);
+        submit.disabled = false;
+      })
+      .then(function () {
+        submit.textContent = '保存';
+      });
+  });
+})();
+</script>
 </body>
 </html>

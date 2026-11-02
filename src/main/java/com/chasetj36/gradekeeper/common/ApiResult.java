@@ -12,29 +12,46 @@ package com.chasetj36.gradekeeper.common;
 public final class ApiResult<T> {
 
     private final boolean success;
+    private final String code;
     private final String message;
     private final T data;
 
-    private ApiResult(boolean success, String message, T data) {
+    private ApiResult(boolean success, String code, String message, T data) {
         this.success = success;
+        this.code = code;
         this.message = message;
         this.data = data;
     }
 
     public static <T> ApiResult<T> ok(T data) {
-        return new ApiResult<>(true, "ok", data);
+        return new ApiResult<>(true, null, "ok", data);
     }
 
     public static <T> ApiResult<T> ok(String message, T data) {
-        return new ApiResult<>(true, message, data);
+        return new ApiResult<>(true, null, message, data);
     }
 
     public static <T> ApiResult<T> fail(String message) {
-        return new ApiResult<>(false, message, null);
+        return new ApiResult<>(false, null, message, null);
+    }
+
+    /**
+     * 带机器可读错误码的失败响应。
+     *
+     * <p>message 是给人看的文案，随时可能改；code 是给前端分支判断用的，一旦定下就不再变。
+     * 例如首次登录强制改密时返回 {@code PWD_CHANGE_REQUIRED}，
+     * 前端据此跳转账号设置页，而不是去匹配中文提示。
+     */
+    public static <T> ApiResult<T> fail(String code, String message) {
+        return new ApiResult<>(false, code, message, null);
     }
 
     public boolean isSuccess() {
         return success;
+    }
+
+    public String getCode() {
+        return code;
     }
 
     public String getMessage() {

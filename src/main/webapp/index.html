@@ -61,7 +61,7 @@
     </form>
 
     <div class="login-demo">
-      <b>演示账号（教学初始口令 Init1234）</b>
+      <b>演示账号（初始口令 123456）</b>
       教师：zhangwei（姓名全拼）<br>
       学生：2026010101（学号即登录名）
     </div>
@@ -75,6 +75,13 @@
   var err = document.getElementById('err');
   var eye = document.getElementById('eye');
   var pwd = document.getElementById('password');
+  var accountInput = document.getElementById('account');
+  var submitBtn = form.querySelector('.login-btn');
+
+  function showError(message) {
+    err.textContent = message;
+    err.classList.add('is-on');
+  }
 
   eye.addEventListener('click', function () {
     pwd.type = pwd.type === 'password' ? 'text' : 'password';
@@ -82,18 +89,48 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var account = document.getElementById('account').value.trim();
+    var account = accountInput.value.trim();
     var password = pwd.value;
 
     if (!account || !password) {
-      err.classList.add('is-on');
+      showError('请输入账号与登录口令。');
       return;
     }
 
     err.classList.remove('is-on');
-    // 原型演示：学号登录进学生端，其余进教师端；接入后端后由服务端判定角色（BR01）
-    var isStudent = /^\d+$/.test(account);
-    window.location.href = isStudent ? 'my-grades.html' : 'dashboard.html';
+    submitBtn.disabled = true;
+    submitBtn.textContent = '登录中…';
+
+    fetch('api/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ loginName: account, password: password })
+    })
+      .then(function (res) {
+        return res.json().then(function (body) {
+          return { status: res.status, body: body };
+        });
+      })
+      .then(function (r) {
+        if (!r.body || !r.body.success) {
+          showError((r.body && r.body.message) || '账号或口令不正确，请检查后重新输入。');
+          return;
+        }
+        var user = r.body.data;
+        // 角色与"是否须改密"都由服务端给出，前端不按登录名格式猜测（BR01 / BR16）
+        if (user.mustChangePwd) {
+          window.location.href = 'account.html';
+        } else {
+          window.location.href = user.role === 'TEACHER' ? 'dashboard.html' : 'my-grades.html';
+        }
+      })
+      .catch(function () {
+        showError('无法连接服务器，请确认服务已启动后重试。');
+      })
+      .then(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '登录';
+      });
   });
 })();
 </script>

@@ -14,7 +14,10 @@
 --     按同一命名规则补全，属于合成数据，可随时替换为真实名单。
 --   · 软工2404 保持 0 人，用于验证空班级的边界表现。
 -- ----------------------------------------------------------------------------
--- 统一初始口令：Init1234（8 位，含字母和数字，符合需求 4.3）
+-- 统一初始口令：123456（6 位纯数字）
+--   这是一次性初始口令，本身不满足需求 4.3 的强度要求，
+--   所以除教师账号与陈晓阳（101）外，其余学生 must_change_pwd 均为 1，
+--   首次登录必须改密后才能进入其它页面（BR16）。
 -- 口令哈希：PBKDF2-HMAC-SHA256，310000 次迭代，盐 gradekeeper2026!
 --   种子数据全部账号共用同一盐，仅为便于本地初始化；
 --   正式的学生账号由系统生成，必须一人一盐（见 S07 与 BR04）。
@@ -61,26 +64,26 @@ INSERT INTO clazz (id, name, major, grade_year, class_no) VALUES
 -- 教师 2 名：张伟是主用账号；李娜用于验证越权拦截（教师不能读写他人课程）
 -- 学生 15 名：登录名＝学号，创建后不可改
 INSERT INTO account (id, login_name, password_hash, role, display_name, must_change_pwd) VALUES
-  (1, 'zhangwei', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'teacher', '张伟', 0),
-  (2, 'lina',     'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'teacher', '李娜', 0),
+  (1, 'zhangwei', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'teacher', '张伟', 0),
+  (2, 'lina',     'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'teacher', '李娜', 0),
 
-  (101, '2026010101', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '陈晓阳', 0),
-  (102, '2026010102', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '林思远', 1),
-  (103, '2026010103', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '王雨桐', 1),
-  (104, '2026010104', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '赵子墨', 1),
-  (105, '2026010105', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '孙嘉怡', 1),
-  (106, '2026010106', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '周浩然', 1),
-  (107, '2026010107', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '吴欣悦', 1),
+  (101, '2026010101', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '陈晓阳', 0),
+  (102, '2026010102', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '林思远', 1),
+  (103, '2026010103', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '王雨桐', 1),
+  (104, '2026010104', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '赵子墨', 1),
+  (105, '2026010105', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '孙嘉怡', 1),
+  (106, '2026010106', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '周浩然', 1),
+  (107, '2026010107', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '吴欣悦', 1),
 
-  (201, '2026010201', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '郑嘉豪', 1),
-  (202, '2026010202', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '黄思琪', 1),
-  (203, '2026010203', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '徐子涵', 1),
-  (204, '2026010204', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '何俊杰', 1),
-  (205, '2026010205', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '马晓彤', 1),
-  (206, '2026010206', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '罗天宇', 1),
+  (201, '2026010201', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '郑嘉豪', 1),
+  (202, '2026010202', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '黄思琪', 1),
+  (203, '2026010203', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '徐子涵', 1),
+  (204, '2026010204', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '何俊杰', 1),
+  (205, '2026010205', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '马晓彤', 1),
+  (206, '2026010206', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '罗天宇', 1),
 
-  (301, '2026010301', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '谢明轩', 1),
-  (302, '2026010302', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$SrsaNPF62HqGj9uDOzz6m9Kx1nHRo1YGSP9g8PP85qw=', 'student', '高雨晴', 1);
+  (301, '2026010301', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '谢明轩', 1),
+  (302, '2026010302', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '高雨晴', 1);
 
 
 -- ----------------------------------------------------------------------------
