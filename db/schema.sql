@@ -16,6 +16,7 @@
 --   BR12 并发保护     → grade_sheet.version（乐观锁）
 --   BR17 变更留痕     → change_log 只增不改不删
 --   BR20 录分口径     → course.max_score / decimal_places / pass_score
+--   BR13 统计口径     → grade_summary（缓存表，由存储过程从明细重算，随时可重建）
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS grade_keeper
@@ -28,7 +29,10 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- 按依赖倒序删除，便于反复执行
+DROP PROCEDURE IF EXISTS sp_refresh_grade_summary;
+DROP PROCEDURE IF EXISTS sp_refresh_all_grade_summary;
 DROP TABLE IF EXISTS change_log;
+DROP TABLE IF EXISTS grade_summary;
 DROP TABLE IF EXISTS grade;
 DROP TABLE IF EXISTS grade_sheet;
 DROP TABLE IF EXISTS course_member;
@@ -88,12 +92,12 @@ CREATE TABLE account (
 -- ----------------------------------------------------------------------------
 -- student_no 与 account.login_name 是两个独立字段：
 -- 学号允许修改，登录名创建后永不改变，仅创建时取值相同（需求 4.3）。
+-- 学生资料只保留需求与原型中出现的字段（学号、姓名、当前班级、登录名），
+-- 不设电话与邮箱：原型 S29 未展示，需求也没有维护联系方式的场景。
 CREATE TABLE student (
   account_id  BIGINT UNSIGNED NOT NULL                COMMENT '主键兼外键，指向 account.id',
   student_no  VARCHAR(20)     NOT NULL                COMMENT '学号，全局唯一，可修改',
   class_id    BIGINT UNSIGNED NOT NULL                COMMENT '当前所在班级；转班只改这里，不动历史分组',
-  phone       VARCHAR(20)     NULL                    COMMENT '联系电话，可空',
-  email       VARCHAR(100)    NULL                    COMMENT '电子邮箱，可空',
   created_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   updated_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
   PRIMARY KEY (account_id),
@@ -206,7 +210,38 @@ CREATE TABLE grade (
 
 
 -- ----------------------------------------------------------------------------
--- 8. change_log 变更历史（只增不改不删）
+-- 8. grade_summary 成绩汇总（缓存表，非事实表）
+-- ----------------------------------------------------------------------------
+-- 定位：这是从 grade 明细派生的缓存，不是独立事实。任何时刻都可以不丢数据地重建，
+--       重建入口是 sp_refresh_all_grade_summary()。
+-- 写入纪律：只能由后端在同一事务内调用 sp_refresh_grade_summary(成绩单 id) 刷新，
+--           前端与 DAO 的普通 SQL 一律不得直接写本表。
+-- 刷新时机：暂存成功、最终确认、解锁退回草稿、成员增删、录分口径变更。
+-- 安全边界：含及格人数与及格线相关口径，仅教师端可见，不得下发到学生端接口（需求 4.3）。
+-- 一致性：三项校验在库层强制，一旦算错会直接插入失败，不会静默写坏。
+CREATE TABLE grade_summary (
+  sheet_id      BIGINT UNSIGNED NOT NULL                COMMENT '成绩单 id，主键兼外键',
+  member_count  INT             NOT NULL DEFAULT 0      COMMENT '成员总数',
+  entered_count INT             NOT NULL DEFAULT 0      COMMENT '已录入人数（score 非空）',
+  missing_count INT             NOT NULL DEFAULT 0      COMMENT '未录入人数（score 为空）',
+  pass_count    INT             NOT NULL DEFAULT 0      COMMENT '及格人数，按课程及格线判定',
+  fail_count    INT             NOT NULL DEFAULT 0      COMMENT '不及格人数，仅统计已录入',
+  average_score DECIMAL(6,2)    NULL                    COMMENT '平均分，仅对已录入分数求均值；全空时为空',
+  highest_score DECIMAL(6,2)    NULL                    COMMENT '最高分，全空时为空',
+  lowest_score  DECIMAL(6,2)    NULL                    COMMENT '最低分，全空时为空',
+  refreshed_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '最近一次重算时间',
+  PRIMARY KEY (sheet_id),
+  CONSTRAINT fk_summary_sheet FOREIGN KEY (sheet_id) REFERENCES grade_sheet (id) ON DELETE CASCADE,
+  CONSTRAINT ck_summary_count CHECK (member_count >= 0 AND entered_count >= 0
+                                     AND missing_count >= 0 AND pass_count >= 0 AND fail_count >= 0),
+  CONSTRAINT ck_summary_total CHECK (entered_count + missing_count = member_count),
+  CONSTRAINT ck_summary_pass  CHECK (pass_count + fail_count = entered_count)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
+  COMMENT = '成绩汇总缓存，从明细重算，不得直接写';
+
+
+-- ----------------------------------------------------------------------------
+-- 9. change_log 变更历史（只增不改不删）
 -- ----------------------------------------------------------------------------
 -- batch_id 把一次操作产生的多条记录归组，例如一次暂存 30 名学生共用一个值。
 -- operator_id 与 target_student_id 故意不加外键约束：
@@ -235,6 +270,73 @@ CREATE TABLE change_log (
 
 
 -- ============================================================================
+-- 存储过程：成绩汇总的重算入口
+-- ----------------------------------------------------------------------------
+-- 用存储过程而不是触发器，是刻意的选择：
+--   触发器会在任何一次 UPDATE grade 时隐式触发，调试时难以定位，也容易掩盖业务错误；
+--   存储过程是显式调用，后端在事务里主动调一次，逻辑可见、可单测、可重放。
+-- ----------------------------------------------------------------------------
+
+DELIMITER $$
+
+-- 重算单张成绩单的汇总。后端在暂存、确认、解锁、成员变更、口径变更后调用。
+DROP PROCEDURE IF EXISTS sp_refresh_grade_summary$$
+CREATE PROCEDURE sp_refresh_grade_summary(IN p_sheet_id BIGINT UNSIGNED)
+BEGIN
+  -- 先删后插，避免依赖 ON DUPLICATE KEY UPDATE 的旧写法
+  DELETE FROM grade_summary WHERE sheet_id = p_sheet_id;
+
+  INSERT INTO grade_summary
+    (sheet_id, member_count, entered_count, missing_count,
+     pass_count, fail_count, average_score, highest_score, lowest_score, refreshed_at)
+  SELECT
+    gs.id,
+    COUNT(g.id),
+    SUM(CASE WHEN g.score IS NOT NULL THEN 1 ELSE 0 END),
+    SUM(CASE WHEN g.id IS NOT NULL AND g.score IS NULL THEN 1 ELSE 0 END),
+    SUM(CASE WHEN g.score IS NOT NULL AND g.score >= c.pass_score THEN 1 ELSE 0 END),
+    SUM(CASE WHEN g.score IS NOT NULL AND g.score <  c.pass_score THEN 1 ELSE 0 END),
+    ROUND(AVG(g.score), 2),
+    MAX(g.score),
+    MIN(g.score),
+    NOW()
+  FROM grade_sheet gs
+  JOIN course c      ON c.id = gs.course_id
+  LEFT JOIN grade g  ON g.sheet_id = gs.id
+  WHERE gs.id = p_sheet_id
+  GROUP BY gs.id, c.pass_score;
+END$$
+
+-- 全量重建。初始化、灌数、手工修数据之后用它一次性对齐全部汇总。
+DROP PROCEDURE IF EXISTS sp_refresh_all_grade_summary$$
+CREATE PROCEDURE sp_refresh_all_grade_summary()
+BEGIN
+  DELETE FROM grade_summary;
+
+  INSERT INTO grade_summary
+    (sheet_id, member_count, entered_count, missing_count,
+     pass_count, fail_count, average_score, highest_score, lowest_score, refreshed_at)
+  SELECT
+    gs.id,
+    COUNT(g.id),
+    SUM(CASE WHEN g.score IS NOT NULL THEN 1 ELSE 0 END),
+    SUM(CASE WHEN g.id IS NOT NULL AND g.score IS NULL THEN 1 ELSE 0 END),
+    SUM(CASE WHEN g.score IS NOT NULL AND g.score >= c.pass_score THEN 1 ELSE 0 END),
+    SUM(CASE WHEN g.score IS NOT NULL AND g.score <  c.pass_score THEN 1 ELSE 0 END),
+    ROUND(AVG(g.score), 2),
+    MAX(g.score),
+    MIN(g.score),
+    NOW()
+  FROM grade_sheet gs
+  JOIN course c      ON c.id = gs.course_id
+  LEFT JOIN grade g  ON g.sheet_id = gs.id
+  GROUP BY gs.id, c.pass_score;
+END$$
+
+DELIMITER ;
+
+
+-- ============================================================================
 -- 结构清单速查
 --   clazz          班级
 --   account        账号（教师 + 学生）
@@ -243,5 +345,10 @@ CREATE TABLE change_log (
 --   course_member  课程成员（含班级快照）
 --   grade_sheet    成绩单（含乐观锁）
 --   grade          成绩行（空值=未录入）
+--   grade_summary  成绩汇总缓存（派生表，由存储过程重算）
 --   change_log     变更历史（审计，无外键）
+--
+-- 存储过程速查
+--   CALL sp_refresh_grade_summary(成绩单 id);   -- 单张重算，写入路径必须调
+--   CALL sp_refresh_all_grade_summary();        -- 全量重建，初始化与修数后用
 -- ============================================================================
