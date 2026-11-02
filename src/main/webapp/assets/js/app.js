@@ -85,8 +85,15 @@
     if (!me) return;
 
     var navHtml = filled(items, function (it) {
+      // 工作台离不开具体课程。侧栏这一项如果丢了 course 参数，
+      // 点一下就会把自己送回课程列表，像是"点不动"。
+      var href = it.href;
+      if (it.key === 'workspace') {
+        var cid = new URLSearchParams(window.location.search).get('course');
+        if (cid) href += '?course=' + encodeURIComponent(cid);
+      }
       return '<a class="nav-item' + (it.key === active ? ' is-active' : '') +
-        '" href="' + it.href + '">' + ICON[it.icon] + '<span>' + it.label + '</span></a>';
+        '" href="' + href + '">' + ICON[it.icon] + '<span>' + it.label + '</span></a>';
     });
 
     var html =
@@ -403,74 +410,332 @@
   function renderMyCourses() {
     var rows = $('#courseRows');
     if (!rows) return;
-    rows.innerHTML = filled(MOCK.myCourses, function (c) {
-      var chips = filled(c.sheets, function (s) {
-        return chip(s.status, s.cls + ' · ' + (s.status === 'draft' ? '草稿' : '已确认')) + ' ';
+
+    var sub = $('#courseSub');
+    var total = $('#courseTotal');
+    var search = $('#courseSearch');
+
+    var courses = [];
+    var keyword = '';
+
+    function hintRow(text) {
+      return '<tr><td colspan="4" style="padding:34px 8px;text-align:center;color:var(--muted)">' +
+        esc(text) + '</td></tr>';
+    }
+
+    /**
+     * 成绩单状态标签：一个分组一个，按加入时的班级列出。
+     * 没有分组的课程显示一句说明，而不是留空——空单元格看不出是"没建单"还是"没加载出来"。
+     */
+    function sheetChips(c) {
+      if (!c.sheets || c.sheets.length === 0) {
+        return '<span class="cell-sub">还没有分班成绩单</span>';
+      }
+      return filled(c.sheets, function (s) {
+        // sheetId 为 0 表示这个班还没建过成绩单：此时说"草稿"会让人以为里面有数据
+        var state = s.sheetId === 0 ? '未建单' : (s.status === 'confirmed' ? '已确认' : '草稿');
+        return chip(s.status, s.className + ' · ' + state) + ' ';
       });
-      return '<tr>' +
-        '<td><div class="row">' + avatarSq(c.glyph) +
-          '<div class="row-main"><div style="font-weight:600">' + esc(c.code) + '</div>' +
-          '<div class="cell-sub">' + esc(c.name) + '</div></div></div></td>' +
-        '<td><span class="pill">' + c.members + ' 人</span></td>' +
-        '<td><div class="stack-2">' + chips + '</div></td>' +
-        '<td><div class="row" style="gap:12px">' +
-          '<a class="btn btn-primary btn-sm" href="workspace.html">进入课程</a>' +
-          '<a class="link-icon" href="#" title="编辑课程">' + ICON.pencil + '</a>' +
-        '</div></td>' +
-        '</tr>';
+    }
+
+    function paint() {
+      var shown = courses.filter(function (c) {
+        if (!keyword) return true;
+        return (c.code + ' ' + c.name).toLowerCase().indexOf(keyword) >= 0;
+      });
+
+      if (courses.length === 0) {
+        rows.innerHTML = hintRow('还没有课程。点右上角「新建课程」建第一门课。');
+      } else if (shown.length === 0) {
+        rows.innerHTML = hintRow('没有匹配「' + keyword + '」的课程');
+      } else {
+        rows.innerHTML = filled(shown, function (c) {
+          return '<tr>' +
+            '<td><div class="row"><span class="avatar-sq">' + esc(c.code.slice(0, 2)) + '</span>' +
+              '<div class="row-main"><div style="font-weight:600">' + esc(c.code) + '</div>' +
+              '<div class="cell-sub">' + esc(c.name) + '</div></div></div></td>' +
+            '<td><span class="pill">' + c.memberCount + ' 人</span></td>' +
+            '<td><div class="stack-2">' + sheetChips(c) + '</div></td>' +
+            '<td><div class="row" style="gap:12px">' +
+              '<a class="btn btn-primary btn-sm" href="workspace.html?course=' + c.id + '">进入课程</a>' +
+              '<a class="link-icon" href="#" title="编辑课程"' +
+                ' data-edit-course="' + c.id + '">' + ICON.pencil + '</a>' +
+            '</div></td>' +
+            '</tr>';
+        });
+      }
+
+      if (sub) {
+        sub.textContent = '共 ' + courses.length + ' 门 · 只显示本人创建的课程（BR15）';
+      }
+      if (total) {
+        total.textContent = keyword
+          ? '共 ' + shown.length + ' / ' + courses.length + ' 条'
+          : '共 ' + courses.length + ' 条';
+      }
+    }
+
+    if (search) {
+      search.addEventListener('input', function () {
+        keyword = this.value.trim().toLowerCase();
+        paint();
+      });
+    }
+
+    rows.innerHTML = hintRow('正在加载课程…');
+    API.get('courses').then(function (list) {
+      courses = list || [];
+      paint();
+    }).catch(function (err) {
+      rows.innerHTML = hintRow('课程加载失败：' + err.message);
+      if (sub) sub.textContent = '课程列表';
+      if (total) total.textContent = '—';
     });
   }
 
   /* --------------------------------------------------- 课程工作台 */
 
   function renderWorkspace() {
-    var w = MOCK.workspace;
-
     var codeTag = $('#courseCode');
-    if (codeTag) codeTag.textContent = w.code;
     var nameTag = $('#courseName');
-    if (nameTag) nameTag.textContent = w.name;
-
-    var members = $('#memberList');
-    if (members) {
-      var groupLabel = $('#groupLabel');
-      if (groupLabel) groupLabel.textContent = w.memberClass + ' · 加入时分组';
-      members.innerHTML = filled(w.members, function (m) {
-        return '<div class="member-row">' +
-          '<span class="m-no mono">' + esc(m.no) + '</span>' +
-          '<span class="m-name">' + esc(m.name) + '</span>' +
-          '<a class="link-danger" href="#">移除</a>' +
-          '</div>';
-      });
-    }
-
+    var memberList = $('#memberList');
+    var groupLabel = $('#groupLabel');
     var sheetTitle = $('#sheetTitle');
-    if (sheetTitle) sheetTitle.textContent = w.sheet.cls + ' 成绩单';
-    var status = $('#sheetStatus');
-    if (status) status.innerHTML = chip(w.sheet.status, '草稿');
+    var sheetStatus = $('#sheetStatus');
+    var scoreHead = $('#scoreHead');
+    var gradeRows = $('#gradeRows');
+    var gradeTotal = $('#gradeTotal');
+    var groupTabs = $('#groupTabs');
+    var gradeSearch = $('#gradeSearch');
+    var btnSave = $('#btnSave');
+    var btnConfirm = $('#btnConfirm');
+    if (!memberList || !gradeRows) return;
 
-    var head = $('#scoreHead');
-    if (head) {
-      head.textContent = '分数（0—' + w.sheet.maxScore + '，最多' +
-        (w.sheet.decimals === 0 ? '整数' : w.sheet.decimals + ' 位小数') + '）';
+    var params = new URLSearchParams(window.location.search);
+    var courseId = params.get('course');
+    var wantGroup = params.get('group');
+
+    var course = null;
+    var groups = [];
+    var currentClassId = null;
+    var keyword = '';
+
+    function memberHint(text) {
+      return '<div style="padding:18px 4px;color:var(--muted);font-size:12px">' + esc(text) + '</div>';
     }
 
-    var rows = $('#gradeRows');
-    if (rows) {
-      rows.innerHTML = filled(w.sheet.rows, function (r) {
-        var val = r.score == null ? '' : r.score;
-        var ph = r.score == null ? '未录入' : '';
-        return '<tr>' +
-          '<td class="mono">' + esc(r.no) + '</td>' +
-          '<td style="font-weight:600">' + esc(r.name) + '</td>' +
-          '<td><input class="input' + (r.editing ? ' is-focus' : '') + '" value="' + esc(val) +
-          '" placeholder="' + ph + '" style="max-width:150px"></td>' +
-          '</tr>';
+    function rowHint(text) {
+      return '<tr><td colspan="3" style="padding:30px 8px;text-align:center;color:var(--muted)">' +
+        esc(text) + '</td></tr>';
+    }
+
+    /* --------------------------------------------------------- 成员区 */
+
+    function paintMembers() {
+      if (groups.length === 0) {
+        groupLabel.textContent = '还没有成员';
+        memberList.innerHTML = memberHint('这门课还没有成员。点右上角「按班批量加入」把整个班加进来。');
+        return;
+      }
+
+      var totalMembers = groups.reduce(function (n, g) { return n + g.memberCount; }, 0);
+      groupLabel.textContent = groups.length + ' 个分组 · 共 ' + totalMembers + ' 人';
+
+      // 每个分组都列出来，而不是只显示当前选中那个：
+      // 成员区回答的是"这门课有哪些人、各属于哪个班"，切分组只影响右边的成绩单。
+      memberList.innerHTML = filled(groups, function (g) {
+        var head = '<p class="group-label" style="margin-top:14px">' + esc(g.className) +
+          ' · ' + g.memberCount + ' 人' +
+          (g.status === 'confirmed' ? ' · 已确认' : '') + '</p>';
+        var rows = filled(g.rows || [], function (m) {
+          return '<div class="member-row">' +
+            '<span class="m-no mono">' + esc(m.studentNo) + '</span>' +
+            '<span class="m-name">' + esc(m.displayName) + '</span>' +
+            '<a class="link-danger" href="#">移除</a>' +
+            '</div>';
+        });
+        return head + rows;
       });
     }
 
-    var foot = $('#gradeTotal');
-    if (foot) foot.textContent = '每页 20 条 · 共 ' + w.sheet.rows.length + ' 条';
+    /* --------------------------------------------------------- 成绩单 */
+
+    function currentGroup() {
+      for (var i = 0; i < groups.length; i++) {
+        if (groups[i].classId === currentClassId) return groups[i];
+      }
+      return null;
+    }
+
+    function paintTabs() {
+      if (!groupTabs) return;
+      if (groups.length < 2) {
+        groupTabs.hidden = true;
+        groupTabs.innerHTML = '';
+        return;
+      }
+      groupTabs.hidden = false;
+      groupTabs.innerHTML = filled(groups, function (g) {
+        var state = g.sheetId === 0 ? '未建单' : (g.status === 'confirmed' ? '已确认' : '草稿');
+        return '<button type="button" class="group-tab' + (g.classId === currentClassId ? ' is-active' : '') +
+          '" data-class-id="' + g.classId + '">' + esc(g.className) +
+          '<span class="gt-status">' + state + '</span></button>';
+      });
+    }
+
+    function paintSheet() {
+      var g = currentGroup();
+
+      if (!g) {
+        if (sheetTitle) sheetTitle.textContent = '成绩单';
+        if (sheetStatus) sheetStatus.innerHTML = '';
+        if (scoreHead) scoreHead.textContent = '分数';
+        gradeRows.innerHTML = rowHint('这门课还没有成员，加入成员后才有成绩单');
+        if (gradeTotal) gradeTotal.textContent = '共 0 条';
+        setEditable(false);
+        return;
+      }
+
+      var decimals = course.decimalPlaces;
+      var max = Number(course.maxScore);
+
+      if (sheetTitle) sheetTitle.textContent = g.className + ' 成绩单';
+      if (sheetStatus) {
+        var state = g.sheetId === 0 ? '未建单' : (g.status === 'confirmed' ? '已确认' : '草稿');
+        sheetStatus.innerHTML = chip(g.status, state) +
+          '<span class="cell-sub" style="margin-left:8px">已录 ' + g.enteredCount +
+          ' / ' + g.memberCount + '</span>';
+      }
+      if (scoreHead) {
+        // 中文与数字之间留一个空格，避免"最多1 位小数"这种半截断句
+        scoreHead.textContent = '分数（0—' + max + '，' +
+          (decimals === 0 ? '只能填整数' : '最多 ' + decimals + ' 位小数') + '）';
+      }
+
+      var rows = g.rows || [];
+      if (rows.length === 0) {
+        gradeRows.innerHTML = rowHint('这个分组还没有成员');
+      } else {
+        var readOnly = g.status === 'confirmed';
+        gradeRows.innerHTML = filled(rows, function (r) {
+          var has = r.score !== null && r.score !== undefined;
+          return '<tr data-no="' + esc(r.studentNo) + '" data-name="' + esc(r.displayName) + '">' +
+            '<td class="mono">' + esc(r.studentNo) + '</td>' +
+            '<td style="font-weight:600">' + esc(r.displayName) + '</td>' +
+            '<td><input class="input" value="' + (has ? esc(r.score) : '') + '"' +
+            ' placeholder="未录入" data-student-id="' + r.studentId + '" maxlength="6"' +
+            (readOnly ? ' readonly' : '') + ' style="max-width:150px"></td>' +
+            '</tr>';
+        });
+      }
+
+      // 未建单的分组（刚加入成员还没进过工作台）按草稿呈现，但不能当成已有成绩单来编辑
+      setEditable(g.sheetId !== 0 && g.status !== 'confirmed');
+      applyFilter();
+    }
+
+    function setEditable(enabled) {
+      if (btnSave) {
+        btnSave.disabled = !enabled;
+        btnSave.title = enabled ? '' : '已确认的成绩单需先解锁才能修改';
+      }
+      if (btnConfirm) {
+        // 确认动作放到下一步做，先保持可点，避免按钮看起来坏了
+        btnConfirm.disabled = !enabled;
+        btnConfirm.title = enabled ? '' : '已确认的成绩单无需重复确认';
+      }
+      if (gradeSearch) gradeSearch.disabled = false;
+    }
+
+    function applyFilter() {
+      var trs = gradeRows.querySelectorAll('tr[data-no]');
+      var shown = 0;
+      for (var i = 0; i < trs.length; i++) {
+        var no = (trs[i].getAttribute('data-no') || '').toLowerCase();
+        var name = (trs[i].getAttribute('data-name') || '').toLowerCase();
+        var hit = !keyword || no.indexOf(keyword) >= 0 || name.indexOf(keyword) >= 0;
+        trs[i].style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      }
+      if (gradeTotal) {
+        gradeTotal.textContent = keyword
+          ? '共 ' + shown + ' / ' + trs.length + ' 条'
+          : '每页 20 条 · 共 ' + trs.length + ' 条';
+      }
+    }
+
+    function selectGroup(classId) {
+      currentClassId = classId;
+      paintTabs();
+      paintSheet();
+
+      // 把当前分组记到地址栏，刷新后还停在同一个班；用 replaceState 不制造历史记录，
+      // 否则点几个班之后"后退"要按好几次才回得去课程列表。
+      if (window.history && window.history.replaceState) {
+        var q = '?course=' + course.id + '&group=' + classId;
+        window.history.replaceState(null, '', 'workspace.html' + q);
+      }
+    }
+
+    if (groupTabs) {
+      groupTabs.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.group-tab') : null;
+        if (!btn) return;
+        var id = Number(btn.getAttribute('data-class-id'));
+        if (id && id !== currentClassId) selectGroup(id);
+      });
+    }
+
+    if (gradeSearch) {
+      gradeSearch.addEventListener('input', function () {
+        keyword = this.value.trim().toLowerCase();
+        applyFilter();
+      });
+    }
+
+    /* ------------------------------------------------------------- 启动 */
+
+    if (!courseId) {
+      if (sheetTitle) sheetTitle.textContent = '未选择课程';
+      memberList.innerHTML = memberHint('没有指定课程。请从「我的课程」里点「进入课程」。');
+      gradeRows.innerHTML = rowHint('没有指定课程，无法显示成绩单');
+      if (groupLabel) groupLabel.textContent = '';
+      if (gradeTotal) gradeTotal.textContent = '—';
+      setEditable(false);
+      // 侧栏的"课程工作台"入口本身不带课程 id，落到这里先给提示，再把人送回课程列表
+      window.setTimeout(function () { window.location.href = 'courses.html'; }, 1200);
+      return;
+    }
+
+    memberList.innerHTML = memberHint('正在加载课程…');
+    gradeRows.innerHTML = rowHint('正在加载成绩单…');
+
+    API.get('courses/' + courseId).then(function (data) {
+      course = data || {};
+      groups = course.sheets || [];
+
+      if (codeTag) codeTag.textContent = course.code || '';
+      if (nameTag) nameTag.textContent = course.name || '';
+
+      var wanted = wantGroup ? Number(wantGroup) : null;
+      var found = null;
+      for (var i = 0; i < groups.length; i++) {
+        if (groups[i].classId === wanted) found = groups[i];
+      }
+      currentClassId = found ? found.classId : (groups.length ? groups[0].classId : null);
+
+      paintMembers();
+      paintTabs();
+      paintSheet();
+    }).catch(function (err) {
+      if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+      memberList.innerHTML = memberHint('课程加载失败：' + err.message);
+      gradeRows.innerHTML = rowHint('课程加载失败：' + err.message);
+      if (sheetTitle) sheetTitle.textContent = '成绩单';
+      if (groupLabel) groupLabel.textContent = '';
+      if (gradeTotal) gradeTotal.textContent = '—';
+      setEditable(false);
+    });
   }
 
   /* --------------------------------------------------- 学生端成绩 */

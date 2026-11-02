@@ -22,12 +22,12 @@
       <div class="card-head">
         <div>
           <h2 class="card-title">课程列表</h2>
-          <p class="card-sub">共 3 门 · 只显示本人创建的课程（BR15）</p>
+          <p class="card-sub" id="courseSub">正在加载…</p>
         </div>
         <div class="card-actions">
           <div class="search">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-            <input placeholder="搜索课程代码或名称">
+            <input id="courseSearch" placeholder="搜索课程代码或名称">
           </div>
           <button class="btn btn-ghost">录分设置</button>
           <button class="btn btn-primary">新建课程</button>
@@ -47,7 +47,7 @@
       </table>
 
       <div class="t-foot">
-        <span>共 3 条</span>
+        <span id="courseTotal">—</span>
         <div class="pager">
           <span class="disabled">上一页</span>
           <span class="current">1 / 1</span>
@@ -64,6 +64,7 @@
 </div>
 
 <script src="assets/js/mock.js"></script>
+<script src="assets/js/api.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

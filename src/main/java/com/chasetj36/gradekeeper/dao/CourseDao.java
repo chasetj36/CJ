@@ -1,0 +1,243 @@
+package com.chasetj36.gradekeeper.dao;
+
+import com.chasetj36.gradekeeper.db.DBUtil;
+import com.chasetj36.gradekeeper.model.Course;
+import com.chasetj36.gradekeeper.model.CourseSheet;
+import com.chasetj36.gradekeeper.model.GradeRow;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 课程与成绩单数据访问。
+ */
+public class CourseDao {
+
+    /**
+     * 教师自己的课程 + 各自成员数。
+     *
+     * <p>用 LEFT JOIN 而不是先查课程再逐门数人：NET-SEC 这种还没有成员的课程
+     * 用内连接会被过滤掉，教师会以为自己刚建的课不见了。
+     */
+    private static final String SQL_LIST_BY_TEACHER =
+            "SELECT c.id, c.code, c.name, c.teacher_id, c.max_score, c.decimal_places, c.pass_score, "
+                    + "       COUNT(cm.id) AS member_count "
+                    + "FROM course c "
+                    + "LEFT JOIN course_member cm ON cm.course_id = c.id "
+                    + "WHERE c.teacher_id = ? "
+                    + "GROUP BY c.id, c.code, c.name, c.teacher_id, c.max_score, c.decimal_places, c.pass_score "
+                    + "ORDER BY c.id ASC";
+
+    /**
+     * 教师名下所有分组（课程 × 加入时班级），带组内人数与已录人数。
+     *
+     * <p>驱动表用 course_member 而不是 grade_sheet：刚批量加入、还没进过工作台的班
+     * 只有成员没有成绩单，从成绩单出发会把这一组整个漏掉，列表上就少了几个人。
+     * 这种组的 sheetId 用 0 表示，前端标成"未建单"。
+     *
+     * <p>人数必须按 class_snapshot_id 限定在"该组对应的那个班"，
+     * 不能只按 course_id 数——否则一门课带了两个班，每组的成员数都会变成全课总数。
+     *
+     * <p>{@code SUM(CASE WHEN g.score IS NOT NULL ...)} 而不是 {@code COUNT(g.id)}：
+     * 未录入的行在 grade 表里是真实存在的一行（score 为 NULL），COUNT 会把它算成已录。
+     */
+    private static final String SQL_SHEETS_BY_TEACHER =
+            "SELECT cm.course_id, cm.class_snapshot_id AS class_id, cl.name AS class_name, cl.class_no, "
+                    + "       COALESCE(gs.id, 0) AS sheet_id, "
+                    + "       COALESCE(gs.status, 'draft') AS status, "
+                    + "       COALESCE(gs.version, 0) AS version, "
+                    + "       COUNT(DISTINCT cm.student_id) AS member_count, "
+                    + "       SUM(CASE WHEN g.score IS NOT NULL THEN 1 ELSE 0 END) AS entered_count "
+                    + "FROM course_member cm "
+                    + "JOIN course c ON c.id = cm.course_id "
+                    + "JOIN clazz cl ON cl.id = cm.class_snapshot_id "
+                    + "LEFT JOIN grade_sheet gs "
+                    + "       ON gs.course_id = cm.course_id AND gs.class_id = cm.class_snapshot_id "
+                    + "LEFT JOIN grade g ON g.sheet_id = gs.id AND g.student_id = cm.student_id "
+                    + "WHERE c.teacher_id = ? "
+                    + "GROUP BY cm.course_id, cm.class_snapshot_id, cl.class_no, cl.name, "
+                    + "         gs.id, gs.status, gs.version "
+                    + "ORDER BY cm.course_id ASC, cl.class_no ASC";
+
+    /** 人数用标量子查询带上，这样 mapCourse 对所有查询都能同一套取值，不必分叉 */
+    private static final String SQL_FIND_BY_ID =
+            "SELECT c.id, c.code, c.name, c.teacher_id, c.max_score, c.decimal_places, c.pass_score, "
+                    + "       (SELECT COUNT(*) FROM course_member cm WHERE cm.course_id = c.id) AS member_count "
+                    + "FROM course c WHERE c.id = ?";
+
+    /**
+     * 工作台的明细行：一条 = 一名成员 + 他在本组成绩单里的分数。
+     *
+     * <p>分组键取 {@code cm.class_snapshot_id}，不是学生当前的 class_id。
+     * 学生转班后仍留在加入时的分组里（BR05），拿当前班级去连会把他的成绩挪到别的班。
+     *
+     * <p>成绩单用 LEFT JOIN：刚加进来的班可能还没建单，用内连接会让整组成员消失。
+     */
+    private static final String SQL_WORKSPACE_ROWS =
+            "SELECT cm.class_snapshot_id AS class_id, cl.name AS class_name, cl.class_no, "
+                    + "       gs.id AS sheet_id, gs.status, gs.version, "
+                    + "       cm.student_id, s.student_no, a.display_name, g.score "
+                    + "FROM course_member cm "
+                    + "JOIN clazz cl ON cl.id = cm.class_snapshot_id "
+                    + "JOIN student s ON s.account_id = cm.student_id "
+                    + "JOIN account a ON a.id = cm.student_id "
+                    + "LEFT JOIN grade_sheet gs "
+                    + "       ON gs.course_id = cm.course_id AND gs.class_id = cm.class_snapshot_id "
+                    + "LEFT JOIN grade g ON g.sheet_id = gs.id AND g.student_id = cm.student_id "
+                    + "WHERE cm.course_id = ? "
+                    + "ORDER BY cl.class_no ASC, cm.class_snapshot_id ASC, s.student_no ASC";
+
+    /**
+     * 某教师名下的全部课程，带分组与人数。
+     */
+    public List<Course> listByTeacher(long teacherId) {
+        List<Course> courses = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection()) {
+
+            try (PreparedStatement ps = conn.prepareStatement(SQL_LIST_BY_TEACHER)) {
+                ps.setLong(1, teacherId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        courses.add(mapCourse(rs));
+                    }
+                }
+            }
+            if (courses.isEmpty()) {
+                return courses;
+            }
+
+            Map<Long, Course> byId = new LinkedHashMap<>();
+            for (Course c : courses) {
+                byId.put(c.getId(), c);
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(SQL_SHEETS_BY_TEACHER)) {
+                ps.setLong(1, teacherId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        long courseId = rs.getLong("course_id");
+                        Course course = byId.get(courseId);
+                        if (course != null) {
+                            course.getSheets().add(mapSheet(rs));
+                        }
+                    }
+                }
+            }
+            return courses;
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询教师课程失败：" + teacherId, e);
+        }
+    }
+
+    /**
+     * 按主键查课程基本信息，不含分组。
+     *
+     * @return 查不到返回 null
+     */
+    public Course findById(long id) {
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                Course c = mapCourse(rs);
+                return c;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("按主键查询课程失败：" + id, e);
+        }
+    }
+
+    /**
+     * 工作台数据：课程基本信息 + 按加入时班级分好的成员与分数。
+     *
+     * <p>分组在这里一次性拼好，不再对每个组发一次查询。
+     */
+    public Course loadWorkspace(long courseId) {
+        Course course = findById(courseId);
+        if (course == null) {
+            return null;
+        }
+
+        Map<Long, CourseSheet> groups = new LinkedHashMap<>();
+        int memberTotal = 0;
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_WORKSPACE_ROWS)) {
+            ps.setLong(1, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    long classId = rs.getLong("class_id");
+                    CourseSheet group = groups.get(classId);
+                    if (group == null) {
+                        group = new CourseSheet();
+                        group.setClassId(classId);
+                        group.setClassName(rs.getString("class_name"));
+                        long sheetId = rs.getLong("sheet_id");
+                        boolean hasSheet = !rs.wasNull();
+                        group.setSheetId(hasSheet ? sheetId : 0L);
+                        // 没建单的组按草稿呈现：还没开始录分，不是"已确认"
+                        group.setStatus(hasSheet ? rs.getString("status") : "draft");
+                        group.setVersion(hasSheet ? rs.getInt("version") : 0);
+                        group.setRows(new ArrayList<>());
+                        group.setMemberCount(0);
+                        group.setEnteredCount(0);
+                        groups.put(classId, group);
+                    }
+                    GradeRow row = new GradeRow();
+                    row.setStudentId(rs.getLong("student_id"));
+                    row.setStudentNo(rs.getString("student_no"));
+                    row.setDisplayName(rs.getString("display_name"));
+                    row.setScore(rs.getBigDecimal("score"));
+                    group.getRows().add(row);
+                    if (row.getScore() != null) {
+                        group.setEnteredCount(group.getEnteredCount() + 1);
+                    }
+                    memberTotal++;
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询课程工作台失败：" + courseId, e);
+        }
+
+        for (CourseSheet group : groups.values()) {
+            group.setMemberCount(group.getRows().size());
+        }
+        course.setMemberCount(memberTotal);
+        course.setSheets(new ArrayList<>(groups.values()));
+        return course;
+    }
+
+    private Course mapCourse(ResultSet rs) throws SQLException {
+        Course c = new Course();
+        c.setId(rs.getLong("id"));
+        c.setCode(rs.getString("code"));
+        c.setName(rs.getString("name"));
+        c.setTeacherId(rs.getLong("teacher_id"));
+        c.setMaxScore(rs.getBigDecimal("max_score"));
+        c.setDecimalPlaces(rs.getInt("decimal_places"));
+        c.setPassScore(rs.getBigDecimal("pass_score"));
+        c.setMemberCount(rs.getInt("member_count"));
+        return c;
+    }
+
+    private CourseSheet mapSheet(ResultSet rs) throws SQLException {
+        CourseSheet s = new CourseSheet();
+        s.setSheetId(rs.getLong("sheet_id"));
+        s.setClassId(rs.getLong("class_id"));
+        s.setClassName(rs.getString("class_name"));
+        s.setStatus(rs.getString("status"));
+        s.setVersion(rs.getInt("version"));
+        s.setMemberCount(rs.getInt("member_count"));
+        s.setEnteredCount(rs.getInt("entered_count"));
+        return s;
+    }
+}

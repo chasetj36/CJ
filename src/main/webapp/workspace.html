@@ -14,10 +14,10 @@
     <div class="course-bar">
       <span class="code-tag" id="courseCode">JAVA-WEB</span>
       <span class="course-bar-name" id="courseName">JavaWeb应用开发</span>
-      <span class="course-switch">
+      <a class="course-switch" href="courses.html" title="回到课程列表再选另一门课">
         切换课程
         <svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
-      </span>
+      </a>
       <span class="course-bar-right"><a href="courses.html">返回我的课程</a></span>
     </div>
 
@@ -37,7 +37,6 @@
 
         <p class="group-label" id="groupLabel"></p>
         <div id="memberList"></div>
-
         <div class="hint-box" style="margin-top:16px">
           学生后来转到其他班级，仍留在加入时的分组，不随当前班级移动；<br>
           批量加入之后该班又新增的学生，不会自动进入本课程。
@@ -57,13 +56,15 @@
           <div class="card-actions" id="sheetStatus"></div>
         </div>
 
+        <div class="group-tabs" id="groupTabs" hidden></div>
+
         <div class="grade-toolbar">
           <div class="search">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-            <input placeholder="搜索学号或姓名">
+            <input id="gradeSearch" placeholder="搜索学号或姓名">
           </div>
-          <button class="btn btn-ghost">暂存</button>
-          <button class="btn btn-primary">最终确认</button>
+          <button class="btn btn-ghost" id="btnSave" type="button">暂存</button>
+          <button class="btn btn-primary" id="btnConfirm" type="button">最终确认</button>
         </div>
 
         <table class="table grade-table">
@@ -101,6 +102,7 @@
 </div>
 
 <script src="assets/js/mock.js"></script>
+<script src="assets/js/api.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

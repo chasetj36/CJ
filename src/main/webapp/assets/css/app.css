@@ -1234,3 +1234,47 @@ html.login-page {
   font-weight: 600;
   text-decoration: underline;
 }
+
+/* --------------------------------------------------------- 成绩单分组切换 */
+
+a.course-switch { text-decoration: none; }
+
+/* 一门课带了多个班时，成绩单一次只能看一个班，用一排胶囊做切换。
+   只有一个班时不显示，避免为单个选项留一排空位。 */
+.group-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 14px;
+}
+
+.group-tabs[hidden] { display: none; }
+
+.group-tab {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text-2);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+
+.group-tab:hover { border-color: #C9D8F2; }
+
+.group-tab.is-active {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.group-tab .gt-status { color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+/* 已确认成绩单的分数框：只读但不清淡，避免看起来像禁用失效 */
+.grade-table .input[readonly] {
+  background: #F7F9FC;
+  color: var(--text-2);
+}
