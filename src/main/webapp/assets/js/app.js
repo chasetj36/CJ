@@ -236,60 +236,165 @@
 
   /* ------------------------------------------------------- 班级目录 */
 
+  /**
+   * 班级目录：数据来自 GET /api/classes 与 GET /api/classes/{id}/students。
+   *
+   * 两个搜索框都做本地过滤：班级数十个、一个班数十人，全量取回再筛比每敲一键发一次请求
+   * 更跟手，也省得后端为两个关键词各开一个参数。数据量真上来了再改服务端分页。
+   */
   function renderClasses() {
     var list = $('#classList');
     var table = $('#studentRows');
     var title = $('#classTitle');
     var sub = $('#classSub');
     var footTotal = $('#studentTotal');
-    if (!list) return;
+    var countEl = $('#classCount');
+    var classSearch = $('#classSearch');
+    var studentSearch = $('#studentSearch');
+    if (!list || !table) return;
 
-    var currentId = MOCK.classes[0].id;
+    var classes = [];
+    var students = [];
+    var currentId = null;
+    var classKeyword = '';
+    var studentKeyword = '';
+
+    function hintRow(text) {
+      return '<tr><td colspan="4" style="padding:34px 8px;text-align:center;color:var(--muted)">' +
+        esc(text) + '</td></tr>';
+    }
+
+    function hintList(text) {
+      return '<div style="padding:22px 8px;text-align:center;color:var(--muted);font-size:12px">' +
+        esc(text) + '</div>';
+    }
+
+    function current() {
+      return classes.filter(function (c) { return c.id === currentId; })[0] || null;
+    }
 
     function paintClasses() {
-      list.innerHTML = filled(MOCK.classes, function (c) {
-        return '<div class="class-item' + (c.id === currentId ? ' is-active' : '') + '" data-id="' + c.id + '">' +
-          '<span class="ci-ico">' + ICON.folder + '</span>' +
-          '<span class="ci-name">' + esc(c.name) + '</span>' +
-          '<span class="pill">' + c.count + ' 人</span>' +
-          '<span class="ci-actions">' + ICON.pencil + ICON.trash + '</span>' +
-          '</div>';
+      var shown = classes.filter(function (c) {
+        return !classKeyword || c.name.toLowerCase().indexOf(classKeyword) >= 0;
       });
+
+      if (classes.length === 0) {
+        list.innerHTML = hintList('还没有班级。点下方「新建班级」建第一个。');
+      } else if (shown.length === 0) {
+        list.innerHTML = hintList('没有匹配「' + classKeyword + '」的班级');
+      } else {
+        list.innerHTML = filled(shown, function (c) {
+          return '<div class="class-item' + (c.id === currentId ? ' is-active' : '') +
+            '" data-id="' + c.id + '">' +
+            '<span class="ci-ico">' + ICON.folder + '</span>' +
+            '<span class="ci-name">' + esc(c.name) + '</span>' +
+            '<span class="pill">' + c.studentCount + ' 人</span>' +
+            '<span class="ci-actions">' + ICON.pencil + ICON.trash + '</span>' +
+            '</div>';
+        });
+      }
+
+      if (countEl) countEl.textContent = '共 ' + classes.length + ' 个';
     }
 
     function paintStudents() {
-      var c = MOCK.classes.filter(function (x) { return x.id === currentId; })[0];
-      var rows = MOCK.students[currentId] || [];
+      var c = current();
+      if (title) title.textContent = c ? c.name : '班级';
+      if (sub) {
+        sub.textContent = c
+          ? c.studentCount + ' 名学生 · 当前班级据学生档案归属'
+          : '请先在左侧选择一个班级';
+      }
 
-      if (title) title.textContent = c.name;
-      if (sub) sub.textContent = c.count + ' 名学生 · 当前班级据学生档案归属';
+      var shown = students.filter(function (s) {
+        var no = (s.studentNo || '').toLowerCase();
+        var name = (s.displayName || '').toLowerCase();
+        return !studentKeyword || no.indexOf(studentKeyword) >= 0 || name.indexOf(studentKeyword) >= 0;
+      });
 
-      if (rows.length === 0) {
-        table.innerHTML = '<tr><td colspan="4" style="padding:34px 8px;text-align:center;color:var(--muted)">' +
-          '这个班还没有学生。点右上角「添加学生」录入第一名学生。</td></tr>';
+      if (!c) {
+        table.innerHTML = hintRow('选择一个班级后显示该班学生');
+      } else if (students.length === 0) {
+        table.innerHTML = hintRow('这个班还没有学生。点右上角「添加学生」录入第一名学生。');
+      } else if (shown.length === 0) {
+        table.innerHTML = hintRow('没有匹配「' + studentKeyword + '」的学生');
       } else {
-        table.innerHTML = filled(rows, function (s) {
+        table.innerHTML = filled(shown, function (s) {
           return '<tr>' +
-            '<td class="mono">' + esc(s.no) + '</td>' +
-            '<td style="font-weight:600">' + esc(s.name) + '</td>' +
-            '<td class="num">' + esc(s.cls) + '</td>' +
+            '<td class="mono">' + esc(s.studentNo) + '</td>' +
+            '<td style="font-weight:600">' + esc(s.displayName) + '</td>' +
+            '<td class="num">' + esc(s.className) + '</td>' +
             '<td><a href="#" style="font-size:12px">转班</a>' +
             '&nbsp;&nbsp;&nbsp;<a class="link-danger" href="#">删除</a></td>' +
             '</tr>';
         });
       }
-      if (footTotal) footTotal.textContent = '共 ' + rows.length + ' 条';
+
+      if (footTotal) footTotal.textContent = '共 ' + shown.length + ' 条';
     }
 
-    paintClasses();
-    paintStudents();
+    function loadStudents() {
+      if (currentId === null) {
+        students = [];
+        paintStudents();
+        return;
+      }
+
+      // 记下这次请求对应哪个班：连点两个班时，先发的请求可能后返回，
+      // 不校验就会用旧班的学生覆盖掉新班的表格。
+      var asked = currentId;
+      table.innerHTML = hintRow('正在加载学生…');
+
+      API.get('classes/' + asked + '/students').then(function (rows) {
+        if (asked !== currentId) return;
+        students = rows || [];
+        paintStudents();
+      }).catch(function (err) {
+        if (asked !== currentId) return;
+        students = [];
+        table.innerHTML = hintRow('学生名单加载失败：' + err.message);
+        if (footTotal) footTotal.textContent = '—';
+      });
+    }
+
+    function selectClass(id) {
+      if (id === currentId) return;
+      currentId = id;              // 先改选中态再发请求，点击反馈才不会滞后
+      studentKeyword = '';         // 换班后旧的搜索词会把新班的人全过滤掉，看起来像加载失败
+      if (studentSearch) studentSearch.value = '';
+      paintClasses();
+      loadStudents();
+    }
 
     list.addEventListener('click', function (e) {
       var item = e.target.closest('.class-item');
-      if (!item) return;
-      currentId = Number(item.dataset.id);
+      if (item) selectClass(Number(item.dataset.id));
+    });
+
+    if (classSearch) {
+      classSearch.addEventListener('input', function () {
+        classKeyword = this.value.trim().toLowerCase();
+        paintClasses();
+      });
+    }
+
+    if (studentSearch) {
+      studentSearch.addEventListener('input', function () {
+        studentKeyword = this.value.trim().toLowerCase();
+        paintStudents();
+      });
+    }
+
+    list.innerHTML = hintList('正在加载班级…');
+    API.get('classes').then(function (rows) {
+      classes = rows || [];
+      currentId = classes.length ? classes[0].id : null;
       paintClasses();
-      paintStudents();
+      loadStudents();
+    }).catch(function (err) {
+      list.innerHTML = hintList('班级加载失败：' + err.message);
+      table.innerHTML = hintRow('数据加载失败，请确认服务可用后刷新页面');
+      if (countEl) countEl.textContent = '— 个';
     });
   }
 

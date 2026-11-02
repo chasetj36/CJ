@@ -24,13 +24,13 @@
         <div class="card-head">
           <div>
             <h2 class="card-title">班级</h2>
-            <p class="card-sub">共 4 个</p>
+            <p class="card-sub" id="classCount">加载中…</p>
           </div>
         </div>
 
         <div class="search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-          <input placeholder="搜索班级名称">
+          <input id="classSearch" placeholder="搜索班级名称">
         </div>
 
         <div class="class-list" id="classList"></div>
@@ -41,13 +41,13 @@
       <section class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title" id="classTitle">软工2501班</h2>
-            <p class="card-sub" id="classSub"></p>
+            <h2 class="card-title" id="classTitle">—</h2>
+            <p class="card-sub" id="classSub">正在加载…</p>
           </div>
           <div class="card-actions">
             <div class="search">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-              <input placeholder="搜索学号或姓名">
+              <input id="studentSearch" placeholder="搜索学号或姓名">
             </div>
             <button class="btn btn-primary">添加学生</button>
           </div>
@@ -84,6 +84,7 @@
   </div>
 </div>
 
+<script src="assets/js/api.js"></script>
 <script src="assets/js/mock.js"></script>
 <script src="assets/js/app.js"></script>
 </body>

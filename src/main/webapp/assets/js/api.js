@@ -1,0 +1,94 @@
+/* ==========================================================================
+   绩枢 · 接口封装
+   --------------------------------------------------------------------------
+   所有页面统一通过 window.API 访问后端，不再各写一份 fetch。
+   收口的四件事：
+     1. 统一拼查询串、统一序列化 JSON 请求体
+     2. 401 直接回登录页（会话过期时页面上的数据本来就无效了）
+     3. 403 PWD_CHANGE_REQUIRED 跳账号设置（首次登录未改密）
+     4. 把 { success, message, data } 拆开，业务代码只拿 data，失败抛 Error
+
+   失败一律抛 Error 并带 .code，页面用 .message 显示即可，不要去匹配中文文案——
+   文案改一次，所有判断都会失效。
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  var BASE = 'api/';
+
+  function apiError(message, code) {
+    var err = new Error(message);
+    err.code = code || 'API_ERROR';
+    return err;
+  }
+
+  function toQuery(params) {
+    if (!params) return '';
+    var parts = [];
+    Object.keys(params).forEach(function (key) {
+      var value = params[key];
+      if (value === undefined || value === null || value === '') return;
+      parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+    });
+    return parts.length ? '?' + parts.join('&') : '';
+  }
+
+  function request(method, path, body) {
+    var options = {
+      method: method,
+      headers: { 'Accept': 'application/json' },
+      credentials: 'same-origin'
+    };
+    if (body !== undefined) {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(body);
+    }
+
+    return fetch(BASE + path, options).then(function (res) {
+
+      // 未登录或会话已失效：留在原页面没有任何意义，直接回登录页
+      if (res.status === 401) {
+        window.location.href = 'index.html';
+        throw apiError('登录已过期，请重新登录', 'UNAUTHORIZED');
+      }
+
+      return res.json().then(function (payload) {
+        // 首次登录未改密：后端对所有接口都回这个码，前端只在这里统一拦截
+        if (payload && payload.code === 'PWD_CHANGE_REQUIRED') {
+          window.location.href = 'account.html';
+          throw apiError(payload.message, payload.code);
+        }
+        if (!res.ok || !payload || payload.success !== true) {
+          throw apiError(
+            (payload && payload.message) || ('请求失败（HTTP ' + res.status + '）'),
+            payload && payload.code
+          );
+        }
+        return payload.data;
+      }, function () {
+        // 响应不是 JSON：多半是容器直接回了错误页（500、404 或部署路径不对）
+        throw apiError('服务返回的不是有效数据（HTTP ' + res.status + '）', 'BAD_RESPONSE');
+      });
+
+    }, function () {
+      // fetch 本身失败：后端没起、断网、跨域被拒
+      throw apiError('无法连接服务，请确认后端已启动', 'NETWORK');
+    });
+  }
+
+  window.API = {
+    get: function (path, params) {
+      return request('GET', path + toQuery(params));
+    },
+    post: function (path, body) {
+      return request('POST', path, body === undefined ? {} : body);
+    },
+    put: function (path, body) {
+      return request('PUT', path, body === undefined ? {} : body);
+    },
+    del: function (path, body) {
+      return request('DELETE', path, body);
+    }
+  };
+})();

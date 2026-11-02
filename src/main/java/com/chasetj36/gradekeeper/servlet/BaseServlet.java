@@ -3,6 +3,7 @@ package com.chasetj36.gradekeeper.servlet;
 import com.chasetj36.gradekeeper.common.ApiException;
 import com.chasetj36.gradekeeper.common.ApiResult;
 import com.chasetj36.gradekeeper.common.JsonUtil;
+import com.chasetj36.gradekeeper.model.SessionUser;
 
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -29,6 +30,35 @@ public abstract class BaseServlet extends HttpServlet {
         } catch (Exception e) {
             log("处理 " + req.getMethod() + " " + req.getRequestURI() + " 时发生异常", e);
             writeQuietly(resp, 500, null, "服务异常，请稍后重试");
+        }
+    }
+
+    /**
+     * 取当前登录的教师，学生调用直接 403。
+     *
+     * <p>登录态由 AuthFilter 统一把关，这里只管角色。两者要分开：
+     * 过滤器回答"有没有登录"，具体接口回答"这个角色能不能做这件事"，
+     * 否则每加一个接口都要回去改过滤器的白名单。
+     */
+    protected SessionUser requireTeacher(HttpServletRequest req) {
+        SessionUser user = SessionUser.require(req);
+        if (!user.isTeacher()) {
+            throw ApiException.forbidden("该功能仅教师可用");
+        }
+        return user;
+    }
+
+    /**
+     * 解析路径里的 id，非数字按 400 处理。
+     *
+     * <p>不用 {@code Long.parseLong} 直接抛：那样会落到顶层 catch 变成 500，
+     * 排查时看不出是参数问题。
+     */
+    protected long parseId(String raw, String what) {
+        try {
+            return Long.parseLong(raw);
+        } catch (NumberFormatException e) {
+            throw ApiException.badRequest(what + " 不合法：" + raw);
         }
     }
 
