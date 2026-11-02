@@ -1221,3 +1221,45 @@ input, select {
   font-weight: 600;
   text-decoration: underline;
 }
+
+/* ------------------------------------------------- 主区纵向铺满窗口 */
+
+/* 大屏下页面内容常只占上半截，底部留一大片底色，观感像"没做完"。
+   把主区改成纵向弹性布局，让最后一块内容吃掉窗口剩余高度。
+   用 flex-grow 而不是给卡片写死高度，这样内容变多时依然按内容自然增长，
+   不会被裁掉，也不会出现内部滚动条。 */
+.main {
+  display: flex;
+  flex-direction: column;
+}
+
+.main > :last-child {
+  flex: 1 0 auto;
+}
+
+/* 两栏要等高才能一起撑到底。原本的 align-items:start 是为了让两栏各按内容高度，
+   现在改为 stretch，矮的那栏跟着长，底边就齐了。 */
+.cols,
+.class-layout {
+  align-items: stretch;
+}
+
+/* 某一栏由多张卡片叠成时（看板右栏），让最后一张吃掉该栏剩余高度，
+   否则只有外层 div 被拉长，卡片依旧贴着顶部，下面还是空的。 */
+.cols > div,
+.class-layout > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cols > div > .card:last-child,
+.class-layout > div > .card:last-child {
+  flex: 1 1 auto;
+}
+
+/* 表单类窄卡片不参与拉伸：它们宽度只有 500—700px，
+   拉满一屏会变成一根细长白条，比留白更难看。 */
+.main > .card-fixed {
+  flex: 0 0 auto;
+}
