@@ -37,6 +37,14 @@ html, body {
   padding: 0;
 }
 
+/* 根元素的背景会被画到整个画布上，范围与视口一致；body 的背景只覆盖 body 自己的盒子。
+   所以底色必须挂在 html 上，否则一旦 body 高度不足一屏（缩放、DPI、
+   移动端地址栏收起、截图工具按旧视口渲染等），四周就会露出一圈白底。 */
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+
 body {
   font-family: var(--font);
   font-size: 13px;
@@ -726,6 +734,11 @@ input, select {
   align-items: center;
   justify-content: center;
   padding: 32px;
+}
+
+/* 登录页的底色比内页浅一档，根元素也要跟着换，否则画布仍是内页的灰蓝。 */
+html.login-page {
+  background: #EFF3FB;
 }
 
 .login-card {
