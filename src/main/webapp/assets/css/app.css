@@ -203,6 +203,11 @@ input, select {
   margin-left: var(--sidebar-w);
   padding: 18px 22px 26px;
   min-height: 100vh;
+  /* 纵向弹性容器：让两栏区域（.cols）能吃掉剩余高度。
+     只靠 grid 的 align-items: stretch 不够——行高等于内容高度时，
+     stretch 没有多余空间可分配，卡片照样缩在上面。 */
+  display: flex;
+  flex-direction: column;
 }
 
 /* ------------------------------------------------------------ 页头与卡片 */
@@ -343,16 +348,56 @@ input, select {
   flex-wrap: wrap;
 }
 
+/* 两栏等高：卡片边界一直落到主区底部，多余空白由卡片内部消化，
+   而不是让页面底色在下方裸露一大片。与原型 S25 的处理一致。
+   align-items 用默认的 stretch，不要改回 start——改回去卡片就会缩到内容高度。 */
 .cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 14px;
-  align-items: start;
+  align-items: stretch;
+  /* 作为 .main 的弹性子项，纵向吃满剩余高度，
+     卡片才有可分配的空间撑到底部 */
+  flex: 1 1 auto;
 }
 
 /* 看板那种主区宽、侧栏窄的布局 */
 .cols-wide {
   grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+}
+
+/* 卡片改成纵向弹性容器：说明文字用 auto 外边距顶到卡片下沿，
+   中间留白由卡片自己吃掉。限定在 .cols 内，避免影响别处紧跟内容的说明文字。 */
+.cols .card {
+  display: flex;
+  flex-direction: column;
+}
+
+.cols .card > .note {
+  margin-top: auto;
+}
+
+/* 看板右栏：待录入与当前登录上下排列，共同分摊剩余高度 */
+.cols-wide > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cols-wide > div > .card {
+  flex: 1 1 auto;
+}
+
+/* 单卡片列表页（我的课程）：整张卡片撑到底，说明文字贴卡沿（原型 S11）。
+   档案类页面（个人信息）按内容高度即可，原型里就没有撑满，故不用这个类。 */
+.card-fill {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-fill > .note {
+  margin-top: auto;
 }
 
 /* ---------------------------------------------------------------- 按钮 */
@@ -896,7 +941,23 @@ html.login-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
   gap: 14px;
-  align-items: start;
+  align-items: stretch;
+  flex: 1 1 auto;
+}
+
+/* 与 .cols 同一套处理：卡片撑到底，说明文字与底部按钮贴卡沿（原型 S03） */
+.class-layout .card {
+  display: flex;
+  flex-direction: column;
+}
+
+.class-layout .card > .note {
+  margin-top: auto;
+}
+
+/* 左卡的「新建班级」是卡片最后一个元素，跟着沉到卡片底部 */
+.class-layout .card > .btn-block {
+  margin-top: auto;
 }
 
 .class-list {
