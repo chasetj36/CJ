@@ -945,6 +945,15 @@ html.login-page {
   flex: 1 1 auto;
 }
 
+/* 两栏的列间距由 gap 负责。通用的 .card + .card（给纵向堆叠的卡片留 14px）
+   在这里也会命中右卡，把它的上边距顶出去，结果两卡顶边错开 14px、高度
+   也对不上。grid 里的兄弟卡片一律清掉这个外边距。 */
+.class-layout > .card + .card,
+.cols > .card + .card,
+.cols-wide > .card + .card {
+  margin-top: 0;
+}
+
 /* 与 .cols 同一套处理：卡片撑到底，说明文字与底部按钮贴卡沿（原型 S03） */
 .class-layout .card {
   display: flex;
