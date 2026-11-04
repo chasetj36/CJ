@@ -85,11 +85,15 @@
     if (!me) return;
 
     var navHtml = filled(items, function (it) {
-      // 工作台离不开具体课程。侧栏这一项如果丢了 course 参数，
-      // 点一下就会把自己送回课程列表，像是"点不动"。
+      // 工作台离不开具体课程。按三级回退取课程 id：
+      // 地址栏的 course → 上次进入过的课程 → 都没有就不带参数（落到空态）。
+      // 少了第二级，从看板点侧栏就会进空工作台，看着像点不动。
       var href = it.href;
       if (it.key === 'workspace') {
         var cid = new URLSearchParams(window.location.search).get('course');
+        if (!cid) {
+          try { cid = window.localStorage.getItem('gk:last-course'); } catch (e) { cid = null; }
+        }
         if (cid) href += '?course=' + encodeURIComponent(cid);
       }
       return '<a class="nav-item' + (it.key === active ? ' is-active' : '') +
@@ -697,13 +701,16 @@
 
     if (!courseId) {
       if (sheetTitle) sheetTitle.textContent = '未选择课程';
-      memberList.innerHTML = memberHint('没有指定课程。请从「我的课程」里点「进入课程」。');
+      memberList.innerHTML = '<div style="padding:16px 4px;color:var(--muted);font-size:12px">' +
+        '还没有指定课程。请到「我的课程」里选一门，点「进入课程」。' +
+        '<a class="btn btn-primary btn-sm" style="margin-left:10px" href="courses.html">去我的课程</a>' +
+        '</div>';
       gradeRows.innerHTML = rowHint('没有指定课程，无法显示成绩单');
       if (groupLabel) groupLabel.textContent = '';
       if (gradeTotal) gradeTotal.textContent = '—';
       setEditable(false);
-      // 侧栏的"课程工作台"入口本身不带课程 id，落到这里先给提示，再把人送回课程列表
-      window.setTimeout(function () { window.location.href = 'courses.html'; }, 1200);
+      // 这里不再自动跳转。用户点了菜单却被页面自己送走，比停在空态更让人困惑；
+      // 空态里给了明确出口，由用户决定下一步。
       return;
     }
 
@@ -713,6 +720,10 @@
     API.get('courses/' + courseId).then(function (data) {
       course = data || {};
       groups = course.sheets || [];
+
+      // 记下这门课，侧栏「课程工作台」下次直接回到这里。
+      // 放在请求成功之后写，避免把不存在或无权限的 id 记下来，越点越错。
+      try { window.localStorage.setItem('gk:last-course', String(courseId)); } catch (e) { /* 隐私模式下忽略 */ }
 
       if (codeTag) codeTag.textContent = course.code || '';
       if (nameTag) nameTag.textContent = course.name || '';
