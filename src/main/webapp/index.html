@@ -125,7 +125,13 @@
         }
       })
       .catch(function () {
-        showError('无法连接服务器，请确认服务已启动后重试。');
+        // file:// 打开时浏览器会直接拦掉 fetch，表现与"服务没起"一模一样。
+        // 分开提示，避免把打开方式的问题误判成后端故障。
+        if (location.protocol === 'file:') {
+          showError('当前是本地文件方式打开的，浏览器会拦截接口请求。请改用 http://127.0.0.1:8080/grade-keeper/ 访问。');
+        } else {
+          showError('无法连接服务器，请确认服务已启动后重试。');
+        }
       })
       .then(function () {
         submitBtn.disabled = false;
