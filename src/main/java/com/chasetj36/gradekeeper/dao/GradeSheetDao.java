@@ -79,6 +79,16 @@ public class GradeSheetDao {
                     + "WHERE id = ? AND version = ? AND status = 'confirmed'";
 
     /**
+     * 把当前分数冻结成"已公布分数"。
+     *
+     * <p>确认时调用一次，与改状态在同一个事务里。解锁不清空它：解锁只是让教师
+     * 重新可编辑，学生端在重新确认前看到的还是上一次公布的分数（BR19）。
+     * 少了这一步，学生端就只能读 {@code score}，教师一解锁改分，新值立刻提前泄露。
+     */
+    private static final String SQL_PUBLISH_SCORES =
+            "UPDATE grade SET published_score = score WHERE sheet_id = ?";
+
+    /**
      * 成绩行可能不存在（成绩单建好但还没为某人写过），
      * 用 upsert 一步处理"新增"和"改分"，不必先查再分支。
      */
@@ -429,6 +439,21 @@ public class GradeSheetDao {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("解锁成绩单失败：" + sheetId, e);
+        }
+    }
+
+    /**
+     * 冻结公布分数，返回冻结的行数。
+     *
+     * <p>确认成功后立刻调用，同一事务。确认前已经校验过"人人有分"，
+     * 所以这里不需要处理 score 为空的成员。
+     */
+    public int publishScores(Connection conn, long sheetId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_PUBLISH_SCORES)) {
+            ps.setLong(1, sheetId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("冻结公布分数失败：" + sheetId, e);
         }
     }
 

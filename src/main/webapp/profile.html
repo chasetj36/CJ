@@ -14,41 +14,20 @@
     <div class="page-head">
       <div>
         <h1 class="page-title">个人信息</h1>
-        <p class="page-sub">本人档案，由教师维护；此处只读</p>
+        <p class="page-sub">资料由教师在班级目录维护，本页只读</p>
       </div>
       <span class="page-head-right">学生端只读</span>
     </div>
 
-    <section class="card" style="max-width:720px">
+    <div id="profileBody"></div>
+
+    <section class="card" id="relatedCard">
       <div class="card-head">
-        <div>
-          <h2 class="card-title">档案</h2>
-          <p class="card-sub">学号、姓名与当前班级由教师维护</p>
-        </div>
+        <div><h2 class="card-title">相关入口</h2></div>
       </div>
-
-      <div class="info-rows">
-        <div class="info-row">
-          <span class="k">学号</span>
-          <span class="v mono">2026010101</span>
-        </div>
-        <div class="info-row">
-          <span class="k">姓名</span>
-          <span class="v" data-me="name">陈晓阳</span>
-        </div>
-        <div class="info-row">
-          <span class="k">当前班级</span>
-          <span class="v">软工2501班</span>
-        </div>
-        <div class="info-row">
-          <span class="k">登录名</span>
-          <span class="v mono">2026010101</span>
-        </div>
-      </div>
-
-      <div class="note">
-        登录名创建后不再改变；修改学号不会改变登录名（BR03）。<br>
-        已加入课程的班级分组按加入时的班级保存，与当前班级无关（BR05）。
+      <div class="related-grid">
+        <a class="related-link" href="account.html">账号设置<span>—— 修改本人登录口令（S28）</span></a>
+        <a class="related-link" href="my-grades.html">我的课程与成绩<span>—— 查看已公布成绩（P6）</span></a>
       </div>
     </section>
 
@@ -56,6 +35,7 @@
 </div>
 
 <script src="assets/js/mock.js"></script>
+<script src="assets/js/api.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

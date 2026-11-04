@@ -27,7 +27,8 @@
     eye: '<svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>',
     pencil: '<svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg>',
     trash: '<svg viewBox="0 0 24 24"><path d="M5.5 7.5h13M9.5 7.5V5.5h5v2M7.5 7.5 8.3 19h7.4l.8-11.5"/></svg>',
-    chevron: '<svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg>'
+    chevron: '<svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg>',
+    ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6.2 17.8 17.8 6.2"/></svg>'
   };
 
   var NAV = {
@@ -1305,49 +1306,212 @@
 
   /* --------------------------------------------------- 学生端成绩 */
 
+  /**
+   * 「我的课程与成绩」。三种形态都对齐原型：
+   *   有课且有公布（S23）、有课但一门都没公布（S24）、一门课都没有（S23 无课程）。
+   *
+   * 分数与公布状态全部来自接口，前端不再有任何演示数字：
+   * 接口只下发 published_score，教师解锁改分但没重新确认时，这里显示的仍是上次公布的分数。
+   */
   function renderMyGrades() {
-    var r = MOCK.studentResult;
     var card = $('#resultCard');
-    if (card) {
-      card.innerHTML =
-        '<span class="avatar-sq">' + esc(r.code.slice(0, 2)) + '</span>' +
-        '<div class="row-main">' +
-          '<div class="result-head"><span class="result-code">' + esc(r.code) + '</span>' +
-          '<span class="result-name">' + esc(r.name) + '</span></div>' +
-          '<div class="result-meta">任课教师：' + esc(r.teacher) + ' · 公布时间：' + esc(r.publishedAt) + '</div>' +
-          '<span class="chip chip-done">已公布</span>' +
-          '<span style="font-size:11.5px;color:var(--muted);margin-left:10px">仅本人可见</span>' +
-        '</div>' +
-        '<div class="result-score"><b>' + esc(r.score) + '</b><span>本人最终成绩</span></div>';
-    }
-
     var summary = $('#summaryText');
-    if (summary) {
-      var published = MOCK.studentCourses.filter(function (c) { return c.published; }).length;
-      summary.textContent = '共 ' + MOCK.studentCourses.length + ' 门课程 · 已公布 ' +
-        published + ' 门 · 未公布 ' + (MOCK.studentCourses.length - published) + ' 门';
+    var list = $('#courseList');
+    var total = $('#courseTotal');
+    var courseCard = $('#courseCard');
+
+    function hint(text) {
+      return '<div class="list-hint">' + esc(text) + '</div>';
     }
 
-    var list = $('#courseList');
-    if (list) {
-      list.innerHTML = filled(MOCK.studentCourses, function (c) {
-        return '<div class="course-row">' +
-          '<span class="avatar-sq">' + esc(c.code.slice(0, 2)) + '</span>' +
-          '<div class="course-row-main">' +
-            '<div class="course-row-title">' + esc(c.code) + '　' + esc(c.name) + '</div>' +
-            '<div class="course-row-sub">任课教师：' + esc(c.teacher) + ' · 加入时间：' + esc(c.joinedAt) + '</div>' +
+    function emptyState(title, sub, tall) {
+      return '<div class="empty-state' + (tall ? ' is-tall' : '') + '">' +
+        '<span class="empty-ico">' + ICON.ban + '</span>' +
+        '<div class="empty-title">' + esc(title) + '</div>' +
+        '<div class="empty-sub">' + esc(sub) + '</div>' +
+        '</div>';
+    }
+
+    /** 已公布的一门课：一张带大号分数的卡，分数按课程小数位由服务端格式化好 */
+    function resultCard(c) {
+      return '<div class="result-card">' +
+        '<span class="avatar-sq">' + esc(c.code.slice(0, 2)) + '</span>' +
+        '<div class="row-main">' +
+          '<div class="result-head"><span class="result-code">' + esc(c.code) + '</span>' +
+          '<span class="result-name">' + esc(c.name) + '</span></div>' +
+          '<div class="result-meta">任课教师：' + esc(c.teacher) + ' · 公布时间：' + esc(c.publishedAt) + '</div>' +
+          '<span class="chip chip-done">已公布</span>' +
+          '<span class="result-own">仅本人可见</span>' +
+        '</div>' +
+        '<div class="result-score"><b>' + esc(c.score) + '</b><span>本人最终成绩</span></div>' +
+        '</div>';
+    }
+
+    function courseRow(c) {
+      var hintText = c.published ? '成绩见上方成绩单' : '最终确认后在此公布';
+      return '<div class="course-row">' +
+        '<span class="avatar-sq">' + esc(c.code.slice(0, 2)) + '</span>' +
+        '<div class="course-row-main">' +
+          '<div class="course-row-title">' + esc(c.code) + '　' + esc(c.name) + '</div>' +
+          '<div class="course-row-sub">任课教师：' + esc(c.teacher) + ' · 加入时间：' + esc(c.joinedAt) + '</div>' +
+        '</div>' +
+        '<div class="course-row-status">' +
+          '<span class="chip ' + (c.published ? 'chip-done' : 'chip-plain') + '">' +
+            (c.published ? '已公布' : '未公布') + '</span>' +
+          '<div class="hint">' + esc(hintText) + '</div>' +
+        '</div>' +
+        '</div>';
+    }
+
+    function paint(courses) {
+      var published = courses.filter(function (c) { return c.published; });
+
+      // 一门课都没有：不显示「我的课程」卡片，整块换成一个空态卡（对齐原型 S23 无课程）
+      if (courses.length === 0) {
+        if (courseCard) courseCard.style.display = 'none';
+        if (summary) summary.textContent = '共 0 门课程';
+        if (card) {
+          card.innerHTML = '<section class="card">' +
+            emptyState('还没有加入任何课程', '加入课程由教师操作；加入后这里会显示课程与成绩公布状态', true) +
+            '<div class="note">本页不提供「加入课程」入口；加入成员是教师端的操作（S15—S17）</div>' +
+            '</section>';
+        }
+        return;
+      }
+
+      if (courseCard) courseCard.style.display = '';
+      if (summary) {
+        summary.textContent = '共 ' + courses.length + ' 门课程 · 已公布 ' + published.length +
+          ' 门 · 未公布 ' + (courses.length - published.length) + ' 门';
+      }
+      if (total) total.textContent = '共 ' + courses.length + ' 门';
+
+      // 最近公布的一门排在最上面；多门都公布时逐张列出，不合并成分数列表，
+      // 免得「我的课程」里那句「成绩见上方成绩单」指向不明。
+      var ordered = published.slice().sort(function (a, b) {
+        return String(b.publishedAt).localeCompare(String(a.publishedAt));
+      });
+      if (card) {
+        card.innerHTML = ordered.length
+          ? filled(ordered, resultCard)
+          : '<div class="result-empty">' +
+            emptyState('暂无已公布成绩', '教师最终确认后，成绩会出现在这里') + '</div>';
+      }
+      if (list) list.innerHTML = filled(courses, courseRow);
+    }
+
+    if (card) card.innerHTML = '<div class="result-empty">' + hint('正在加载课程与成绩…') + '</div>';
+    if (list) list.innerHTML = hint('正在加载课程与成绩…');
+
+    API.get('my/grades').then(function (rows) {
+      paint(rows || []);
+    }).catch(function (err) {
+      if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+      if (card) card.innerHTML = '<div class="result-empty">' + hint('成绩加载失败：' + err.message) + '</div>';
+      if (list) list.innerHTML = hint('成绩加载失败：' + err.message);
+      if (summary) summary.textContent = '成绩加载失败';
+      if (total) total.textContent = '—';
+    });
+  }
+
+  /* ------------------------------------------------------- 个人信息 */
+
+  /**
+   * 个人信息。主态与读取失败两套版式都按原型 S29 展开。
+   *
+   * 四个格子只读，没有编辑入口：资料由教师在班级目录维护，
+   * 学生擅自改学号会让历史成绩单对不上人（BR02/BR03）。
+   */
+  function renderProfile() {
+    var host = $('#profileBody');
+    if (!host) return;
+
+    var related = $('#relatedCard');
+
+    function tile(label, value, hint, extraCls) {
+      return '<div class="info-tile">' +
+        '<div class="info-k">' + esc(label) + '</div>' +
+        '<div class="info-v' + (extraCls ? ' ' + extraCls : '') + '">' + esc(value) + '</div>' +
+        '<div class="info-h">' + esc(hint) + '</div>' +
+        '</div>';
+    }
+
+    function paint(p) {
+      if (related) related.style.display = '';
+      host.innerHTML =
+        '<section class="card">' +
+          '<div class="profile-head">' +
+            '<div class="profile-id">' +
+              '<span class="avatar-lg">' + esc(p.name.charAt(0)) + '</span>' +
+              '<div>' +
+                '<div class="profile-name" data-me="name">' + esc(p.name) + '</div>' +
+                '<div class="profile-role">' + esc(p.className) + ' · 学生</div>' +
+                '<div class="profile-hint">本页所有字段只读，<br>资料维护由教师在班级目录完成（S08）</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="profile-grid">' +
+              tile('学号', p.studentNo, '由教师编号时确定，创建后不再改变', 'mono') +
+              tile('姓名', p.name, '与教师端维护的档案保持一致') +
+              tile('当前班级', p.className, '转班后显示最新班级；历史课程分组不变（BR05）') +
+              tile('登录名', p.loginName, '登录使用；全局唯一，与学号相同', 'mono') +
+            '</div>' +
           '</div>' +
-          '<div class="course-row-status">' +
-            '<span class="chip ' + (c.published ? 'chip-done' : 'chip-plain') + '">' + esc(c.statusText) + '</span>' +
-            '<div class="hint">' + esc(c.hint) + '</div>' +
-          '</div>' +
+        '</section>';
+    }
+
+    /** 失败态：四个格子退化成骨架条，避免一片空白让人以为资料被清空了 */
+    function paintFailed(err) {
+      var reqId = 'req-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' +
+        String(Math.floor(Math.random() * 9000) + 1000);
+
+      // 失败时不显示「相关入口」：下面两个链接点过去也是同一套读不到的数据，
+      // 与其让人反复试，不如只留一个「重试」（对齐原型 S29 读取失败）
+      if (related) related.style.display = 'none';
+
+      function skeleton() {
+        return '<div class="info-tile is-skeleton">' +
+          '<span class="sk sk-k"></span><span class="sk sk-v"></span><span class="sk sk-h"></span>' +
           '</div>';
+      }
+
+      host.innerHTML =
+        '<section class="card">' +
+          '<div class="profile-head">' +
+            '<div class="profile-id">' +
+              '<span class="avatar-lg is-failed">?</span>' +
+              '<div>' +
+                '<div class="profile-name">资料读取失败</div>' +
+                '<div class="profile-error">错误码 ' + esc(err.code || 'PROFILE-READ') + ' · ' +
+                  '<span class="nw">请求号 ' + esc(reqId) + '</span></div>' +
+                '<div class="profile-hint">你的资料没有丢失，重试或稍后再试</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="profile-grid">' + skeleton() + skeleton() + skeleton() + skeleton() + '</div>' +
+          '</div>' +
+        '</section>' +
+        '<div class="fail-actions"><button class="btn btn-primary" id="profileRetry">重试</button></div>' +
+        '<div class="note">重试仍失败时请联系教师；本页为只读页，任何情况都不会显示他人的资料（BR02）</div>';
+
+      var retry = $('#profileRetry');
+      if (retry) {
+        retry.addEventListener('click', function () {
+          host.innerHTML = '<section class="card"><div class="empty-state">' +
+            '<div class="empty-sub">正在重新读取…</div></div></section>';
+          load();
+        });
+      }
+    }
+
+    function load() {
+      API.get('profile').then(paint).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        paintFailed(err);
       });
     }
 
-    var total = $('#courseTotal');
-    if (total) total.textContent = '共 ' + MOCK.studentCourses.length + ' 门';
+    load();
   }
+
 
   /* ------------------------------------------------------------- 启动 */
 
@@ -1363,7 +1527,8 @@
       classes: renderClasses,
       courses: renderMyCourses,
       workspace: renderWorkspace,
-      'my-grades': renderMyGrades
+      'my-grades': renderMyGrades,
+      profile: renderProfile
     }[page] || function () {})();
   });
 

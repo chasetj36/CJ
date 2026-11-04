@@ -49,6 +49,20 @@ public abstract class BaseServlet extends HttpServlet {
     }
 
     /**
+     * 取当前登录的学生，教师调用直接 403。
+     *
+     * <p>学生端接口不加这一道，教师也能调用，就会读到"以教师账号为学生"的空结果；
+     * 那种空返回看起来像没有数据，实际是角色错了，排查时最容易走偏。
+     */
+    protected SessionUser requireStudent(HttpServletRequest req) {
+        SessionUser user = SessionUser.require(req);
+        if (user.isTeacher()) {
+            throw ApiException.forbidden("该功能仅学生可用");
+        }
+        return user;
+    }
+
+    /**
      * 解析路径里的 id，非数字按 400 处理。
      *
      * <p>不用 {@code Long.parseLong} 直接抛：那样会落到顶层 catch 变成 500，

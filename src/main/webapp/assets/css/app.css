@@ -1211,6 +1211,75 @@ html.login-page {
   margin-top: 8px;
 }
 
+.result-own {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-left: 10px;
+}
+
+/* 成绩区还没有可公布的内容时，占位的是一整块浅边卡，不是一条灰字（原型 S24）。
+   高度留得比内容高一些，页面不会因为"没成绩"塌下去。 */
+.result-empty {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 44px 20px;
+}
+
+/* 整个页面只有这一个空态时（一门课都没加入），留白比"成绩区暂无"更大，
+   免得整页只剩一行小字，看着像没加载出来 */
+.empty-state.is-tall { padding: 76px 20px 72px; }
+
+.empty-ico {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  color: #C6D4E8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.empty-ico svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.empty-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.empty-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* 加载中与加载失败只用一行字，不做骨架屏：这两个状态通常一闪而过，
+   画一堆占位块反而更晃眼。 */
+.list-hint {
+  padding: 30px 4px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .course-row {
   display: flex;
   align-items: center;
@@ -1228,6 +1297,8 @@ html.login-page {
   height: 34px;
   font-size: 11.5px;
   font-weight: 600;
+  color: #FFFFFF;
+  background: var(--brand);
 }
 
 .course-row-main { flex: 1 1 auto; min-width: 0; }
@@ -1253,25 +1324,150 @@ html.login-page {
 
 /* ---------------------------------------------------------------- 个人信息 */
 
-.info-rows { display: flex; flex-direction: column; }
-
-.info-row {
+/* 左半边是本人身份，右半边是 2×2 的信息格（原型 S29）。
+   左边定宽、右边自适应：格子宽度随窗口变化，但左侧不会因为窗口变窄被挤成一团。 */
+.profile-head {
   display: flex;
   align-items: center;
-  padding: 13px 4px;
-  border-bottom: 1px solid var(--line-2);
+  gap: 44px;
+}
+
+.profile-id {
+  flex: 0 0 340px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.avatar-lg {
+  flex: 0 0 auto;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 1.5px solid var(--brand);
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 600;
+  background: #FFFFFF;
+}
+
+.avatar-lg.is-failed {
+  border-color: var(--line);
+  color: var(--line);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.profile-name {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.profile-role {
   font-size: 12.5px;
+  color: var(--text-2);
+  margin-bottom: 8px;
 }
 
-.info-row:last-child { border-bottom: 0; }
-
-.info-row .k {
-  width: 120px;
+.profile-hint {
+  font-size: 11px;
   color: var(--muted);
-  font-size: 12px;
+  line-height: 1.7;
 }
 
-.info-row .v { flex: 1 1 auto; font-weight: 600; }
+/* 错误码用红色单独一行：出问题时要能报给教师，混在灰字里没人看得见 */
+.profile-error {
+  font-size: 11.5px;
+  color: #C0392B;
+  margin-bottom: 6px;
+}
+
+/* 请求号不许从中间断开：折成两行时断在「·」后面才读得懂 */
+.profile-error .nw { white-space: nowrap; }
+
+.profile-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  min-width: 0;
+}
+
+.info-tile {
+  background: #F7F9FC;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 15px 18px 14px;
+}
+
+.info-k {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+
+.info-v {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.info-h {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* 读取失败时的骨架条：四格仍占原位，页面不会因报错塌成一片空白 */
+.info-tile.is-skeleton { background: #F7F9FC; }
+
+.sk {
+  display: block;
+  height: 9px;
+  border-radius: 5px;
+  background: #E4EAF3;
+}
+
+.sk-k { width: 42%; margin-bottom: 12px; }
+
+.sk-v { width: 66%; height: 14px; margin-bottom: 16px; }
+
+.sk-h { width: 88%; height: 8px; }
+
+.fail-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 14px 0;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.related-link {
+  display: block;
+  padding: 14px 18px;
+  border: 1px solid #D8E3F5;
+  border-radius: 10px;
+  background: #F7FAFF;
+  color: var(--brand);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.related-link span {
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.related-link:hover { background: #F0F6FF; }
 
 /* ---------------------------------------------------------------- 弹窗 */
 

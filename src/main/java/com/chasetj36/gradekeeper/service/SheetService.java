@@ -215,6 +215,11 @@ public class SheetService {
                         "本成绩单已被其他窗口更新，本次确认被拒绝，没有做任何修改");
             }
 
+            // 确认即公布：把当前分数冻结进 published_score，学生端只读这一列。
+            // 与改状态同事务，要么两件事都成，要么都不成——
+            // 若漏了这一步，学生会看到"已公布但没有分数"，比不公布更难解释。
+            dao.publishScores(conn, sheetId);
+
             dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, UUID.randomUUID().toString(),
                     teacherId, "confirm", null, "draft", "confirmed", null);
 

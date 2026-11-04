@@ -195,11 +195,18 @@ CREATE TABLE grade_sheet (
 -- score 允许 NULL 且 NULL 表示未录入，不是 0 分（BR08）。
 -- 成员加入时预插一行 score=NULL，统计未录入人数直接数 NULL，无需 LEFT JOIN。
 -- 分数上限按课程口径各自不同，故不在库层卡上限，由应用层按 course 口径校验。
+--
+-- published_score 是"已公布的分数"，与 score 分开存（BR19）：
+-- 教师确认时把 score 冻结进来，解锁改分只动 score、published_score 保持上一次的值。
+-- 学生端只读 published_score，于是"解锁后到重新确认前"这段时间里，
+-- 学生看到的仍是上次公布的成绩，教师改的新值不会提前泄露。
+-- 若只存 score，库里只有一个当前值，学生端要么提前看到新值，要么成绩突然消失，两种都不对。
 CREATE TABLE grade (
   id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
   sheet_id           BIGINT UNSIGNED NOT NULL                COMMENT '所属成绩单',
   student_id         BIGINT UNSIGNED NOT NULL                COMMENT '学生账号 id',
   score              DECIMAL(6,2)    NULL                    COMMENT '分数；NULL=未录入，不等于 0 分',
+  published_score    DECIMAL(6,2)    NULL                    COMMENT '已公布分数，确认时从 score 冻结；NULL=从未公布',
   updated_by         BIGINT UNSIGNED NULL                    COMMENT '最近一次录入人',
   updated_at         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最近更新时间',
   PRIMARY KEY (id),
@@ -207,7 +214,8 @@ CREATE TABLE grade (
   KEY idx_grade_student (student_id),
   CONSTRAINT fk_grade_sheet   FOREIGN KEY (sheet_id)   REFERENCES grade_sheet (id) ON DELETE CASCADE,
   CONSTRAINT fk_grade_student FOREIGN KEY (student_id) REFERENCES account (id),
-  CONSTRAINT ck_grade_score   CHECK (score IS NULL OR score >= 0)
+  CONSTRAINT ck_grade_score   CHECK (score IS NULL OR score >= 0),
+  CONSTRAINT ck_grade_published CHECK (published_score IS NULL OR published_score >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
   COMMENT = '成绩行，空值表示未录入';
 
