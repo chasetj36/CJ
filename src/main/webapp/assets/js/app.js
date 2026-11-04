@@ -616,6 +616,10 @@
         if (g.sheetId !== 0 && g.status === 'confirmed') {
           tools += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="unlock">解锁改分</button>';
         }
+        // 还没建单的分组原先整块只有只读，没有任何出口，教师只能干看着
+        if (g.sheetId === 0) {
+          tools += '<button type="button" class="btn btn-primary btn-sm" data-sheet-act="create">建立成绩单</button>';
+        }
         sheetStatus.innerHTML = tools + chip(g.status, state) +
           '<span class="cell-sub" style="margin-left:8px">已录 ' + g.enteredCount +
           ' / ' + g.memberCount + '</span>';
@@ -1089,6 +1093,50 @@
       });
     }
 
+    function openCreate(g) {
+      showModal({
+        title: '建立成绩单',
+        sub: g.className + ' · ' + (course.name || '') + ' · 共 ' + g.memberCount + ' 人',
+        // 与变更历史、解锁两个弹窗同宽，这组弹窗的文字量都在两三行，400px 下断句太碎
+        wide: true,
+        body:
+          '<div class="m-box m-info">建立后按本班当前 ' + g.memberCount + ' 名成员生成空白成绩，' +
+            '全部显示为未录入，随后可逐条录入并暂存。建单本身不改动任何分数，也不计入变更历史。</div>' +
+          '<p class="m-foot">一个分组只能有一张成绩单；同一课程的其他班各自独立建单，互不影响。</p>',
+        buttons: [
+          { text: '取消' },
+          { text: '建立成绩单', primary: true, onClick: function () { sendCreate(g); } }
+        ]
+      });
+    }
+
+    function sendCreate(g) {
+      busy = true;
+
+      API.post('courses/' + course.id + '/sheets', { classId: g.classId })
+        .then(function () {
+          // 建单后分组本身变了（sheetId 从 0 变成真实 id，状态区按钮也要换一套），
+          // 所以整份课程重取一次，不做局部拼接
+          reloadGroup(g.classId);
+          toast('已建立成绩单 · 可以开始录分');
+        })
+        .catch(function (err) {
+          if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+
+          // 已有单（多半是另一个窗口刚建过）要把最新状态取回来，否则页面还停在"未建单"
+          var refresh = err.code === 'SHEET_EXISTS';
+          showModal({
+            title: '建立成绩单未成功',
+            body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+            buttons: [{
+              text: '知道了', primary: true,
+              onClick: refresh ? function () { reloadGroup(g.classId); } : null
+            }]
+          });
+        })
+        .then(function () { busy = false; });
+    }
+
     function openUnlock(g) {
       var when = g.confirmedAt ? g.confirmedAt + ' 已确认' : '当前已确认';
       showModal({
@@ -1147,8 +1195,15 @@
         var btn = e.target.closest ? e.target.closest('[data-sheet-act]') : null;
         if (!btn) return;
         var g = currentGroup();
-        if (!g || g.sheetId === 0 || busy) return;
-        if (btn.getAttribute('data-sheet-act') === 'history') {
+        if (!g || busy) return;
+        var act = btn.getAttribute('data-sheet-act');
+        // 建单是唯一一个"还没有成绩单"时也要能点的动作，所以不能先挡 sheetId === 0
+        if (act === 'create') {
+          openCreate(g);
+          return;
+        }
+        if (g.sheetId === 0) return;
+        if (act === 'history') {
           openHistory(g);
         } else {
           openUnlock(g);

@@ -3,9 +3,12 @@ package com.chasetj36.gradekeeper.servlet;
 import com.chasetj36.gradekeeper.common.ApiException;
 import com.chasetj36.gradekeeper.common.ApiResult;
 import com.chasetj36.gradekeeper.common.JsonUtil;
+import com.chasetj36.gradekeeper.common.WebUtil;
 import com.chasetj36.gradekeeper.dao.CourseDao;
 import com.chasetj36.gradekeeper.model.Course;
 import com.chasetj36.gradekeeper.model.SessionUser;
+import com.chasetj36.gradekeeper.model.SheetCreate;
+import com.chasetj36.gradekeeper.service.SheetService;
 
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -29,6 +32,32 @@ public class CourseServlet extends BaseServlet {
     private static final long serialVersionUID = 1L;
 
     private final CourseDao courseDao = new CourseDao();
+    private final SheetService sheetService = new SheetService();
+
+    /**
+     * {@code POST /api/courses/{id}/sheets} —— 为某个分组建立成绩单。
+     *
+     * <p>建单挂在课程下而不是成绩单下：此时还没有成绩单，没有 {@code /sheets/{id}} 可用。
+     * 班级 id 放在请求体里，因为它属于"建什么"而不属于"建在哪"。
+     */
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        SessionUser user = requireTeacher(req);
+
+        String pathInfo = req.getPathInfo();
+        String[] parts = (pathInfo == null || pathInfo.length() <= 1)
+                ? new String[0]
+                : pathInfo.substring(1).split("/");
+        if (parts.length != 2 || !"sheets".equals(parts[1])) {
+            throw ApiException.notFound("接口不存在：" + pathInfo);
+        }
+
+        long courseId = parseId(parts[0], "课程 id");
+        SheetCreate body = WebUtil.readJson(req, SheetCreate.class);
+        JsonUtil.write(resp, ApiResult.ok(
+                sheetService.createSheet(user.getAccountId(), courseId,
+                        body == null ? null : body.getClassId())));
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {

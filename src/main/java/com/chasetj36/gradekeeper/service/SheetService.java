@@ -36,6 +36,59 @@ public class SheetService {
     private final GradeSheetDao dao = new GradeSheetDao();
 
     /**
+     * 为某个分组建立成绩单。
+     *
+     * <p>这是成绩单生命周期的起点：分组是"课程 + 加入时的班级"（BR05 快照口径），
+     * 一个分组只能有一张单（BR03），所以先查后建，靠唯一键兜住并发。
+     *
+     * <p>建单必须同时做三件事，少一件这张单就是坏的：
+     * 写入 {@code grade_sheet} 表头、按成员铺 {@code grade} 空行、重算汇总。
+     * 不铺行，录分时 {@code upsert} 会插入成功，但汇总的 member_count 只数得出已有行，
+     * 人数会少算；不重算汇总，看板上这张单根本没有记录。
+     *
+     * <p>建单不写变更历史：{@code change_log} 记的是分数的新旧值，
+     * 建一张全是 NULL 的单没有发生变化，写进去只会在历史里多一条没有信息量的行。
+     * 建单时间与建单人由 {@code grade_sheet.created_at} 与接口调用者本身承担。
+     */
+    public SheetState createSheet(long teacherId, long courseId, Long classId) {
+        if (classId == null) {
+            throw ApiException.badRequest("缺少分组参数，无法建立成绩单");
+        }
+
+        return inTransaction(conn -> {
+            // 顺序与写接口一致：先回答"课程在不在"（404），再回答"是不是你的"（403）
+            Long owner = dao.courseTeacher(conn, courseId);
+            if (owner == null) {
+                throw ApiException.notFound("课程不存在：" + courseId);
+            }
+            if (owner != teacherId) {
+                throw ApiException.forbidden("无权在该课程下建立成绩单");
+            }
+
+            int memberCount = dao.classMemberCount(conn, courseId, classId);
+            if (memberCount == 0) {
+                throw ApiException.badRequest("该分组在本课程下没有成员，无法建立成绩单");
+            }
+
+            if (dao.findSheetId(conn, courseId, classId) != null) {
+                throw ApiException.conflict("SHEET_EXISTS",
+                        "该分组已有成绩单，无需重复建立");
+            }
+
+            long sheetId = dao.insertSheet(conn, courseId, classId);
+            int seeded = dao.seedGrades(conn, sheetId, courseId, classId);
+            if (seeded != memberCount) {
+                // 行数与成员数对不上说明快照口径被破坏，宁可整笔回滚也不留一张缺人的单
+                throw new IllegalStateException(
+                        "建单铺行数与成员数不一致：期望 " + memberCount + "，实际 " + seeded);
+            }
+
+            dao.refreshSummary(conn, sheetId);
+            return dao.loadState(conn, sheetId);
+        });
+    }
+
+    /**
      * 暂存：允许还有未录入项，只要求本次填的内容合法（第 3 节"暂存"的定义）。
      *
      * <p>不合法时整笔拒绝，一条都不写——半张单比没保存更糟，

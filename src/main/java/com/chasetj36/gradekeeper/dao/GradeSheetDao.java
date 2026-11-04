@@ -127,6 +127,39 @@ public class GradeSheetDao {
                     + "ORDER BY cl.created_at DESC, cl.id DESC "
                     + "LIMIT ?";
 
+    // ---------------------------------------------------------------- 建单
+
+    /** 建单前的归属校验：只取教师 id，课程不存在返回空行 */
+    private static final String SQL_COURSE_TEACHER =
+            "SELECT teacher_id FROM course WHERE id = ?";
+
+    /**
+     * 某个班在本课程里的成员数。
+     *
+     * <p>用它来判断"这个班是不是本课程的分组"，顺便拿到要铺的行数。
+     * 分组键必须是 {@code class_snapshot_id}：学生转班后仍留在加入时的分组（BR05）。
+     */
+    private static final String SQL_CLASS_MEMBER_COUNT =
+            "SELECT COUNT(*) FROM course_member WHERE course_id = ? AND class_snapshot_id = ?";
+
+    private static final String SQL_FIND_SHEET_ID =
+            "SELECT id FROM grade_sheet WHERE course_id = ? AND class_id = ?";
+
+    private static final String SQL_INSERT_SHEET =
+            "INSERT INTO grade_sheet (course_id, class_id) VALUES (?, ?)";
+
+    /**
+     * 按成员铺空行，score 留 NULL。
+     *
+     * <p>必须先铺行再让人录入：{@code grade} 是"一人一行"的明细表，
+     * 没有行就没有可更新的对象，{@code upsert} 会插入成功但汇总的 member_count
+     * 只数得清已有行，人数就会少算。
+     */
+    private static final String SQL_SEED_GRADES =
+            "INSERT INTO grade (sheet_id, student_id) "
+                    + "SELECT ?, cm.student_id FROM course_member cm "
+                    + "WHERE cm.course_id = ? AND cm.class_snapshot_id = ?";
+
     /** 成绩单的表头信息 + 课程口径，业务判断要用 */
     public static final class Header {
 
@@ -245,9 +278,90 @@ public class GradeSheetDao {
         }
     }
 
+    /**
+     * 课程的任课教师 id。
+     *
+     * @return 课程不存在返回 null；存在则返回该课教师（用于回答 403 还是 404）
+     */
+    public Long courseTeacher(Connection conn, long courseId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_COURSE_TEACHER)) {
+            ps.setLong(1, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong("teacher_id") : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取课程归属失败：" + courseId, e);
+        }
+    }
+
+    /** 某个班在本课程里的成员数，0 表示这个班不是本课程的分组 */
+    public int classMemberCount(Connection conn, long courseId, long classId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_CLASS_MEMBER_COUNT)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, classId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("统计分组成员失败：" + courseId + "/" + classId, e);
+        }
+    }
+
+    /** @return 已存在的成绩单 id，没有返回 null */
+    public Long findSheetId(Connection conn, long courseId, long classId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_FIND_SHEET_ID)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, classId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong("id") : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询成绩单失败：" + courseId + "/" + classId, e);
+        }
+    }
+
+    /**
+     * 建一张空成绩单，返回自增主键。
+     *
+     * <p>唯一键 {@code uk_sheet(course_id, class_id)} 是最后一道防线：
+     * 两个窗口同时点建单时，先到的那笔成功，后到的那笔在这里抛 SQLException
+     * 由调用方回滚——业务层已经先查过一次，但并发下只有约束才算数。
+     */
+    public long insertSheet(Connection conn, long courseId, long classId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_SHEET,
+                java.sql.Statement.RETURN_GENERATED_KEYS)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, classId);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getLong(1);
+                }
+                throw new IllegalStateException("建单后未取得主键：" + courseId + "/" + classId);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("建立成绩单失败：" + courseId + "/" + classId, e);
+        }
+    }
+
+    /**
+     * 给新建的成绩单按成员铺空行。
+     *
+     * @return 铺了多少行，正常情况下应等于成员数
+     */
+    public int seedGrades(Connection conn, long sheetId, long courseId, long classId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_SEED_GRADES)) {
+            ps.setLong(1, sheetId);
+            ps.setLong(2, courseId);
+            ps.setLong(3, classId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("初始化成绩明细失败：" + sheetId, e);
+        }
+    }
+
     /** 按学号有序的成员表，id 为键 */
-    public Map<Long, Member> members(Connection conn, long courseId, long classId) {
-        Map<Long, Member> result = new LinkedHashMap<>();
+    public Map<Long, Member> members(Connection conn, long courseId, long classId) {        Map<Long, Member> result = new LinkedHashMap<>();
         try (PreparedStatement ps = conn.prepareStatement(SQL_MEMBERS)) {
             ps.setLong(1, courseId);
             ps.setLong(2, classId);
