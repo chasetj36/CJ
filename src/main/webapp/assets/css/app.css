@@ -1273,6 +1273,123 @@ html.login-page {
 
 .info-row .v { flex: 1 1 auto; font-weight: 600; }
 
+/* ---------------------------------------------------------------- 弹窗 */
+
+/* 暂存校验、最终确认、并发冲突三处共用一套壳（原型 S19 / S21 / S22）。
+   遮罩不响应点击关闭：弹窗里的内容往往是刚填的一大片，误点一下就没了。 */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 30, 60, .34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 90;
+}
+
+.modal {
+  width: 400px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  background: #FFFFFF;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(16, 30, 60, .18);
+  padding: 20px 22px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.modal-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: center;
+  line-height: 1.7;
+}
+
+.modal-foot {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.modal-foot .btn {
+  flex: 1 1 0;
+  height: 34px;
+}
+
+/* 只有一个按钮时保持居中且不过宽（原型 S19/S21 校验弹窗的样子） */
+.modal-foot .btn-single {
+  flex: 0 0 auto;
+  min-width: 128px;
+  margin: 0 auto;
+}
+
+.m-box {
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.m-box + .m-box { margin-top: 10px; }
+
+.m-ok { background: var(--green-bg); color: var(--green-fg); }
+.m-warn { background: var(--amber-bg); color: var(--amber-fg); }
+
+.m-foot {
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.75;
+  text-align: left;
+}
+
+/* 逐行错误：谁、填了多少，下面一行写原因 */
+.m-item {
+  background: #FDECEC;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+}
+
+.m-item + .m-item { margin-top: 8px; }
+
+.m-item .m-who { font-size: 12px; color: #8B1E1E; font-weight: 600; }
+.m-item .m-why { font-size: 11.5px; color: #B42318; margin-top: 3px; }
+
+/* ---------------------------------------------------------------- 轻提示 */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%) translateY(-8px);
+  background: #16233D;
+  color: #FFFFFF;
+  font-size: 12.5px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(16, 30, 60, .22);
+  opacity: 0;
+  transition: opacity .18s ease, transform .18s ease;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.toast.is-on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* ---------------------------------------------------------------- 杂项 */
 
 .row { display: flex; align-items: center; gap: 10px; }

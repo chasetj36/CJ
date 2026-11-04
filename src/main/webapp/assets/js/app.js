@@ -620,13 +620,14 @@
       if (rows.length === 0) {
         gradeRows.innerHTML = rowHint('这个分组还没有成员');
       } else {
-        var readOnly = g.status === 'confirmed';
+        // 已确认只读；还没建单的分组也先只读——没有单子就没有可保存的目标
+        var readOnly = g.status === 'confirmed' || g.sheetId === 0;
         gradeRows.innerHTML = filled(rows, function (r) {
           var has = r.score !== null && r.score !== undefined;
           return '<tr data-no="' + esc(r.studentNo) + '" data-name="' + esc(r.displayName) + '">' +
             '<td class="mono">' + esc(r.studentNo) + '</td>' +
             '<td style="font-weight:600">' + esc(r.displayName) + '</td>' +
-            '<td><input class="input" value="' + (has ? esc(r.score) : '') + '"' +
+            '<td><input class="input" value="' + (has ? esc(fmtScore(r.score)) : '') + '"' +
             ' placeholder="未录入" data-student-id="' + r.studentId + '" maxlength="6"' +
             (readOnly ? ' readonly' : '') + ' style="max-width:150px"></td>' +
             '</tr>';
@@ -641,12 +642,11 @@
     function setEditable(enabled) {
       if (btnSave) {
         btnSave.disabled = !enabled;
-        btnSave.title = enabled ? '' : '已确认的成绩单需先解锁才能修改';
+        btnSave.title = enabled ? '暂存：保存已填内容，允许还有未录入项' : '已确认的成绩单需先解锁才能修改';
       }
       if (btnConfirm) {
-        // 确认动作放到下一步做，先保持可点，避免按钮看起来坏了
         btnConfirm.disabled = !enabled;
-        btnConfirm.title = enabled ? '' : '已确认的成绩单无需重复确认';
+        btnConfirm.title = enabled ? '最终确认：全部成员成绩齐备后锁定本班并公布' : '已确认的成绩单无需重复确认';
       }
       if (gradeSearch) gradeSearch.disabled = false;
     }
@@ -667,6 +667,350 @@
           : '每页 20 条 · 共 ' + trs.length + ' 条';
       }
     }
+
+    /* --------------------------------------------- 录入：暂存与最终确认 */
+
+    var modalHost = null;
+    var busy = false;
+
+    function closeModal() {
+      if (modalHost && modalHost.parentNode) {
+        modalHost.parentNode.removeChild(modalHost);
+      }
+      modalHost = null;
+    }
+
+    /**
+     * 弹窗壳，三种场景共用（暂存校验、最终确认、并发冲突，原型 S19/S21/S22）。
+     * 遮罩不响应点击关闭：弹窗里常常是刚填的一大片内容，点错一下全没了。
+     */
+    function showModal(opts) {
+      closeModal();
+      var buttons = opts.buttons || [];
+      var foot = buttons.map(function (b, i) {
+        return '<button type="button" class="btn ' + (b.primary ? 'btn-primary' : 'btn-ghost') +
+          (buttons.length === 1 ? ' btn-single' : '') + '" data-idx="' + i + '">' +
+          esc(b.text) + '</button>';
+      }).join('');
+
+      var mask = document.createElement('div');
+      mask.className = 'modal-mask';
+      mask.innerHTML =
+        '<div class="modal" role="dialog" aria-modal="true">' +
+          '<h3 class="modal-title">' + esc(opts.title) + '</h3>' +
+          (opts.sub ? '<p class="modal-sub">' + esc(opts.sub) + '</p>' : '') +
+          (opts.body || '') +
+          '<div class="modal-foot">' + foot + '</div>' +
+        '</div>';
+
+      mask.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.modal-foot .btn') : null;
+        if (!btn) return;
+        var def = buttons[Number(btn.getAttribute('data-idx'))];
+        if (!def) return;
+        // 先关再执行：处理函数可能马上打开下一个弹窗（"查看最新值"就是这种）
+        closeModal();
+        if (def.onClick) def.onClick();
+      });
+
+      document.body.appendChild(mask);
+      modalHost = mask;
+    }
+
+    function toast(text) {
+      var el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = text;
+      document.body.appendChild(el);
+      window.requestAnimationFrame(function () { el.classList.add('is-on'); });
+      window.setTimeout(function () {
+        el.classList.remove('is-on');
+        window.setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 220);
+      }, 1900);
+    }
+
+    /** DECIMAL(6,2) 读出来是 59.90，界面按原型显示 59.9 / 0 */
+    function fmtScore(value) {
+      if (value === null || value === undefined || value === '') return '';
+      var s = String(value);
+      if (s.indexOf('.') < 0) return s;
+      return s.replace(/0+$/, '').replace(/\.$/, '');
+    }
+
+    function collectRows() {
+      var inputs = gradeRows.querySelectorAll('input[data-student-id]');
+      var rows = [];
+      for (var i = 0; i < inputs.length; i++) {
+        var el = inputs[i];
+        var tr = el.closest ? el.closest('tr') : null;
+        rows.push({
+          studentId: Number(el.getAttribute('data-student-id')),
+          no: tr ? (tr.getAttribute('data-no') || '') : '',
+          name: tr ? (tr.getAttribute('data-name') || '') : '',
+          value: el.value.trim()
+        });
+      }
+      return rows;
+    }
+
+    /**
+     * 本地先按同一套口径过一遍，能当场指出来就不必跑一趟请求。
+     * 服务端仍会再校验一次——本地校验是体验，不是防线。
+     */
+    function localErrors(rows) {
+      var max = Number(course.maxScore);
+      var decimals = course.decimalPlaces;
+      var errors = [];
+
+      rows.forEach(function (r) {
+        if (r.value === '') return;   // 未录入是合法状态，暂存允许
+
+        if (/^-/.test(r.value)) {
+          errors.push({ name: r.name, no: r.no, value: r.value, reason: '分数不能为负数' });
+          return;
+        }
+        // 先去掉末尾的零，"59.90" 与 "59.9" 应当按同一位小数处理，
+        // 否则库里读出来的两位小数会让教师什么都没改也被拒
+        var text = r.value.indexOf('.') >= 0 ? r.value.replace(/0+$/, '').replace(/\.$/, '') : r.value;
+        if (!/^\d+(\.\d+)?$/.test(text)) {
+          errors.push({ name: r.name, no: r.no, value: r.value, reason: '只能填数字' });
+          return;
+        }
+        if (Number(text) > max) {
+          errors.push({ name: r.name, no: r.no, value: r.value, reason: '超过 ' + fmtScore(max) + ' 分上限' });
+          return;
+        }
+        var dot = text.indexOf('.');
+        var scale = dot < 0 ? 0 : text.length - dot - 1;
+        if (scale > decimals) {
+          errors.push({
+            name: r.name, no: r.no, value: r.value,
+            reason: decimals === 0 ? '只能填整数' : '最多保留 ' + decimals + ' 位小数'
+          });
+        }
+      });
+      return errors;
+    }
+
+    function errorItems(errors) {
+      return errors.map(function (e) {
+        var who = e.displayName || e.name || '';
+        var no = e.studentNo || e.no || '';
+        var value = e.value;
+        return '<div class="m-item"><div class="m-who">' + esc(who) +
+          (no ? '（' + esc(no) + '）' : '') +
+          (value !== undefined && value !== null && value !== '' ? '　' + esc(value) : '') +
+          '</div><div class="m-why">' + esc(e.reason) + '</div></div>';
+      }).join('');
+    }
+
+    /** 用服务端返回的最新值重绘，输入框里的内容以库里为准 */
+    function applyState(g, state) {
+      g.status = state.status;
+      g.version = state.version;
+      g.memberCount = state.memberCount;
+      g.enteredCount = state.enteredCount;
+      if (state.rows && state.rows.length) {
+        var byId = {};
+        state.rows.forEach(function (r) { byId[r.studentId] = r.score; });
+        (g.rows || []).forEach(function (r) {
+          if (Object.prototype.hasOwnProperty.call(byId, r.studentId)) {
+            r.score = byId[r.studentId];
+          }
+        });
+      }
+      paintTabs();
+      paintSheet();
+    }
+
+    function reloadGroup(keepClassId) {
+      API.get('courses/' + course.id).then(function (data) {
+        course = data || {};
+        groups = course.sheets || [];
+        var found = null;
+        for (var i = 0; i < groups.length; i++) {
+          if (groups[i].classId === keepClassId) found = groups[i];
+        }
+        currentClassId = found ? found.classId : (groups.length ? groups[0].classId : null);
+        paintMembers();
+        paintTabs();
+        paintSheet();
+      }).catch(function () {
+        window.location.reload();
+      });
+    }
+
+    function submit(action) {
+      var g = currentGroup();
+      if (!g || g.sheetId === 0 || busy) return;
+
+      var rows = collectRows();
+      var errors = localErrors(rows);
+
+      if (errors.length) {
+        showModal({
+          title: action === 'confirm' ? '无法确认成绩单' : '暂存未成功',
+          sub: '以下填写不合法，本笔成绩单未保存其中任何一部分：',
+          body: errorItems(errors) +
+            '<p class="m-foot">0 与 ' + fmtScore(course.maxScore) + ' 均为合法分数；' +
+            '不合法的填写已保留在输入框内，请修正后重新' +
+            (action === 'confirm' ? '确认' : '暂存') + '。</p>',
+          buttons: [{ text: '知道了', primary: true }]
+        });
+        return;
+      }
+
+      if (action === 'confirm') {
+        var missing = rows.filter(function (r) { return r.value === ''; });
+        if (missing.length) {
+          showModal({
+            title: '无法确认成绩单',
+            sub: g.className + ' · ' + (course.name || '') + ' 校验未通过：',
+            body: errorItems(missing.map(function (r) {
+              return { name: r.name, no: r.no, reason: '成绩未录入，不能确认' };
+            })) +
+              '<p class="m-foot">存在未录入或非法的成绩，本班不公布；请补齐或修正后重新发起确认。' +
+              '同一课程其他班不受本次拒绝影响，可单独确认。</p>',
+            buttons: [{ text: '知道了', primary: true }]
+          });
+          return;
+        }
+        showConfirmDialog(g, rows);
+        return;
+      }
+
+      sendWrite('save', g, rows);
+    }
+
+    function showConfirmDialog(g, rows) {
+      var total = rows.length;
+      var decimals = course.decimalPlaces;
+      showModal({
+        title: '最终确认成绩单',
+        sub: g.className + ' · ' + (course.name || '') + ' · 共 ' + total + ' 人',
+        body:
+          '<div class="m-box m-ok">已通过校验：' + total + ' / ' + total + ' 人成绩合法齐备<br>' +
+            '0 与 ' + fmtScore(course.maxScore) + ' 均为合法分数；' +
+            (decimals === 0 ? '只能填整数' : '小数不超过 ' + decimals + ' 位') + '</div>' +
+          '<div class="m-box m-warn">确认后本班成绩单永久只读，不能修改、清空或再次确认；' +
+            '本班学生刷新后将看到本人的最终分数。请再次确认。' +
+            '同一课程其他班仍是草稿，本班确认不影响它们。</div>' +
+          '<p class="m-foot">确认动作按成绩单整体生效，只锁本班，不锁其他班。</p>',
+        buttons: [
+          { text: '取消' },
+          { text: '确认公布', primary: true, onClick: function () { sendWrite('confirm', g, rows); } }
+        ]
+      });
+    }
+
+    function sendWrite(action, g, rows) {
+      busy = true;
+      setEditable(false);
+
+      // 提交体只带后端认识的字段。本地收集时多带了学号与姓名（弹窗要显示），
+      // 这两个字段服务端会忽略，但分数必须叫 score——名字对不上会被当成"未录入"，
+      // 结果是版本号加了、分数一个没写。
+      var payload = rows.map(function (r) {
+        return { studentId: r.studentId, score: r.value };
+      });
+
+      var path = 'sheets/' + g.sheetId;
+      var req = action === 'confirm'
+        ? API.post(path + '/confirm', { version: g.version, rows: payload })
+        : API.put(path, { version: g.version, rows: payload });
+
+      req.then(function (state) {
+        applyState(g, state);
+        toast(action === 'confirm'
+          ? '已最终确认 · 本班学生现在可以看到自己的分数'
+          : '已暂存 · ' + state.enteredCount + ' / ' + state.memberCount + ' 人');
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        handleWriteError(err, action, g);
+      }).then(function () {
+        busy = false;
+        var cur = currentGroup();
+        setEditable(!!cur && cur.sheetId !== 0 && cur.status !== 'confirmed');
+      });
+    }
+
+    function handleWriteError(err, action, g) {
+      var verb = action === 'confirm' ? '确认' : '暂存';
+
+      if (err.code === 'INVALID_SCORES') {
+        var errors = (err.data && err.data.errors) || [];
+        showModal({
+          title: action === 'confirm' ? '无法确认成绩单' : '暂存未成功',
+          sub: '以下填写不合法，本笔成绩单未保存其中任何一部分：',
+          body: errorItems(errors) +
+            '<p class="m-foot">0 与 ' + fmtScore(course.maxScore) + ' 均为合法分数；' +
+            '不合法的填写已保留在输入框内，请修正后重新' + verb + '。</p>',
+          buttons: [{ text: '知道了', primary: true }]
+        });
+        return;
+      }
+
+      if (err.code === 'INCOMPLETE_SHEET') {
+        var missing = (err.data && err.data.missing) || [];
+        showModal({
+          title: '无法确认成绩单',
+          sub: g.className + ' · ' + (course.name || '') + ' 校验未通过：',
+          body: errorItems(missing.map(function (name) {
+            return { name: name, reason: '成绩未录入，不能确认' };
+          })) +
+            '<p class="m-foot">存在未录入或非法的成绩，本班不公布；请补齐或修正后重新发起确认。' +
+            '同一课程其他班不受本次拒绝影响，可单独确认。</p>',
+          buttons: [{ text: '知道了', primary: true }]
+        });
+        return;
+      }
+
+      if (err.code === 'VERSION_CONFLICT') {
+        showModal({
+          title: '保存未成功：数据已有更新',
+          body:
+            '<div class="m-box m-warn">本成绩单已被其他窗口更新，为避免覆盖他人已保存的结果，' +
+              '本次按旧版本的' + verb + '被拒绝，没有保存任何内容。' +
+              '您刚填的内容保留在输入框内，不会被清除。</div>' +
+            '<p class="m-foot">可查看最新值，核对后自行决定是否重新' + verb + '；' +
+              '不自动合并，也不自动覆盖。若该成绩单已被其他窗口最终确认，再次暂存或确认均会被拒绝。</p>',
+          buttons: [
+            { text: '知道了' },
+            { text: '查看最新值', primary: true, onClick: function () { reloadGroup(g.classId); } }
+          ]
+        });
+        return;
+      }
+
+      if (err.code === 'SHEET_LOCKED') {
+        showModal({
+          title: '无法保存：成绩单已确认',
+          body: '<div class="m-box m-warn">该成绩单已被最终确认，处于只读状态，' +
+            '需要修改请先解锁。本次操作没有保存任何内容。</div>',
+          buttons: [{ text: '知道了', primary: true, onClick: function () { reloadGroup(g.classId); } }]
+        });
+        return;
+      }
+
+      showModal({
+        title: verb + '未成功',
+        body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+        buttons: [{ text: '知道了', primary: true }]
+      });
+    }
+
+    if (btnSave) {
+      btnSave.addEventListener('click', function () { submit('save'); });
+    }
+    if (btnConfirm) {
+      btnConfirm.addEventListener('click', function () { submit('confirm'); });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
 
     function selectGroup(classId) {
       currentClassId = classId;

@@ -26,10 +26,10 @@ public abstract class BaseServlet extends HttpServlet {
         try {
             super.service(req, resp);
         } catch (ApiException e) {
-            writeQuietly(resp, e.getStatus(), e.getCode(), e.getMessage());
+            writeQuietly(resp, e.getStatus(), e.getCode(), e.getMessage(), e.getData());
         } catch (Exception e) {
             log("处理 " + req.getMethod() + " " + req.getRequestURI() + " 时发生异常", e);
-            writeQuietly(resp, 500, null, "服务异常，请稍后重试");
+            writeQuietly(resp, 500, null, "服务异常，请稍后重试", null);
         }
     }
 
@@ -65,12 +65,14 @@ public abstract class BaseServlet extends HttpServlet {
     /**
      * 响应已经开始输出时再改状态码会抛异常，这里吞掉即可——日志里已有完整堆栈。
      */
-    private void writeQuietly(HttpServletResponse resp, int status, String code, String message) {
+    private void writeQuietly(HttpServletResponse resp, int status, String code, String message, Object data) {
         if (resp.isCommitted()) {
             return;
         }
         try {
-            ApiResult<?> body = code == null ? ApiResult.fail(message) : ApiResult.fail(code, message);
+            ApiResult<Object> body = code == null
+                    ? ApiResult.fail(message)
+                    : ApiResult.fail(code, message, data);
             JsonUtil.write(resp, status, body);
         } catch (IOException e) {
             log("写出错误响应失败", e);

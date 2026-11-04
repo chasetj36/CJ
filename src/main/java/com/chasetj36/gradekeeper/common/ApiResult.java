@@ -46,6 +46,16 @@ public final class ApiResult<T> {
         return new ApiResult<>(false, code, message, null);
     }
 
+    /**
+     * 失败且带明细。
+     *
+     * <p>逐行校验不通过时用这个：{@code message} 是一句总述，{@code data} 里放
+     * 每一行的具体原因，前端据此渲染"姓名 + 填的值 + 为什么不行"。
+     */
+    public static <T> ApiResult<T> fail(String code, String message, T data) {
+        return new ApiResult<>(false, code, message, data);
+    }
+
     public boolean isSuccess() {
         return success;
     }

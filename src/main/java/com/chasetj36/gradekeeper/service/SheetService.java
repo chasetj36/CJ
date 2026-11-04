@@ -1,0 +1,253 @@
+package com.chasetj36.gradekeeper.service;
+
+import com.chasetj36.gradekeeper.common.ApiException;
+import com.chasetj36.gradekeeper.dao.GradeSheetDao;
+import com.chasetj36.gradekeeper.db.DBUtil;
+import com.chasetj36.gradekeeper.model.GradeSubmit;
+import com.chasetj36.gradekeeper.model.ScoreError;
+import com.chasetj36.gradekeeper.model.SheetState;
+
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * 成绩录入的业务规则。
+ *
+ * <p>四件事必须一起成立，所以放在一个事务里：改分数、加版本号、写变更历史、重算汇总。
+ * 少了最后一步，看板上的统计就会落后于明细；少了版本号，并发保存会互相覆盖（BR12）。
+ */
+public class SheetService {
+
+    private final GradeSheetDao dao = new GradeSheetDao();
+
+    /**
+     * 暂存：允许还有未录入项，只要求本次填的内容合法（第 3 节"暂存"的定义）。
+     *
+     * <p>不合法时整笔拒绝，一条都不写——半张单比没保存更糟，
+     * 教师会以为已经存上了。
+     */
+    public SheetState saveDraft(long teacherId, long sheetId, GradeSubmit body) {
+        if (body == null || body.getVersion() == null) {
+            throw ApiException.badRequest("缺少版本号，无法判断是否与他人冲突，请刷新页面重试");
+        }
+
+        return inTransaction(conn -> {
+            GradeSheetDao.Header h = requireEditable(conn, teacherId, sheetId, body.getVersion());
+
+            Map<Long, GradeSheetDao.Member> members = dao.members(conn, h.getCourseId(), h.getClassId());
+            Map<Long, BigDecimal> saved = dao.scores(conn, sheetId);
+
+            List<ScoreError> errors = new ArrayList<>();
+            Map<Long, BigDecimal> accepted = new LinkedHashMap<>();
+
+            List<GradeSubmit.Row> rows = body.getRows() == null ? new ArrayList<>() : body.getRows();
+            for (GradeSubmit.Row row : rows) {
+                if (row == null || row.getStudentId() == null) {
+                    continue;
+                }
+                GradeSheetDao.Member member = members.get(row.getStudentId());
+                if (member == null) {
+                    errors.add(new ScoreError(row.getStudentId(), null, null, row.getScore(),
+                            "不属于本班，无法录入"));
+                    continue;
+                }
+
+                String raw = row.getScore() == null ? "" : row.getScore().trim();
+                if (raw.isEmpty()) {
+                    // 空串与 null 都表示未录入；写进去是 NULL，不是 0
+                    accepted.put(row.getStudentId(), null);
+                    continue;
+                }
+
+                BigDecimal value;
+                try {
+                    value = new BigDecimal(raw);
+                } catch (NumberFormatException e) {
+                    errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(),
+                            member.getDisplayName(), raw, "不是有效数字"));
+                    continue;
+                }
+
+                String problem = checkScore(value, h);
+                if (problem != null) {
+                    errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(),
+                            member.getDisplayName(), raw, problem));
+                    continue;
+                }
+                accepted.put(row.getStudentId(), value);
+            }
+
+            if (!errors.isEmpty()) {
+                // 携带逐行明细：前端要按行显示"谁、填了多少、为什么不行"（原型 S19）
+                throw ApiException.badRequest("INVALID_SCORES",
+                        "以下填写不合法，本笔成绩单未保存其中任何一部分",
+                        Map.of("errors", errors));
+            }
+
+            if (dao.touchVersion(conn, sheetId, h.getVersion()) == 0) {
+                throw ApiException.conflict("VERSION_CONFLICT",
+                        "本成绩单已被其他窗口更新，本次暂存被拒绝，没有保存任何内容");
+            }
+
+            String batchId = UUID.randomUUID().toString();
+            for (Map.Entry<Long, BigDecimal> entry : accepted.entrySet()) {
+                BigDecimal before = saved.get(entry.getKey());
+                BigDecimal after = entry.getValue();
+                if (sameScore(before, after)) {
+                    continue;
+                }
+
+                dao.upsertGrade(conn, sheetId, entry.getKey(), after, teacherId);
+
+                // 首次录入、改分、清空是三种不同动作，变更历史要能分清
+                String action = before == null ? "stage" : (after == null ? "clear" : "update");
+                dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, batchId, teacherId,
+                        action, entry.getKey(), plain(before), plain(after), null);
+            }
+
+            dao.refreshSummary(conn, sheetId);
+            return dao.loadState(conn, sheetId);
+        });
+    }
+
+    /**
+     * 最终确认：该班全部成员的成绩齐备且合法才能确认，确认后整张单锁定只读。
+     *
+     * <p>"齐备"是指每个人都有非空分数，0 分算已录入——这一点和"未录入"必须分清，
+     * 否则 0 分的学生会被当成没填，永远确认不了。
+     */
+    public SheetState confirm(long teacherId, long sheetId, GradeSubmit body) {
+        if (body == null || body.getVersion() == null) {
+            throw ApiException.badRequest("缺少版本号，无法判断是否与他人冲突，请刷新页面重试");
+        }
+
+        return inTransaction(conn -> {
+            GradeSheetDao.Header h = requireEditable(conn, teacherId, sheetId, body.getVersion());
+
+            Map<Long, GradeSheetDao.Member> members = dao.members(conn, h.getCourseId(), h.getClassId());
+            if (members.isEmpty()) {
+                throw ApiException.badRequest("这个分组还没有成员，没有可确认的成绩单");
+            }
+
+            Map<Long, BigDecimal> saved = dao.scores(conn, sheetId);
+            List<String> missing = new ArrayList<>();
+            for (GradeSheetDao.Member m : members.values()) {
+                if (saved.get(m.getStudentId()) == null) {
+                    missing.add(m.getDisplayName());
+                }
+            }
+            if (!missing.isEmpty()) {
+                throw ApiException.badRequest("INCOMPLETE_SHEET",
+                        "还有 " + missing.size() + " 人没有录入成绩，不能最终确认（0 分算已录入）",
+                        Map.of("missing", missing, "count", missing.size()));
+            }
+
+            if (dao.confirm(conn, sheetId, h.getVersion(), teacherId) == 0) {
+                throw ApiException.conflict("VERSION_CONFLICT",
+                        "本成绩单已被其他窗口更新，本次确认被拒绝，没有做任何修改");
+            }
+
+            dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, UUID.randomUUID().toString(),
+                    teacherId, "confirm", null, "draft", "confirmed", null);
+
+            dao.refreshSummary(conn, sheetId);
+            return dao.loadState(conn, sheetId);
+        });
+    }
+
+    /**
+     * 分数的口径校验，返回 null 表示合法。
+     *
+     * <p>小数位比较用去掉末尾零之后的有效位数：库里存的是 DECIMAL(6,2)，
+     * 59.9 读出来是 59.90，如果直接按 scale 比，教师什么都没改也会被判成"两位小数"。
+     */
+    private String checkScore(BigDecimal value, GradeSheetDao.Header h) {
+        if (value.signum() < 0) {
+            return "分数不能为负数";
+        }
+        if (value.compareTo(h.getMaxScore()) > 0) {
+            return "超过 " + h.getMaxScore().stripTrailingZeros().toPlainString() + " 分上限";
+        }
+        int scale = Math.max(0, value.stripTrailingZeros().scale());
+        if (scale > h.getDecimalPlaces()) {
+            return h.getDecimalPlaces() == 0
+                    ? "只能填整数"
+                    : "最多保留 " + h.getDecimalPlaces() + " 位小数";
+        }
+        return null;
+    }
+
+    /**
+     * 取出成绩单并做归属、状态、版本三项检查。
+     *
+     * <p>顺序是有意的：先回答"有没有这张单"（404），再回答"是不是你的"（403），
+     * 最后才回答"现在能不能改"（409）。反过来会让没权限的人从错误码里探出单子是否存在。
+     */
+    private GradeSheetDao.Header requireEditable(Connection conn, long teacherId, long sheetId, int version) {
+        GradeSheetDao.Header h = dao.lockHeader(conn, sheetId);
+        if (h == null) {
+            throw ApiException.notFound("成绩单不存在：" + sheetId);
+        }
+        if (h.getTeacherId() != teacherId) {
+            throw ApiException.forbidden("无权修改该成绩单");
+        }
+        if ("confirmed".equals(h.getStatus())) {
+            throw ApiException.conflict("SHEET_LOCKED",
+                    "该成绩单已最终确认，需先解锁才能修改");
+        }
+        if (h.getVersion() != version) {
+            throw ApiException.conflict("VERSION_CONFLICT",
+                    "本成绩单已被其他窗口更新，为避免覆盖他人已保存的结果，本次操作被拒绝");
+        }
+        return h;
+    }
+
+    private boolean sameScore(BigDecimal a, BigDecimal b) {
+        if (a == null || b == null) {
+            return a == null && b == null;
+        }
+        return a.compareTo(b) == 0;
+    }
+
+    /** 变更历史里存的是字符串，统一用两位小数，便于前后对照 */
+    private String plain(BigDecimal value) {
+        return value == null ? null : value.setScale(2, java.math.RoundingMode.UNNECESSARY).toPlainString();
+    }
+
+    private <T> T inTransaction(TxWork<T> work) {
+        try (Connection conn = DBUtil.getConnection()) {
+            boolean previousAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+            try {
+                T result = work.run(conn);
+                conn.commit();
+                return result;
+            } catch (RuntimeException e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ignored) {
+                    // 回滚失败没有更好的补救手段，原始异常更重要，直接往上抛
+                }
+                throw e;
+            } finally {
+                try {
+                    conn.setAutoCommit(previousAutoCommit);
+                } catch (SQLException ignored) {
+                    // 连接即将归还连接池，自动提交状态由池重置
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("成绩单保存失败", e);
+        }
+    }
+
+    private interface TxWork<T> {
+        T run(Connection conn);
+    }
+}

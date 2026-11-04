@@ -17,9 +17,11 @@
 
   var BASE = 'api/';
 
-  function apiError(message, code) {
+  function apiError(message, code, data) {
     var err = new Error(message);
     err.code = code || 'API_ERROR';
+    // 明细也一并带出去：逐行校验不通过时，页面要按行渲染"谁、填了多少、为什么不行"
+    err.data = data;
     return err;
   }
 
@@ -62,7 +64,8 @@
         if (!res.ok || !payload || payload.success !== true) {
           throw apiError(
             (payload && payload.message) || ('请求失败（HTTP ' + res.status + '）'),
-            payload && payload.code
+            payload && payload.code,
+            payload && payload.data
           );
         }
         return payload.data;
