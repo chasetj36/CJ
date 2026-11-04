@@ -605,8 +605,18 @@
 
       if (sheetTitle) sheetTitle.textContent = g.className + ' 成绩单';
       if (sheetStatus) {
-        var state = g.sheetId === 0 ? '未建单' : (g.status === 'confirmed' ? '已确认' : '草稿');
-        sheetStatus.innerHTML = chip(g.status, state) +
+        // 已确认的单写"只读"两个字，是因为这时输入框还能点但改不了，
+        // 不写清楚会让人以为是页面卡住了。
+        var state = g.sheetId === 0 ? '未建单' : (g.status === 'confirmed' ? '已确认 · 只读' : '草稿');
+        var tools = '';
+        // 没建单就没有历史可查，按钮只会打开一个空弹窗
+        if (g.sheetId !== 0) {
+          tools += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="history">变更历史</button>';
+        }
+        if (g.sheetId !== 0 && g.status === 'confirmed') {
+          tools += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="unlock">解锁改分</button>';
+        }
+        sheetStatus.innerHTML = tools + chip(g.status, state) +
           '<span class="cell-sub" style="margin-left:8px">已录 ' + g.enteredCount +
           ' / ' + g.memberCount + '</span>';
       }
@@ -696,7 +706,7 @@
       var mask = document.createElement('div');
       mask.className = 'modal-mask';
       mask.innerHTML =
-        '<div class="modal" role="dialog" aria-modal="true">' +
+        '<div class="modal' + (opts.wide ? ' modal-wide' : '') + '" role="dialog" aria-modal="true">' +
           '<h3 class="modal-title">' + esc(opts.title) + '</h3>' +
           (opts.sub ? '<p class="modal-sub">' + esc(opts.sub) + '</p>' : '') +
           (opts.body || '') +
@@ -821,6 +831,9 @@
           }
         });
       }
+      // 左边的成员分组也带状态（"软工2501班 · 5 人 · 已确认"），
+      // 不一起重绘的话，解锁后右边写着草稿、左边还挂着已确认，两处对不上
+      paintMembers();
       paintTabs();
       paintSheet();
     }
@@ -998,6 +1011,148 @@
         title: verb + '未成功',
         body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
         buttons: [{ text: '知道了', primary: true }]
+      });
+    }
+
+    /* ------------------------------------------- 变更历史与解锁（S31 / S32） */
+
+    // 动作是服务端存的事实，"录分/修改/清空"这类中文只放在界面：
+    // 改文案不必回头动服务端，也不会让日志表里的枚举跟着漂。
+    var ACTION_LABEL = {
+      stage: '录分', update: '修改', clear: '清空',
+      confirm: '最终确认', unlock: '解锁', setting: '改口径'
+    };
+    var STATE_LABEL = { draft: '草稿', confirmed: '已确认' };
+
+    /** 整单级动作比的是状态，学生级动作比的是分数——两者都要显示成"旧 → 新" */
+    function isStateAction(action) {
+      return action === 'confirm' || action === 'unlock' || action === 'setting';
+    }
+
+    function changeText(e) {
+      if (isStateAction(e.action)) {
+        return (STATE_LABEL[e.oldValue] || e.oldValue || '—') + ' → ' +
+          (STATE_LABEL[e.newValue] || e.newValue || '—');
+      }
+      // 未录入在库里是 NULL，直接留白会被当成"记录坏了"
+      var before = e.oldValue === null || e.oldValue === undefined ? '未录入' : fmtScore(e.oldValue);
+      var after = e.newValue === null || e.newValue === undefined ? '未录入' : fmtScore(e.newValue);
+      return (e.studentName ? e.studentName + '：' : '') + before + ' → ' + after;
+    }
+
+    var HISTORY_NOTE =
+      '<div class="m-box m-info">录分、修改、清空、解锁改分与最终确认均记录操作人、时间、动作、旧值新值；' +
+      '历史全量保留，本期不做清理；学生与其他教师不可见（BR17、BR18）。</div>' +
+      '<p class="m-foot">按时间倒序排列，最新变更在最上方。</p>';
+
+    function openHistory(g) {
+      showModal({
+        title: '成绩变更历史',
+        sub: g.className + ' · ' + (course.name || '') + ' · 按时间倒序 · 仅教师本人可查',
+        wide: true,
+        body: '<div id="historyBody">' + memberHint('正在读取变更记录…') + '</div>',
+        buttons: [{ text: '关闭', primary: true }]
+      });
+
+      API.get('sheets/' + g.sheetId + '/history').then(function (list) {
+        var box = document.querySelector('#historyBody');
+        // 弹窗可能已经被关掉，迟到的响应直接丢弃，不要往一个不存在的容器里塞
+        if (!box) return;
+
+        var entries = list || [];
+        if (entries.length === 0) {
+          box.innerHTML = memberHint('这张成绩单还没有变更记录。') + HISTORY_NOTE;
+          return;
+        }
+
+        var body = '<table class="h-table"><thead><tr>' +
+          '<th>时间</th><th>操作人</th><th>动作</th><th>变更（旧值 → 新值）</th>' +
+          '</tr></thead><tbody>' +
+          entries.map(function (e) {
+            return '<tr>' +
+              '<td class="h-time mono">' + esc(e.createdAt) + '</td>' +
+              '<td>' + esc(e.operatorName) + '</td>' +
+              '<td><span class="h-act">' + esc(ACTION_LABEL[e.action] || e.action) + '</span></td>' +
+              '<td>' + esc(changeText(e)) + '</td>' +
+              '</tr>';
+          }).join('') +
+          '</tbody></table>' + HISTORY_NOTE;
+
+        // 服务端只回最近 200 条，说清楚这是"截断"而不是"就这么多"
+        if (entries.length >= 200) {
+          body += '<p class="m-foot">仅显示最近 200 条；更早的记录仍完整保留在库里。</p>';
+        }
+        box.innerHTML = body;
+      }).catch(function (err) {
+        var box = document.querySelector('#historyBody');
+        if (box) box.innerHTML = memberHint('变更历史读取失败：' + err.message);
+      });
+    }
+
+    function openUnlock(g) {
+      var when = g.confirmedAt ? g.confirmedAt + ' 已确认' : '当前已确认';
+      showModal({
+        title: '解锁改分确认',
+        sub: g.className + ' · ' + (course.name || '') + ' · 共 ' + g.memberCount + ' 人 · ' + when,
+        // 两段说明都是长句，400px 下会挤成二十来字一行，放宽到与历史弹窗一致
+        wide: true,
+        body:
+          '<div class="m-box m-warn">解锁后本班成绩单恢复可编辑，可重新录分、暂存，并再次最终确认；' +
+            '重新确认前，学生端仍显示原最终分数，不提前泄露新值；' +
+            '解锁不是取消确认，只是把本单退回草稿态，由本人发起并二次确认。</div>' +
+          '<div class="m-box m-info">解锁与后续每次成绩变更都记录操作人、时间、动作、旧值新值；' +
+            '仅教师本人可在变更历史查看，学生与其他教师不可见（BR17、BR18、BR19）。</div>' +
+          '<p class="m-foot">确认动作只影响本班；同一课程其他班仍按原状态，不受本次解锁影响。</p>',
+        buttons: [
+          { text: '取消' },
+          { text: '确认解锁', primary: true, onClick: function () { sendUnlock(g); } }
+        ]
+      });
+    }
+
+    function sendUnlock(g) {
+      busy = true;
+
+      API.post('sheets/' + g.sheetId + '/unlock', { version: g.version })
+        .then(function (state) {
+          applyState(g, state);
+          toast('已解锁 · 可重新录分；重新确认前学生仍看到原分数');
+        })
+        .catch(function (err) {
+          if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+
+          // 版本冲突与"已经解锁过了"都要把最新状态取回来，
+          // 否则按钮和状态标签还停在旧样子，看着像没反应
+          var refresh = err.code === 'VERSION_CONFLICT' || err.code === 'SHEET_NOT_LOCKED';
+          showModal({
+            title: '解锁未成功',
+            body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+            buttons: [{
+              text: '知道了', primary: true,
+              onClick: refresh ? function () { reloadGroup(g.classId); } : null
+            }]
+          });
+        })
+        .then(function () {
+          busy = false;
+          var cur = currentGroup();
+          setEditable(!!cur && cur.sheetId !== 0 && cur.status !== 'confirmed');
+        });
+    }
+
+    if (sheetStatus) {
+      // 状态区每次重绘都会换掉里面的按钮，所以用委托绑定一次，
+      // 不必在每次 paintSheet 之后重新挂监听（那样很容易漏掉某条路径）
+      sheetStatus.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-sheet-act]') : null;
+        if (!btn) return;
+        var g = currentGroup();
+        if (!g || g.sheetId === 0 || busy) return;
+        if (btn.getAttribute('data-sheet-act') === 'history') {
+          openHistory(g);
+        } else {
+          openUnlock(g);
+        }
       });
     }
 

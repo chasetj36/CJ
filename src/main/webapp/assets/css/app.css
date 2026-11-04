@@ -1345,6 +1345,52 @@ html.login-page {
 
 .m-ok { background: var(--green-bg); color: var(--green-fg); }
 .m-warn { background: var(--amber-bg); color: var(--amber-fg); }
+.m-info { background: var(--brand-soft); color: #22468F; }
+
+/* 变更历史是四列表格，400px 摆不下，单独放宽（原型 S31） */
+.modal-wide { width: 540px; }
+
+.h-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin: 0 0 12px;
+}
+
+.h-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.h-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.h-table tr:last-child td { border-bottom: 0; }
+
+.h-table th:nth-child(1), .h-table td:nth-child(1) { width: 29%; }
+.h-table th:nth-child(2), .h-table td:nth-child(2) { width: 14%; }
+.h-table th:nth-child(3), .h-table td:nth-child(3) { width: 16%; }
+
+/* 时间与动作不该换行，换行后整张表会参差不齐 */
+.h-table .h-time { color: var(--text); white-space: nowrap; }
+
+.h-act {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--line-2);
+  color: var(--text-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
 
 .m-foot {
   margin-top: 12px;

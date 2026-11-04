@@ -3,6 +3,7 @@ package com.chasetj36.gradekeeper.service;
 import com.chasetj36.gradekeeper.common.ApiException;
 import com.chasetj36.gradekeeper.dao.GradeSheetDao;
 import com.chasetj36.gradekeeper.db.DBUtil;
+import com.chasetj36.gradekeeper.model.ChangeEntry;
 import com.chasetj36.gradekeeper.model.GradeSubmit;
 import com.chasetj36.gradekeeper.model.ScoreError;
 import com.chasetj36.gradekeeper.model.SheetState;
@@ -23,6 +24,14 @@ import java.util.UUID;
  * 少了最后一步，看板上的统计就会落后于明细；少了版本号，并发保存会互相覆盖（BR12）。
  */
 public class SheetService {
+
+    /**
+     * 变更历史一次最多返回多少条。
+     *
+     * <p>历史本身全量保留、不清理（BR18），限制的只是单次查询。
+     * 一门课一学期改上百次是正常的，界面没法一屏放下，也没必要全搬。
+     */
+    private static final int HISTORY_LIMIT = 200;
 
     private final GradeSheetDao dao = new GradeSheetDao();
 
@@ -162,6 +171,69 @@ public class SheetService {
     }
 
     /**
+     * 解锁：把已确认的成绩单退回草稿，允许重新录分（BR19）。
+     *
+     * <p>解锁不是"取消公布"。确认痕迹（确认人、确认时间）原样保留，学生端在
+     * 重新确认之前仍然看到上一次公布的分数——只是教师这边恢复可编辑。
+     * 所以这里<b>不重算汇总</b>：明细一行都没变，重算只会白跑一次存储过程。
+     *
+     * <p>解锁本身也要二次确认（原型 S32）。界面上的确认弹窗挡不住脚本重放，
+     * 所以服务端照样校验状态与版本号，不能因为"用户已经点过一次"就放宽。
+     */
+    public SheetState unlock(long teacherId, long sheetId, GradeSubmit body) {
+        if (body == null || body.getVersion() == null) {
+            throw ApiException.badRequest("缺少版本号，无法判断是否与他人冲突，请刷新页面重试");
+        }
+
+        return inTransaction(conn -> {
+            GradeSheetDao.Header h = requireOwned(conn, teacherId, sheetId);
+
+            // 已经不是已确认态还来解锁，多半是另一个窗口刚解锁过。
+            // 用 409 而不是静默成功：前端据此提示"别人已经解锁了"，而不是假装自己做成了。
+            if (!"confirmed".equals(h.getStatus())) {
+                throw ApiException.conflict("SHEET_NOT_LOCKED",
+                        "本成绩单当前不是已确认状态，无需解锁（可能已在其他窗口解锁）");
+            }
+            if (h.getVersion() != body.getVersion()) {
+                throw ApiException.conflict("VERSION_CONFLICT",
+                        "本成绩单已被其他窗口更新，本次解锁被拒绝，没有做任何修改");
+            }
+            if (dao.unlock(conn, sheetId, body.getVersion()) == 0) {
+                throw ApiException.conflict("VERSION_CONFLICT",
+                        "本成绩单已被其他窗口更新，本次解锁被拒绝，没有做任何修改");
+            }
+
+            dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, UUID.randomUUID().toString(),
+                    teacherId, "unlock", null, "confirmed", "draft", null);
+
+            return dao.loadState(conn, sheetId);
+        });
+    }
+
+    /**
+     * 一张成绩单的变更历史，最新在前。
+     *
+     * <p>只读，所以单独开连接、不加行锁——教师翻历史的时候不该把这张单锁住，
+     * 否则同一门课的另一个窗口连暂存都做不了。
+     *
+     * <p>权限判断和写接口一致：先回答"有没有这张单"（404），再回答"是不是你的"（403）。
+     */
+    public List<ChangeEntry> history(long teacherId, long sheetId) {
+        try (Connection conn = DBUtil.getConnection()) {
+            GradeSheetDao.Header h = dao.header(conn, sheetId);
+            if (h == null) {
+                throw ApiException.notFound("成绩单不存在：" + sheetId);
+            }
+            if (h.getTeacherId() != teacherId) {
+                throw ApiException.forbidden("无权查看该成绩单的变更历史");
+            }
+            return dao.history(conn, sheetId, HISTORY_LIMIT);
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取变更历史失败", e);
+        }
+    }
+
+    /**
      * 分数的口径校验，返回 null 表示合法。
      *
      * <p>小数位比较用去掉末尾零之后的有效位数：库里存的是 DECIMAL(6,2)，
@@ -184,12 +256,12 @@ public class SheetService {
     }
 
     /**
-     * 取出成绩单并做归属、状态、版本三项检查。
+     * 取出成绩单并确认归属，不做状态判断。
      *
-     * <p>顺序是有意的：先回答"有没有这张单"（404），再回答"是不是你的"（403），
-     * 最后才回答"现在能不能改"（409）。反过来会让没权限的人从错误码里探出单子是否存在。
+     * <p>顺序是有意的：先回答"有没有这张单"（404），再回答"是不是你的"（403）。
+     * 反过来会让没权限的人从错误码里探出单子是否存在。
      */
-    private GradeSheetDao.Header requireEditable(Connection conn, long teacherId, long sheetId, int version) {
+    private GradeSheetDao.Header requireOwned(Connection conn, long teacherId, long sheetId) {
         GradeSheetDao.Header h = dao.lockHeader(conn, sheetId);
         if (h == null) {
             throw ApiException.notFound("成绩单不存在：" + sheetId);
@@ -197,6 +269,17 @@ public class SheetService {
         if (h.getTeacherId() != teacherId) {
             throw ApiException.forbidden("无权修改该成绩单");
         }
+        return h;
+    }
+
+    /**
+     * 在归属之上再要求"现在能改"：未确认、版本对得上。
+     *
+     * <p>两个失败都用 409：这不是用户填错了内容（400），而是别人的操作改变了他看到的界面，
+     * 让他先看最新值再决定。混成 400 前端只能给一句笼统提示。
+     */
+    private GradeSheetDao.Header requireEditable(Connection conn, long teacherId, long sheetId, int version) {
+        GradeSheetDao.Header h = requireOwned(conn, teacherId, sheetId);
         if ("confirmed".equals(h.getStatus())) {
             throw ApiException.conflict("SHEET_LOCKED",
                     "该成绩单已最终确认，需先解锁才能修改");

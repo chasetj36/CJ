@@ -164,14 +164,17 @@ CREATE TABLE course_member (
 -- 一个课程的一个班只有一张单（BR03）。status 只有草稿与已确认两态。
 -- version 是乐观锁：保存时 UPDATE ... WHERE id=? AND version=?，
 -- 影响行数为 0 即版本过期，按 BR12 拒绝并保留教师刚填的内容。
+-- 解锁（BR19）只把 status 改回 draft，confirmed_by / confirmed_at 保留：
+-- 于是"草稿"有两种，靠这两个字段区分——都为空是从未确认过；
+-- 有值则是确认过又被解锁，学生端在重新确认前继续显示那次公布的分数。
 CREATE TABLE grade_sheet (
   id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
   course_id    BIGINT UNSIGNED NOT NULL                COMMENT '所属课程',
   class_id     BIGINT UNSIGNED NOT NULL                COMMENT '快照班级，与 course_member.class_snapshot_id 同源',
   status       VARCHAR(10)     NOT NULL DEFAULT 'draft' COMMENT '状态：draft 草稿 / confirmed 已确认',
   version      INT             NOT NULL DEFAULT 0       COMMENT '乐观锁版本号，每次成功保存或确认加一',
-  confirmed_by BIGINT UNSIGNED NULL                     COMMENT '确认人，草稿为空',
-  confirmed_at DATETIME        NULL                     COMMENT '确认时间，草稿为空',
+  confirmed_by BIGINT UNSIGNED NULL                     COMMENT '最近一次确认的确认人；解锁后保留不清空',
+  confirmed_at DATETIME        NULL                     COMMENT '最近一次确认的时间；解锁后保留不清空',
   created_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   updated_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
   PRIMARY KEY (id),

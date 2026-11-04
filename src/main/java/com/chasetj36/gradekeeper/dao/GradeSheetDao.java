@@ -1,5 +1,6 @@
 package com.chasetj36.gradekeeper.dao;
 
+import com.chasetj36.gradekeeper.model.ChangeEntry;
 import com.chasetj36.gradekeeper.model.GradeRow;
 import com.chasetj36.gradekeeper.model.SheetState;
 
@@ -23,18 +24,23 @@ import java.util.Map;
  */
 public class GradeSheetDao {
 
+    private static final String SQL_HEADER =
+            "SELECT gs.id, gs.course_id, gs.class_id, gs.status, gs.version, "
+                    + "       c.teacher_id, c.name AS course_name, c.max_score, c.decimal_places "
+                    + "FROM grade_sheet gs "
+                    + "JOIN course c ON c.id = gs.course_id "
+                    + "WHERE gs.id = ?";
+
     /**
      * 取成绩单并加行锁。
      *
      * <p>锁的是成绩单这一行，不是课程：同一门课的其他班可以并行录分，
      * 只有同一张单的并发保存才会互相排队。这也和 BR12"只锁本班"的说法一致。
+     *
+     * <p>只读场景（查变更历史）用不带 FOR UPDATE 的 {@link #SQL_HEADER}：
+     * 读历史不该把一张单锁住，否则教师一边翻历史、另一边就存不了分。
      */
-    private static final String SQL_LOCK_SHEET =
-            "SELECT gs.id, gs.course_id, gs.class_id, gs.status, gs.version, "
-                    + "       c.teacher_id, c.name AS course_name, c.max_score, c.decimal_places "
-                    + "FROM grade_sheet gs "
-                    + "JOIN course c ON c.id = gs.course_id "
-                    + "WHERE gs.id = ? FOR UPDATE";
+    private static final String SQL_LOCK_SHEET = SQL_HEADER + " FOR UPDATE";
 
     /** 该分组的成员；用于校验提交的行确实属于这张单的人，防止构造请求改到别班学生 */
     private static final String SQL_MEMBERS =
@@ -56,6 +62,21 @@ public class GradeSheetDao {
             "UPDATE grade_sheet "
                     + "SET status = 'confirmed', confirmed_by = ?, confirmed_at = NOW(), version = version + 1 "
                     + "WHERE id = ? AND version = ?";
+
+    /**
+     * 解锁：把已确认的单退回草稿。
+     *
+     * <p>刻意<b>不清空</b> confirmed_by / confirmed_at。这两个字段记录的是
+     * "最近一次确认"是谁、什么时候确认的，解锁并重新录入的这段时间里，
+     * 学生端仍然要显示那次已公布的分数（BR19：解锁不提前泄露新值）。
+     * 若清空，就无法区分"从未确认过"和"确认后又被解锁"，学生端只能看到空白。
+     *
+     * <p>条件里带 {@code status = 'confirmed'}：并发的两次解锁只有一次能成功，
+     * 第二次影响行数为 0，不会把版本号白加一次。
+     */
+    private static final String SQL_UNLOCK =
+            "UPDATE grade_sheet SET status = 'draft', version = version + 1 "
+                    + "WHERE id = ? AND version = ? AND status = 'confirmed'";
 
     /**
      * 成绩行可能不存在（成绩单建好但还没为某人写过），
@@ -83,6 +104,28 @@ public class GradeSheetDao {
                     + "JOIN account a ON a.id = g.student_id "
                     + "WHERE g.sheet_id = ? "
                     + "ORDER BY s.student_no ASC";
+
+    /**
+     * 一张单的变更历史，最新的在最上面。
+     *
+     * <p>排序带上 id 兜底：同一秒内可能写下多条（一次暂存改了好几个人），
+     * 只按时间排会得到不稳定的顺序，刷新一次顺序就变。
+     *
+     * <p>target_student_id 对确认、解锁这类整单级动作是空的，所以用左连接，
+     * 否则整单级的记录会被内连接直接过滤掉，历史里就再也看不到"谁确认的"。
+     */
+    private static final String SQL_HISTORY =
+            "SELECT cl.id, cl.action, cl.old_value, cl.new_value, cl.reason, "
+                    + "       DATE_FORMAT(cl.created_at, '%Y-%m-%d %H:%i') AS created_at, "
+                    + "       op.display_name AS operator_name, "
+                    + "       s.student_no AS target_no, ta.display_name AS target_name "
+                    + "FROM change_log cl "
+                    + "JOIN account op ON op.id = cl.operator_id "
+                    + "LEFT JOIN student s ON s.account_id = cl.target_student_id "
+                    + "LEFT JOIN account ta ON ta.id = cl.target_student_id "
+                    + "WHERE cl.sheet_id = ? "
+                    + "ORDER BY cl.created_at DESC, cl.id DESC "
+                    + "LIMIT ?";
 
     /** 成绩单的表头信息 + 课程口径，业务判断要用 */
     public static final class Header {
@@ -166,7 +209,20 @@ public class GradeSheetDao {
      * @return 不存在返回 null
      */
     public Header lockHeader(Connection conn, long sheetId) {
-        try (PreparedStatement ps = conn.prepareStatement(SQL_LOCK_SHEET)) {
+        return readHeader(conn, SQL_LOCK_SHEET, sheetId);
+    }
+
+    /**
+     * 不加锁读取成绩单，只用于只读场景（查历史时校验归属）。
+     *
+     * @return 不存在返回 null
+     */
+    public Header header(Connection conn, long sheetId) {
+        return readHeader(conn, SQL_HEADER, sheetId);
+    }
+
+    private Header readHeader(Connection conn, String sql, long sheetId) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, sheetId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
@@ -251,6 +307,17 @@ public class GradeSheetDao {
         }
     }
 
+    /** 退回草稿并加版本，返回影响行数（0 表示版本过期或已不是已确认态） */
+    public int unlock(Connection conn, long sheetId, int version) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_UNLOCK)) {
+            ps.setLong(1, sheetId);
+            ps.setInt(2, version);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("解锁成绩单失败：" + sheetId, e);
+        }
+    }
+
     public void upsertGrade(Connection conn, long sheetId, long studentId, BigDecimal score, long operatorId) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_UPSERT_GRADE)) {
             ps.setLong(1, sheetId);
@@ -303,6 +370,38 @@ public class GradeSheetDao {
             cs.execute();
         } catch (SQLException e) {
             throw new IllegalStateException("重算成绩汇总失败：" + sheetId, e);
+        }
+    }
+
+    /**
+     * 一张成绩单的变更历史，最新在前。
+     *
+     * @param limit 上限。历史全量保留（BR18），但界面只展示最近这些条，
+     *              免得哪天一门课改了几百次，一次查询把整页拖住
+     */
+    public List<ChangeEntry> history(Connection conn, long sheetId, int limit) {
+        List<ChangeEntry> list = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(SQL_HISTORY)) {
+            ps.setLong(1, sheetId);
+            ps.setInt(2, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ChangeEntry e = new ChangeEntry();
+                    e.setId(rs.getLong("id"));
+                    e.setCreatedAt(rs.getString("created_at"));
+                    e.setOperatorName(rs.getString("operator_name"));
+                    e.setAction(rs.getString("action"));
+                    e.setStudentNo(rs.getString("target_no"));
+                    e.setStudentName(rs.getString("target_name"));
+                    e.setOldValue(rs.getString("old_value"));
+                    e.setNewValue(rs.getString("new_value"));
+                    e.setReason(rs.getString("reason"));
+                    list.add(e);
+                }
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取变更历史失败：" + sheetId, e);
         }
     }
 

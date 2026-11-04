@@ -27,6 +27,14 @@ public class CourseSheet {
     /** 乐观锁版本号，暂存与确认时回传，用于发现并发覆盖 */
     private int version;
 
+    /**
+     * 最近一次确认的日期，形如 2026-10-10；从未确认过为 null。
+     *
+     * <p>只用于界面说明"什么时候确认的"。解锁后它依然保留，因为解锁不是取消公布，
+     * 学生端在重新确认前看到的还是这一天确认的分数。
+     */
+    private String confirmedAt;
+
     private int memberCount;
 
     /** 已录入人数；当前录分口径只有一列分数，所以"格"等于"人" */
@@ -72,6 +80,14 @@ public class CourseSheet {
 
     public void setVersion(int version) {
         this.version = version;
+    }
+
+    public String getConfirmedAt() {
+        return confirmedAt;
+    }
+
+    public void setConfirmedAt(String confirmedAt) {
+        this.confirmedAt = confirmedAt;
     }
 
     public int getMemberCount() {

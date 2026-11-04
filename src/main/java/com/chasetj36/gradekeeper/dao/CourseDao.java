@@ -82,6 +82,7 @@ public class CourseDao {
     private static final String SQL_WORKSPACE_ROWS =
             "SELECT cm.class_snapshot_id AS class_id, cl.name AS class_name, cl.class_no, "
                     + "       gs.id AS sheet_id, gs.status, gs.version, "
+                    + "       DATE_FORMAT(gs.confirmed_at, '%Y-%m-%d') AS confirmed_at, "
                     + "       cm.student_id, s.student_no, a.display_name, g.score "
                     + "FROM course_member cm "
                     + "JOIN clazz cl ON cl.id = cm.class_snapshot_id "
@@ -187,6 +188,7 @@ public class CourseDao {
                         // 没建单的组按草稿呈现：还没开始录分，不是"已确认"
                         group.setStatus(hasSheet ? rs.getString("status") : "draft");
                         group.setVersion(hasSheet ? rs.getInt("version") : 0);
+                        group.setConfirmedAt(hasSheet ? rs.getString("confirmed_at") : null);
                         group.setRows(new ArrayList<>());
                         group.setMemberCount(0);
                         group.setEnteredCount(0);
