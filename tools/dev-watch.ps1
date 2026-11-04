@@ -14,11 +14,11 @@
 # ===========================================================================
 
 $global:src = 'D:\XueXi\javaweb\CJ\src\main\webapp'
-$global:dst = 'D:\APP\tomcat9\webapps\grade-keeper'
+$global:dst = 'D:\XueXi\javaweb\CJ\target\grade-keeper'
 
 if (-not (Test-Path $global:dst)) {
-    Write-Host "[ERROR] deployed app not found: $($global:dst)" -ForegroundColor Red
-    Write-Host "Start Tomcat once so the war gets exploded, then retry."
+    Write-Host "[ERROR] build output not found: $($global:dst)" -ForegroundColor Red
+    Write-Host "Run:  mvn -o package -DskipTests"
     exit 1
 }
 

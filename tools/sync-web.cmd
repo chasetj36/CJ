@@ -8,11 +8,11 @@ rem ===========================================================================
 setlocal
 
 set SRC=D:\XueXi\javaweb\CJ\src\main\webapp
-set DST=D:\APP\tomcat9\webapps\grade-keeper
+set DST=D:\XueXi\javaweb\CJ\target\grade-keeper
 
 if not exist "%DST%" (
-  echo [ERROR] deployed app not found: %DST%
-  echo Start Tomcat once so the war is exploded, then retry.
+  echo [ERROR] build output not found: %DST%
+  echo Run:  mvn -o package -DskipTests
   exit /b 1
 )
 
