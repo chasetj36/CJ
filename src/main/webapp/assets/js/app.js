@@ -107,7 +107,8 @@
     var mask = document.createElement('div');
     mask.className = 'modal-mask';
     mask.innerHTML =
-      '<div class="modal' + (opts.wide ? ' modal-wide' : '') + '" role="dialog" aria-modal="true">' +
+      '<div class="modal' + (opts.wide ? ' modal-wide' : '') +
+        (opts.cls ? ' ' + opts.cls : '') + '" role="dialog" aria-modal="true">' +
         '<h3 class="modal-title">' + esc(opts.title) + '</h3>' +
         (opts.sub ? '<p class="modal-sub">' + esc(opts.sub) + '</p>' : '') +
         (opts.body || '') +
@@ -702,6 +703,98 @@
           return;
         }
         openSettings(currentSettings(), '');
+      });
+    }
+
+    /* ------------------------------------------- 新建课程（原型 S12） */
+
+    /*
+       错误落在出问题的那一格下面，不是顶部一条琥珀提示：
+       原型 S12 画的就是代码框红边 + 紧贴其下的红字，
+       教师在填第二格时还能看见第一格的冲突原因。
+    */
+    var createDraft = { code: '', name: '' };
+
+    function openNewCourse(draft, error) {
+      createDraft = draft;
+
+      function row(id, label, value, placeholder, extra, bad) {
+        return '<div class="field' + (bad ? ' is-err' : '') + '">' +
+          '<label for="' + id + '">' + esc(label) + '</label>' +
+          '<input class="input" id="' + id + '" value="' + esc(value) + '"' +
+            (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
+            (extra || '') + '>' +
+          (bad ? '<p class="field-err">' + esc(bad) + '</p>' : '') +
+          '</div>';
+      }
+
+      showModal({
+        title: '新建课程',
+        cls: 'modal-course',
+        body:
+          '<div class="nc-form">' +
+            row('ncCode', '课程代码', draft.code, '', ' maxlength="20" spellcheck="false"',
+              error && error.field === 'code' ? error.text : '') +
+            row('ncName', '课程名称', draft.name, '请输入课程名称', ' maxlength="100"', '') +
+            '<p class="nc-hint">2–20 位，只能使用大写字母、数字或连字符；' +
+              '名称将显示在课程列表与工作台。</p>' +
+          '</div>',
+        buttons: [
+          { text: '取消' },
+          { text: '创建', primary: true, onClick: submitNewCourse }
+        ]
+      });
+
+      // 弹窗按钮是"先关再执行"，回调触发时输入框已经摘掉了，
+      // 读 DOM 只能拿到 null；边输入边同步进 draft，提交时读这份副本
+      ['ncCode', 'ncName'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', function () {
+          if (id === 'ncCode') createDraft.code = el.value;
+          else createDraft.name = el.value;
+        });
+      });
+
+      var first = document.getElementById('ncCode');
+      if (first) first.focus();
+    }
+
+    function submitNewCourse() {
+      var draft = {
+        code: String(createDraft.code || '').trim(),
+        name: String(createDraft.name || '').trim()
+      };
+
+      // 本地先按 BR03 过一遍，能当场说清的不必跑一趟请求
+      if (!draft.code) {
+        return openNewCourse(draft, { field: 'code', text: '请填写课程代码' });
+      }
+      if (!/^[A-Z0-9-]{2,20}$/.test(draft.code)) {
+        return openNewCourse(draft,
+          { field: 'code', text: '课程代码只能是 2–20 位大写字母、数字或连字符' });
+      }
+      if (!draft.name) {
+        return openNewCourse(draft, { field: 'name', text: '请填写课程名称' });
+      }
+      if (draft.name.length > 100) {
+        return openNewCourse(draft, { field: 'name', text: '课程名称不能超过 100 个字符' });
+      }
+
+      API.post('courses', draft).then(function (created) {
+        toast('已创建课程 ' + created.code);
+        return load();
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        // 代码全局唯一（BR03），冲突要写在代码那一格，而不是笼统说一句"创建失败"
+        openNewCourse(draft, { field: 'code', text: err.message });
+      });
+    }
+
+    var btnNewCourse = $('#btnNewCourse');
+    if (btnNewCourse) {
+      btnNewCourse.addEventListener('click', function () {
+        openNewCourse({ code: '', name: '' }, null);
       });
     }
 

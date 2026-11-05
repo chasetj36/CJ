@@ -6,6 +6,7 @@ import com.chasetj36.gradekeeper.common.JsonUtil;
 import com.chasetj36.gradekeeper.common.WebUtil;
 import com.chasetj36.gradekeeper.dao.CourseDao;
 import com.chasetj36.gradekeeper.model.Course;
+import com.chasetj36.gradekeeper.model.CourseCreate;
 import com.chasetj36.gradekeeper.model.CourseSettings;
 import com.chasetj36.gradekeeper.model.SessionUser;
 import com.chasetj36.gradekeeper.model.SheetCreate;
@@ -23,6 +24,9 @@ import java.io.IOException;
  * <ul>
  *   <li>{@code GET /api/courses} —— 本人创建的课程，含成员数与各分组成绩单状态</li>
  *   <li>{@code GET /api/courses/{id}} —— 课程工作台：课程信息 + 按加入时班级分组的成员与分数</li>
+ *   <li>{@code POST /api/courses} —— 新建课程（S12）</li>
+ *   <li>{@code POST /api/courses/{id}/sheets} —— 为某个分组建立成绩单</li>
+ *   <li>{@code PUT /api/courses/settings} —— 批量设置录分口径（S33）</li>
  * </ul>
  *
  * <p>只返回本人创建的课程（BR15）。这里不用"先查出来再过滤"，
@@ -57,17 +61,31 @@ public class CourseServlet extends BaseServlet {
     }
 
     /**
-     * {@code POST /api/courses/{id}/sheets} —— 为某个分组建立成绩单。
+     * 两条 POST：
+     * <ul>
+     *   <li>{@code POST /api/courses} —— 新建课程（原型 S12）</li>
+     *   <li>{@code POST /api/courses/{id}/sheets} —— 为某个分组建立成绩单</li>
+     * </ul>
      *
      * <p>建单挂在课程下而不是成绩单下：此时还没有成绩单，没有 {@code /sheets/{id}} 可用。
      * 班级 id 放在请求体里，因为它属于"建什么"而不属于"建在哪"。
+     *
+     * <p>建课用集合路径、建单用带 id 的路径，两者靠 pathInfo 的形状分开，
+     * 不需要再加一个 /new 之类的占位段。
      */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUser user = requireTeacher(req);
 
         String pathInfo = req.getPathInfo();
-        String[] parts = (pathInfo == null || pathInfo.length() <= 1)
+        if (pathInfo == null || "/".equals(pathInfo)) {
+            CourseCreate body = WebUtil.readJson(req, CourseCreate.class);
+            JsonUtil.write(resp, ApiResult.ok(
+                    courseService.createCourse(user.getAccountId(), body)));
+            return;
+        }
+
+        String[] parts = pathInfo.length() <= 1
                 ? new String[0]
                 : pathInfo.substring(1).split("/");
         if (parts.length != 2 || !"sheets".equals(parts[1])) {

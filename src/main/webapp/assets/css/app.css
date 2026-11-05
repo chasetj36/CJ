@@ -1874,3 +1874,44 @@ a.course-switch { text-decoration: none; }
   line-height: 1.75;
   color: #6B7A90;
 }
+
+/* ------------------------------------------------------------ 新建课程 */
+
+/* 原型 S12：这个弹窗比默认的 400 宽不少（519），左右内边距 40，
+   字段之间的留白也更大——只有两个输入框，塞太紧反而显不出重点。 */
+.modal-course {
+  width: 519px;
+  padding: 32px 40px 28px;
+}
+
+.modal-course .modal-title { margin-bottom: 40px; font-size: 15px; }
+
+.nc-form .field { margin-bottom: 34px; }
+
+.nc-form .field label { margin-bottom: 9px; }
+
+.nc-form .field .input { height: 38px; }
+
+.nc-form .field .input:focus {
+  border-color: #1F5FEA;
+  box-shadow: 0 0 0 1px #1F5FEA;
+}
+
+.nc-form .field.is-err .input,
+.nc-form .field.is-err .input:focus {
+  border-color: #EF3F3F;
+  box-shadow: 0 0 0 1px #EF3F3F;
+}
+
+/* 这段说明讲的是课程代码的规则，但原型把它排在名称框下方，
+   位置照原型，不按"说明跟着字段走"的常规去挪 */
+.nc-hint {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.modal-course .modal-foot { gap: 18px; margin-top: 48px; }
+
+.modal-course .modal-foot .btn { height: 42px; }

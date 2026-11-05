@@ -4,18 +4,21 @@ import com.chasetj36.gradekeeper.common.ApiException;
 import com.chasetj36.gradekeeper.dao.CourseDao;
 import com.chasetj36.gradekeeper.db.DBUtil;
 import com.chasetj36.gradekeeper.model.Course;
+import com.chasetj36.gradekeeper.model.CourseCreate;
 import com.chasetj36.gradekeeper.model.CourseSettings;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
- * 课程维护。目前只有录分口径（BR20）。
+ * 课程维护：新建课程（S12）与录分口径（BR20）。
  *
  * <p>口径三项存放在 course 表上，与课程一对一，没有单独的默认值表；
  * 因此原型的"全局设置"在实现上就是"把本人名下所有课程改成同一组值"。
@@ -32,6 +35,76 @@ public class CourseService {
     private static final BigDecimal MAX_LIMIT = new BigDecimal("9999.99");
 
     private final CourseDao dao = new CourseDao();
+
+    /** 课程代码规则：2-20 位大写字母、数字或连字符（BR03） */
+    private static final Pattern CODE_PATTERN = Pattern.compile("^[A-Z0-9-]{2,20}$");
+
+    /** 表里 name 是 VARCHAR(100)，超长会被 MySQL 拒掉并抛一个看不懂的异常 */
+    private static final int NAME_MAX = 100;
+
+    /** 教师名下还没有任何课程时，新建课程用的口径，与库默认值一致 */
+    private static final BigDecimal DEFAULT_MAX = new BigDecimal("100.00");
+    private static final int DEFAULT_DECIMALS = 1;
+    private static final BigDecimal DEFAULT_PASS = new BigDecimal("60.00");
+
+    /**
+     * 新建课程（原型 S12）。
+     *
+     * <p>只收代码与名称两项：归属教师取自登录态，录分口径沿用本人最近一门课，
+     * 这样建完课列表页的「录分设置」仍然是一致的，不会一建课就冒出"各门不一致"。
+     *
+     * <p>代码不做大小写自动转换。转成大写看着省事，但用户填的是 java-web、
+     * 存进去变成 JAVA-WEB，之后按原来的记忆去搜就搜不到——宁可退回一步让他改。
+     */
+    public Course createCourse(long teacherId, CourseCreate form) {
+        if (form == null) {
+            throw ApiException.badRequest("请求内容为空");
+        }
+
+        String code = form.getCode() == null ? "" : form.getCode().trim();
+        String name = form.getName() == null ? "" : form.getName().trim();
+
+        if (code.isEmpty()) {
+            throw ApiException.badRequest("请填写课程代码");
+        }
+        if (!CODE_PATTERN.matcher(code).matches()) {
+            throw ApiException.badRequest("课程代码只能是 2–20 位大写字母、数字或连字符");
+        }
+        if (name.isEmpty()) {
+            throw ApiException.badRequest("请填写课程名称");
+        }
+        if (name.length() > NAME_MAX) {
+            throw ApiException.badRequest("课程名称不能超过 " + NAME_MAX + " 个字符");
+        }
+
+        try (Connection conn = DBUtil.getConnection()) {
+            if (dao.codeTaken(conn, code)) {
+                throw ApiException.conflict("COURSE_CODE_TAKEN",
+                        "该课程代码已被占用，请更换一个（BR03）");
+            }
+
+            Course last = dao.latestSettingsOf(conn, teacherId);
+            BigDecimal max = last == null ? DEFAULT_MAX : last.getMaxScore();
+            int decimals = last == null ? DEFAULT_DECIMALS : last.getDecimalPlaces();
+            BigDecimal pass = last == null ? DEFAULT_PASS : last.getPassScore();
+
+            long id;
+            try {
+                id = dao.insertCourse(conn, code, name, teacherId, max, decimals, pass);
+            } catch (IllegalStateException e) {
+                // 上面的检查与写入之间有个窗口：两个人同时建同一个代码时，
+                // 谁先查都查不到，最后靠 uk_course_code 兜底，这里把它翻成人话
+                if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
+                    throw ApiException.conflict("COURSE_CODE_TAKEN",
+                            "该课程代码已被占用，请更换一个（BR03）");
+                }
+                throw e;
+            }
+            return dao.findById(id);
+        } catch (SQLException e) {
+            throw new IllegalStateException("新建课程失败：" + code, e);
+        }
+    }
 
     /**
      * 批量设置本人全部课程的录分口径。

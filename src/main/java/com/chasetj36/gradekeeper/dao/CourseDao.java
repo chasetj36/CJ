@@ -10,6 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -341,6 +342,81 @@ public class CourseDao {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("写入口径变更记录失败：" + courseId, e);
+        }
+    }
+
+    /* --------------------------------------------------------- 建课程 */
+
+    /** 课程代码全局唯一，不分教师：BR03 说的是全局，不是"本人名下不重复" */
+    private static final String SQL_CODE_TAKEN =
+            "SELECT COUNT(*) AS n FROM course WHERE code = ?";
+
+    /**
+     * 本人最近建的那门课的口径。
+     *
+     * <p>建课弹窗只有代码与名称两项，录分口径得有个来源。
+     * 取最近一门而不是写死 100/1/60：教师调过口径之后新建课程再回到默认值，
+     * 列表页的「录分设置」就会显示"各门课程不一致"，等于每次建课都埋一个坑。
+     */
+    private static final String SQL_LATEST_SETTINGS =
+            "SELECT max_score, decimal_places, pass_score FROM course "
+                    + "WHERE teacher_id = ? ORDER BY id DESC LIMIT 1";
+
+    private static final String SQL_INSERT_COURSE =
+            "INSERT INTO course (code, name, teacher_id, max_score, decimal_places, pass_score) "
+                    + "VALUES (?, ?, ?, ?, ?, ?)";
+
+    public boolean codeTaken(Connection conn, String code) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_CODE_TAKEN)) {
+            ps.setString(1, code);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt("n") > 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询课程代码是否占用失败：" + code, e);
+        }
+    }
+
+    /**
+     * @return 该教师还没有任何课程时返回 null，调用方用库默认值
+     */
+    public Course latestSettingsOf(Connection conn, long teacherId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_LATEST_SETTINGS)) {
+            ps.setLong(1, teacherId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                Course c = new Course();
+                c.setMaxScore(rs.getBigDecimal("max_score"));
+                c.setDecimalPlaces(rs.getInt("decimal_places"));
+                c.setPassScore(rs.getBigDecimal("pass_score"));
+                return c;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询教师最近课程口径失败：" + teacherId, e);
+        }
+    }
+
+    /**
+     * @return 新课程的自增 id
+     */
+    public long insertCourse(Connection conn, String code, String name, long teacherId,
+                             BigDecimal max, int decimals, BigDecimal pass) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_COURSE,
+                Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, code);
+            ps.setString(2, name);
+            ps.setLong(3, teacherId);
+            ps.setBigDecimal(4, max);
+            ps.setInt(5, decimals);
+            ps.setBigDecimal(6, pass);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                return keys.next() ? keys.getLong(1) : 0L;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("新建课程失败：" + code, e);
         }
     }
 
