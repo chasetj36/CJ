@@ -14,59 +14,72 @@
     <div class="page-head">
       <div>
         <h1 class="page-title">账号设置</h1>
-        <p class="page-sub">仅本人可修改自己的登录口令</p>
+        <p class="page-sub">仅本人可修改；修改成功后当前会话保持登录</p>
       </div>
     </div>
 
-    <section class="card" style="max-width:520px">
-      <div class="card-head">
-        <div>
-          <h2 class="card-title">修改登录口令</h2>
-          <p class="card-sub">修改成功后保持当前登录，下次登录须使用新口令</p>
-        </div>
-      </div>
+    <div class="acct-wrap">
+      <section class="card acct-card">
 
-      <form id="pwdForm" autocomplete="off">
-        <p class="form-msg" id="pwdMsg" hidden></p>
-        <div class="field">
-          <label for="oldPwd">当前口令</label>
-          <div class="input-wrap">
-            <input class="input" id="oldPwd" type="password" placeholder="请输入当前使用中的口令" style="padding-right:34px">
-            <span class="eye">
-              <svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>
-            </span>
+        <!-- 表单态 -->
+        <div id="acctFormView">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">修改登录口令</h2>
+              <p class="card-sub">新口令至少 8 位，须同时包含字母和数字</p>
+            </div>
           </div>
+
+          <form id="pwdForm" class="acct-form" autocomplete="off" novalidate>
+            <div class="field" data-field="old">
+              <label for="oldPwd">旧口令</label>
+              <input class="input" id="oldPwd" type="password" autocomplete="current-password">
+              <p class="field-err" hidden></p>
+            </div>
+
+            <div class="field" data-field="new">
+              <label for="newPwd">新口令</label>
+              <input class="input" id="newPwd" type="password" autocomplete="new-password">
+              <p class="field-err" hidden></p>
+            </div>
+
+            <div class="field" data-field="confirm">
+              <label for="newPwd2">确认新口令</label>
+              <input class="input" id="newPwd2" type="password" autocomplete="new-password">
+              <p class="field-err" hidden></p>
+            </div>
+
+            <button class="btn btn-primary acct-submit" type="submit" id="pwdSubmit">保存新口令</button>
+          </form>
         </div>
 
-        <div class="field">
-          <label for="newPwd">新口令</label>
-          <div class="input-wrap">
-            <input class="input" id="newPwd" type="password" placeholder="至少 8 位，须同时包含字母和数字" style="padding-right:34px">
-            <span class="eye">
-              <svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>
+        <!-- 成功态：表单收起，只留一条确认信息与三个只读占位 -->
+        <div id="acctDoneView" hidden>
+          <div class="ok-box">
+            <span class="ok-ico">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg>
             </span>
+            <div class="ok-text">
+              <div class="ok-title">口令已更新</div>
+              <div class="ok-sub">下次登录请使用新口令；当前会话保持登录，无需重新登录</div>
+            </div>
           </div>
+
+          <div class="ro-field"><span class="ro-label">旧口令</span><i class="ro-bar"></i></div>
+          <div class="ro-field"><span class="ro-label">新口令</span><i class="ro-bar"></i></div>
+          <div class="ro-field"><span class="ro-label">确认新口令</span><i class="ro-bar"></i></div>
+
+          <p class="done-hint">表单已收起。<button type="button" class="done-link" id="pwdAgain">需要再次修改时，重新填写旧口令即可。</button></p>
         </div>
 
-        <div class="field">
-          <label for="newPwd2">再次输入新口令</label>
-          <div class="input-wrap">
-            <input class="input" id="newPwd2" type="password" placeholder="再输一次，确认无误" style="padding-right:34px">
-            <span class="eye">
-              <svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>
-            </span>
-          </div>
-          <p class="hint">新口令至少 8 位，须同时包含字母和数字；两次输入必须一致。</p>
-        </div>
+      </section>
 
-        <button class="btn btn-primary" type="submit" id="pwdSubmit" style="margin-top:4px">保存</button>
-      </form>
+    </div>
 
-      <div class="note">
-        旧口令不正确、新口令少于 8 位或未同时包含字母和数字、两次输入不一致时，拒绝修改且原口令不变（BR16）。<br>
-        修改成功后保持当前登录，下次登录须使用新口令。
-      </div>
-    </section>
+    <!-- 说明条按原型占满内容区，不跟着卡片收窄，否则一段话要折成两行 -->
+    <div class="acct-note" id="acctNote">
+      安全说明：口令仅本人知悉，不要与他人共用；教师下发的教学初始口令请尽早修改为本人口令（S07）；公共设备使用后请退出登录；退出后登录页账号框与口令框均为空（S02）；退出只清除当前客户端的登录状态。
+    </div>
 
   </div>
 </div>
@@ -76,46 +89,123 @@
 <script>
 (function () {
   var form = document.getElementById('pwdForm');
-  var msg = document.getElementById('pwdMsg');
+  var formView = document.getElementById('acctFormView');
+  var doneView = document.getElementById('acctDoneView');
+  var note = document.getElementById('acctNote');
+  var submit = document.getElementById('pwdSubmit');
+  var again = document.getElementById('pwdAgain');
+
   var oldPwd = document.getElementById('oldPwd');
   var newPwd = document.getElementById('newPwd');
   var newPwd2 = document.getElementById('newPwd2');
-  var submit = document.getElementById('pwdSubmit');
+  var inputs = { old: oldPwd, new: newPwd, confirm: newPwd2 };
 
-  function show(text, ok) {
-    msg.textContent = text;
-    msg.className = 'form-msg ' + (ok ? 'is-ok' : 'is-err');
-    msg.hidden = false;
+  var NOTE = {
+    // 从 DOM 取而不是再抄一遍：同一段话写两处，改一处就会不同步
+    normal: note.textContent.trim(),
+    failed: '旧口令错误不会锁定账号；连续失败仅提示错误，原口令始终不变（BR16）',
+    done: '公共设备上修改口令后，请退出登录（S02）；退出只清除当前客户端的登录状态'
+  };
+
+  function fieldOf(name) {
+    return form.querySelector('.field[data-field="' + name + '"]');
   }
 
-  // 三个输入框旁的"眼睛"统一处理
-  Array.prototype.forEach.call(form.querySelectorAll('.input-wrap'), function (wrap) {
-    var eye = wrap.querySelector('.eye');
-    var input = wrap.querySelector('input');
-    if (!eye || !input) return;
-    eye.addEventListener('click', function () {
-      input.type = input.type === 'password' ? 'text' : 'password';
+  // 只标记出问题的那一格，其余保持原样：三个框一起变红等于没说哪里错了
+  function markError(name, text) {
+    clearError(name);
+    var field = fieldOf(name);
+    if (!field) return;
+    field.classList.add('is-err');
+    var box = field.querySelector('.field-err');
+    box.textContent = text;
+    box.hidden = false;
+    inputs[name].setAttribute('aria-invalid', 'true');
+  }
+
+  function clearError(name) {
+    var field = fieldOf(name);
+    if (!field) return;
+    field.classList.remove('is-err');
+    var box = field.querySelector('.field-err');
+    box.textContent = '';
+    box.hidden = true;
+    inputs[name].removeAttribute('aria-invalid');
+  }
+
+  function clearAllErrors() {
+    clearError('old');
+    clearError('new');
+    clearError('confirm');
+  }
+
+  function setNote(text) {
+    note.textContent = text;
+  }
+
+  // 改过哪个框就撤掉哪个框的红字，不必等到再次提交
+  Object.keys(inputs).forEach(function (name) {
+    inputs[name].addEventListener('input', function () {
+      clearError(name);
     });
   });
 
+  ['old', 'new', 'confirm'].forEach(function (name) {
+    inputs[name].addEventListener('keydown', function (e) {
+      // 回车在任意一格都直接提交，省得用鼠标去够按钮
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit'));
+      }
+    });
+  });
+
+  function failed() {
+    // 出过一次错，按钮换成「重新提交」，提示用户内容还在、只需重试
+    submit.disabled = false;
+    submit.textContent = '重新提交';
+    setNote(NOTE.failed);
+  }
+
+  oldPwd.focus();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+
+    clearAllErrors();
 
     var oldValue = oldPwd.value;
     var newValue = newPwd.value;
     var repeatValue = newPwd2.value;
 
     // 前端先挡一遍明显的问题，省一次往返；最终仍以服务端校验为准
-    if (!oldValue) { show('请输入当前口令。', false); return; }
-    if (newValue.length < 8) { show('新口令至少 8 位。', false); return; }
-    if (!/[A-Za-z]/.test(newValue) || !/[0-9]/.test(newValue)) {
-      show('新口令须同时包含字母和数字。', false);
+    if (!oldValue) {
+      markError('old', '请输入当前口令');
+      failed();
+      oldPwd.focus();
       return;
     }
-    if (newValue !== repeatValue) { show('两次输入的新口令不一致。', false); return; }
+    if (newValue.length < 8) {
+      markError('new', '新口令至少 8 位');
+      failed();
+      newPwd.focus();
+      return;
+    }
+    if (!/[A-Za-z]/.test(newValue) || !/[0-9]/.test(newValue)) {
+      markError('new', '新口令须同时包含字母和数字');
+      failed();
+      newPwd.focus();
+      return;
+    }
+    if (newValue !== repeatValue) {
+      markError('confirm', '两次输入的新口令不一致');
+      failed();
+      newPwd2.focus();
+      return;
+    }
 
     submit.disabled = true;
-    submit.textContent = '保存中…';
+    submit.textContent = '提交中…';
 
     fetch('api/password', {
       method: 'PUT',
@@ -126,26 +216,55 @@
         confirmPassword: repeatValue
       })
     })
-      .then(function (res) { return res.json(); })
+      .then(function (res) {
+        return res.json().catch(function () { return null; });
+      })
       .then(function (body) {
         if (!body || !body.success) {
-          show((body && body.message) || '修改失败，请重试。', false);
+          var msg = (body && body.message) || '修改失败，请重试';
+          // 服务端只回一句人话，落到哪一格由这里判断，别把口令规则错误挂到旧口令上
+          if (msg.indexOf('当前口令') >= 0) {
+            markError('old', '旧口令不正确，请重新输入（已填内容保留，原口令不变）');
+            oldPwd.focus();
+          } else if (msg.indexOf('不一致') >= 0) {
+            markError('confirm', msg);
+            newPwd2.focus();
+          } else {
+            markError('new', msg);
+            newPwd.focus();
+          }
+          failed();
+          submit.disabled = false;
+          submit.textContent = '重新提交';
           return;
         }
-        form.reset();
-        show(body.message || '口令已修改。', true);
-        // 首次登录被拦在此页的人，改完得有个出口，否则点侧栏会被弹回来
-        var home = document.body.dataset.role === 'teacher' ? 'dashboard.html' : 'my-grades.html';
-        msg.insertAdjacentHTML('beforeend', ' <a href="' + home + '">继续进入系统 →</a>');
-        submit.disabled = false;
+        showDone();
       })
       .catch(function () {
-        show('无法连接服务器，请稍后重试。', false);
-        submit.disabled = false;
-      })
-      .then(function () {
-        submit.textContent = '保存';
+        markError('old', '无法连接服务器，请稍后重试');
+        failed();
       });
+  });
+
+  function showDone() {
+    form.reset();
+    clearAllErrors();
+    formView.hidden = true;
+    doneView.hidden = false;
+    setNote(NOTE.done);
+  }
+
+  // 成功态里那句「需要再次修改时…」就是回表单的入口，原型没画按钮，把这句话做成可点
+  again.addEventListener('click', function () {
+    doneView.hidden = true;
+    formView.hidden = false;
+    submit.disabled = false;
+    submit.textContent = '保存新口令';
+    setNote(NOTE.normal);
+    oldPwd.value = '';
+    newPwd.value = '';
+    newPwd2.value = '';
+    oldPwd.focus();
   });
 })();
 </script>

@@ -1719,3 +1719,158 @@ a.course-switch { text-decoration: none; }
   background: #F7F9FC;
   color: var(--text-2);
 }
+
+/* ---------------------------------------------------------------- 账号设置 */
+
+/* 原型 S28：卡片居中收窄，宽 543，输入框比全站其它表单高（44），
+   因为这一页只有三个框，空间够，框大一点更好点中。 */
+.acct-wrap {
+  width: 100%;
+  max-width: 543px;
+  margin: 0 auto;
+}
+
+.acct-card {
+  padding: 30px 30px 32px;
+  /* 原型里成功态与表单态卡片一样高，表单收起后不跟着缩，
+     否则页面会突然矮一截，看着像内容丢了 */
+  min-height: 430px;
+}
+
+.acct-card .card-head { margin-bottom: 22px; }
+
+.acct-card .card-title { font-size: 15px; margin-bottom: 6px; }
+
+.acct-form .field { margin-bottom: 14px; }
+
+.acct-form .field label {
+  font-size: 11.5px;
+  margin-bottom: 8px;
+}
+
+.acct-form .input {
+  height: 44px;
+  padding: 0 14px;
+  border-color: #DAE5F6;
+  background: #F7FAFF;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+
+/* 聚焦用外扩阴影补足 2px 视觉边宽：直接改 border-width 会让整行文字跳动 1px */
+.acct-form .input:focus {
+  border-color: #1F5FEA;
+  box-shadow: 0 0 0 1px #1F5FEA;
+}
+
+.acct-form .field.is-err .input {
+  border-color: #EF3F3F;
+  box-shadow: 0 0 0 1px #EF3F3F;
+}
+
+.field-err {
+  margin: 9px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #E23B3B;
+}
+
+.acct-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 13px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.acct-submit:hover { background: var(--brand-600); }
+
+/* 成功态：原型把整张表单收成一条绿条 + 三个只读占位，
+   只读条不写值，因为刚改完的口令不该有任何形式回显 */
+.ok-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 15px;
+  border-radius: 10px;
+  background: #E9F7EF;
+}
+
+.ok-ico { color: #2E9E5B; display: flex; margin-top: 2px; }
+
+.ok-ico svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.ok-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1B7A3D;
+  line-height: 1.4;
+}
+
+.ok-sub {
+  font-size: 11.5px;
+  color: #3E9463;
+  line-height: 1.45;
+  margin-top: 1px;
+}
+
+.ro-field { margin-top: 0; }
+
+.ok-box + .ro-field { margin-top: 26px; }
+
+.ro-label {
+  display: block;
+  font-size: 11.5px;
+  color: #9AA8BD;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+
+.ro-bar {
+  display: block;
+  height: 43px;
+  border-radius: var(--radius-sm);
+  background: #F1F3F7;
+}
+
+/* 原型里三条灰条间隔 20，正好是一行标签加 6 的间距，不再额外留白 */
+.ro-field + .ro-field { margin-top: 0; }
+
+.done-hint {
+  margin: 21px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* 原型此处没有按钮，但这句话本身就是在说「可以再来一次」，
+   做成文字按钮，外观与普通说明文字无异 */
+.done-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.done-link:hover { color: var(--brand); }
+
+/* 底部说明随状态换内容：正常讲用法，出错讲后果，改完讲该退出登录 */
+.acct-note {
+  margin-top: 24px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: #F0F5FE;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: #6B7A90;
+}
