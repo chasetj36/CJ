@@ -73,6 +73,83 @@
     return rows.map(fn).join('');
   }
 
+  /* --------------------------------------------------------- 弹窗与提示 */
+
+  /*
+     这一组原本长在课程工作台内部，S33 的录分设置也要用，挪到顶层共用。
+     弹窗里装的常常是刚填好的一大片内容，所以遮罩不响应点击关闭：
+     手指在触屏上蹭一下就把整页输入清空，是最难解释给用户听的一类事故。
+  */
+
+  var modalHost = null;
+
+  function closeModal() {
+    if (modalHost && modalHost.parentNode) {
+      modalHost.parentNode.removeChild(modalHost);
+    }
+    modalHost = null;
+  }
+
+  /**
+   * 弹窗外壳。原型 S19/S21/S22 与 S33 共用。
+   *
+   * @param {Object} opts title/sub/body/buttons/wide
+   */
+  function showModal(opts) {
+    closeModal();
+    var buttons = opts.buttons || [];
+    var foot = buttons.map(function (b, i) {
+      return '<button type="button" class="btn ' + (b.primary ? 'btn-primary' : 'btn-ghost') +
+        (buttons.length === 1 ? ' btn-single' : '') + '" data-idx="' + i + '">' +
+        esc(b.text) + '</button>';
+    }).join('');
+
+    var mask = document.createElement('div');
+    mask.className = 'modal-mask';
+    mask.innerHTML =
+      '<div class="modal' + (opts.wide ? ' modal-wide' : '') + '" role="dialog" aria-modal="true">' +
+        '<h3 class="modal-title">' + esc(opts.title) + '</h3>' +
+        (opts.sub ? '<p class="modal-sub">' + esc(opts.sub) + '</p>' : '') +
+        (opts.body || '') +
+        '<div class="modal-foot">' + foot + '</div>' +
+      '</div>';
+
+    mask.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.modal-foot .btn') : null;
+      if (!btn) return;
+      var def = buttons[Number(btn.getAttribute('data-idx'))];
+      if (!def) return;
+      // 先关再执行：处理函数可能马上打开下一个弹窗（"查看最新值"就是这种）
+      closeModal();
+      if (def.onClick) def.onClick();
+    });
+
+    document.body.appendChild(mask);
+    modalHost = mask;
+  }
+
+  function toast(text) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = text;
+    document.body.appendChild(el);
+    window.requestAnimationFrame(function () { el.classList.add('is-on'); });
+    window.setTimeout(function () {
+      el.classList.remove('is-on');
+      window.setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 220);
+    }, 1900);
+  }
+
+  /** DECIMAL(6,2) 读出来是 59.90，界面按原型显示 59.9 / 0 */
+  function fmtScore(value) {
+    if (value === null || value === undefined || value === '') return '';
+    var s = String(value);
+    if (s.indexOf('.') < 0) return s;
+    return s.replace(/0+$/, '').replace(/\.$/, '');
+  }
+
   /* ------------------------------------------------------------- 外壳 */
 
   function mountShell() {
@@ -488,14 +565,147 @@
     }
 
     rows.innerHTML = hintRow('正在加载课程…');
-    API.get('courses').then(function (list) {
-      courses = list || [];
-      paint();
-    }).catch(function (err) {
-      rows.innerHTML = hintRow('课程加载失败：' + err.message);
-      if (sub) sub.textContent = '课程列表';
-      if (total) total.textContent = '—';
-    });
+
+    function load() {
+      return API.get('courses').then(function (list) {
+        courses = list || [];
+        paint();
+      }).catch(function (err) {
+        rows.innerHTML = hintRow('课程加载失败：' + err.message);
+        if (sub) sub.textContent = '课程列表';
+        if (total) total.textContent = '—';
+      });
+    }
+
+    /* ------------------------------------------- 录分设置（原型 S33） */
+
+    /*
+       口径三项存在 course 表上，一门课一份，没有独立的全局默认值。
+       所以这个页面级的弹窗读的是"这些课程当前的取值"：
+       全一致就回显，不一致就以第一门为基准，并明确写出"保存后会统一"。
+       不提示的话，教师会以为只改了其中一门，另外两门被悄悄改掉。
+    */
+    var draft = null;
+
+    function currentSettings() {
+      var first = courses[0] || {};
+      var mixed = false;
+      for (var i = 1; i < courses.length; i++) {
+        if (fmtScore(courses[i].maxScore) !== fmtScore(first.maxScore) ||
+            Number(courses[i].decimalPlaces) !== Number(first.decimalPlaces) ||
+            fmtScore(courses[i].passScore) !== fmtScore(first.passScore)) {
+          mixed = true;
+          break;
+        }
+      }
+      return {
+        max: fmtScore(first.maxScore),
+        dec: String(first.decimalPlaces),
+        pass: fmtScore(first.passScore),
+        mixed: mixed
+      };
+    }
+
+    function fieldRow(id, label, value, hint) {
+      return '<div class="field">' +
+        '<label for="' + id + '">' + esc(label) + '</label>' +
+        '<input class="input" id="' + id + '" inputmode="decimal" value="' + esc(value) + '">' +
+        '<div class="hint">' + esc(hint) + '</div>' +
+        '</div>';
+    }
+
+    function openSettings(values, notice) {
+      draft = values;
+
+      showModal({
+        title: '录分设置',
+        sub: '设置分数取值范围、小数位数与及格线（BR20）',
+        body:
+          '<div class="set-form">' +
+          (notice ? '<div class="m-box m-warn">' + esc(notice) + '</div>' : '') +
+          (values.mixed
+            ? '<div class="m-box m-warn">当前 ' + courses.length +
+              ' 门课程的录分口径不一致，保存后将统一为下列取值。</div>'
+            : '') +
+          fieldRow('setMax', '分数上限', values.max, '分数取值范围 0 到上限，默认上限 100') +
+          fieldRow('setDec', '小数位数', values.dec, '最多几位小数，默认 1 位') +
+          fieldRow('setPass', '及格线', values.pass, '低于该分数计不及格，默认 60；不能超出分数范围') +
+          '<div class="m-box m-info">全局默认一次改全，按课程可覆盖默认值；' +
+            '已录入的分数不被改写；新录入按生效校验；及格线变化不向学生端暴露判定；' +
+            '修改设置本身也留痕，可在工作台变更历史查看（BR17、BR20）。</div>' +
+          '</div>',
+        buttons: [
+          { text: '取消' },
+          { text: '保存设置', primary: true, onClick: submitSettings }
+        ]
+      });
+
+      /*
+        弹窗按钮是"先关再执行"，回调触发时输入框已经从文档里摘掉了，
+        读 DOM 只能拿到 null。所以在插入之后立刻绑 input，
+        把用户每次改动同步进 draft，提交时读这份副本。
+      */
+      ['setMax', 'setDec', 'setPass'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', function () {
+          if (id === 'setMax') draft.max = el.value;
+          else if (id === 'setDec') draft.dec = el.value;
+          else draft.pass = el.value;
+        });
+      });
+    }
+
+    function submitSettings() {
+      var maxText = String(draft.max == null ? '' : draft.max).trim();
+      var decText = String(draft.dec == null ? '' : draft.dec).trim();
+      var passText = String(draft.pass == null ? '' : draft.pass).trim();
+
+      var max = Number(maxText);
+      var pass = Number(passText);
+
+      // 本地先过一遍，能当场说清楚就不必跑一趟请求；服务端仍会再校验一次
+      if (!maxText || isNaN(max) || max <= 0) {
+        return openSettings(draft, '分数上限必须是一个大于 0 的数字');
+      }
+      if (decText !== '0' && decText !== '1' && decText !== '2') {
+        return openSettings(draft, '小数位数只能填 0、1 或 2');
+      }
+      if (!passText || isNaN(pass) || pass < 0) {
+        return openSettings(draft, '及格线必须是一个不小于 0 的数字');
+      }
+      if (pass > max) {
+        return openSettings(draft, '及格线不能高于分数上限');
+      }
+
+      API.put('courses/settings', {
+        maxScore: maxText,
+        decimalPlaces: Number(decText),
+        passScore: passText
+      }).then(function (res) {
+        toast(res.updated > 0
+          ? '已更新 ' + res.updated + ' 门课程的录分口径'
+          : '录分口径与原来一致，没有改动');
+        return load();
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        // 服务端拒绝（例如上限低于已录最高分）时把输入带回去，不要让教师重填
+        openSettings(draft, err.message);
+      });
+    }
+
+    var btnSettings = $('#btnSettings');
+    if (btnSettings) {
+      btnSettings.addEventListener('click', function () {
+        if (!courses.length) {
+          toast('还没有课程，没有可设置的录分口径');
+          return;
+        }
+        openSettings(currentSettings(), '');
+      });
+    }
+
+    load();
   }
 
   /* --------------------------------------------------- 课程工作台 */
@@ -685,74 +895,7 @@
 
     /* --------------------------------------------- 录入：暂存与最终确认 */
 
-    var modalHost = null;
     var busy = false;
-
-    function closeModal() {
-      if (modalHost && modalHost.parentNode) {
-        modalHost.parentNode.removeChild(modalHost);
-      }
-      modalHost = null;
-    }
-
-    /**
-     * 弹窗壳，三种场景共用（暂存校验、最终确认、并发冲突，原型 S19/S21/S22）。
-     * 遮罩不响应点击关闭：弹窗里常常是刚填的一大片内容，点错一下全没了。
-     */
-    function showModal(opts) {
-      closeModal();
-      var buttons = opts.buttons || [];
-      var foot = buttons.map(function (b, i) {
-        return '<button type="button" class="btn ' + (b.primary ? 'btn-primary' : 'btn-ghost') +
-          (buttons.length === 1 ? ' btn-single' : '') + '" data-idx="' + i + '">' +
-          esc(b.text) + '</button>';
-      }).join('');
-
-      var mask = document.createElement('div');
-      mask.className = 'modal-mask';
-      mask.innerHTML =
-        '<div class="modal' + (opts.wide ? ' modal-wide' : '') + '" role="dialog" aria-modal="true">' +
-          '<h3 class="modal-title">' + esc(opts.title) + '</h3>' +
-          (opts.sub ? '<p class="modal-sub">' + esc(opts.sub) + '</p>' : '') +
-          (opts.body || '') +
-          '<div class="modal-foot">' + foot + '</div>' +
-        '</div>';
-
-      mask.addEventListener('click', function (e) {
-        var btn = e.target.closest ? e.target.closest('.modal-foot .btn') : null;
-        if (!btn) return;
-        var def = buttons[Number(btn.getAttribute('data-idx'))];
-        if (!def) return;
-        // 先关再执行：处理函数可能马上打开下一个弹窗（"查看最新值"就是这种）
-        closeModal();
-        if (def.onClick) def.onClick();
-      });
-
-      document.body.appendChild(mask);
-      modalHost = mask;
-    }
-
-    function toast(text) {
-      var el = document.createElement('div');
-      el.className = 'toast';
-      el.textContent = text;
-      document.body.appendChild(el);
-      window.requestAnimationFrame(function () { el.classList.add('is-on'); });
-      window.setTimeout(function () {
-        el.classList.remove('is-on');
-        window.setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 220);
-      }, 1900);
-    }
-
-    /** DECIMAL(6,2) 读出来是 59.90，界面按原型显示 59.9 / 0 */
-    function fmtScore(value) {
-      if (value === null || value === undefined || value === '') return '';
-      var s = String(value);
-      if (s.indexOf('.') < 0) return s;
-      return s.replace(/0+$/, '').replace(/\.$/, '');
-    }
 
     function collectRows() {
       var inputs = gradeRows.querySelectorAll('input[data-student-id]');

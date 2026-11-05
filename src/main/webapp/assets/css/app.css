@@ -1546,6 +1546,18 @@ html.login-page {
 /* 变更历史是四列表格，400px 摆不下，单独放宽（原型 S31） */
 .modal-wide { width: 540px; }
 
+/*
+   录分设置（S33）。弹窗里的字段比表单页密一档、输入框矮一档：
+   直接沿用 .field 的间距会让窗口比原型高出一截，三个字段之间也过于松散。
+   样式限定在 .set-form 里，登录表单与工作台弹窗不受影响。
+*/
+.set-form .field { margin-bottom: 12px; }
+.set-form .field label { margin-bottom: 6px; }
+.set-form .field .input { height: 32px; }
+.set-form .field .hint { margin-top: 5px; font-size: 11px; line-height: 1.55; }
+.set-form .m-box { font-size: 11.5px; line-height: 1.7; padding: 9px 11px; }
+.set-form .m-box + .field { margin-top: 12px; }
+
 .h-table {
   width: 100%;
   border-collapse: collapse;

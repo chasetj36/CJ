@@ -6,8 +6,10 @@ import com.chasetj36.gradekeeper.common.JsonUtil;
 import com.chasetj36.gradekeeper.common.WebUtil;
 import com.chasetj36.gradekeeper.dao.CourseDao;
 import com.chasetj36.gradekeeper.model.Course;
+import com.chasetj36.gradekeeper.model.CourseSettings;
 import com.chasetj36.gradekeeper.model.SessionUser;
 import com.chasetj36.gradekeeper.model.SheetCreate;
+import com.chasetj36.gradekeeper.service.CourseService;
 import com.chasetj36.gradekeeper.service.SheetService;
 
 import javax.servlet.annotation.WebServlet;
@@ -33,6 +35,26 @@ public class CourseServlet extends BaseServlet {
 
     private final CourseDao courseDao = new CourseDao();
     private final SheetService sheetService = new SheetService();
+    private final CourseService courseService = new CourseService();
+
+    /**
+     * {@code PUT /api/courses/settings} —— 批量设置本人全部课程的录分口径（BR20）。
+     *
+     * <p>挂在课程集合下而不是某门课下：原型 S33 的入口在列表页顶部，
+     * 一次操作作用于全部课程，请求里没有"改哪一门"这个参数。
+     */
+    @Override
+    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        SessionUser user = requireTeacher(req);
+
+        String pathInfo = req.getPathInfo();
+        if (pathInfo == null || !"/settings".equals(pathInfo)) {
+            throw ApiException.notFound("接口不存在：" + pathInfo);
+        }
+
+        CourseSettings body = WebUtil.readJson(req, CourseSettings.class);
+        JsonUtil.write(resp, ApiResult.ok(courseService.setSettings(user.getAccountId(), body)));
+    }
 
     /**
      * {@code POST /api/courses/{id}/sheets} —— 为某个分组建立成绩单。

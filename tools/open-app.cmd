@@ -19,8 +19,12 @@ if not errorlevel 1 goto open
 
 echo [INFO] Tomcat is not running, starting it...
 
-rem start /b keeps this window; startup.bat spawns its own process anyway
-start "" /b "%TOMCAT%\bin\startup.bat"
+rem Start Tomcat in its own minimized window. Do NOT use "start /b": that keeps
+rem the process inside this console, so closing it takes Tomcat down as well.
+rem Never launch Tomcat from a build/agent shell either -- that shell's process
+rem tree gets killed when the command returns, and the server dies silently.
+if not defined JAVA_HOME set JAVA_HOME=D:\JDK17
+start "Tomcat" /min "%TOMCAT%\bin\startup.bat"
 
 for /l %%i in (1,1,25) do (
     timeout /t 1 >nul

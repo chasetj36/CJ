@@ -5,6 +5,7 @@ import com.chasetj36.gradekeeper.model.Course;
 import com.chasetj36.gradekeeper.model.CourseSheet;
 import com.chasetj36.gradekeeper.model.GradeRow;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -18,6 +19,42 @@ import java.util.Map;
  * 课程与成绩单数据访问。
  */
 public class CourseDao {
+
+    /*
+     * 录分口径（BR20）。三项都是 course 的列，所以"全局设置"在库里表现为
+     * 一次把本人所有课程改成同一组值，没有额外的默认值表。
+     */
+
+    /** 某门课已保存的最高分；一个人都没录过时返回 NULL */
+    private static final String SQL_MAX_SAVED_SCORE =
+            "SELECT MAX(g.score) AS top FROM grade g "
+                    + "JOIN grade_sheet gs ON gs.id = g.sheet_id WHERE gs.course_id = ?";
+
+    /** 课程下出现过的分组班级（加入时快照口径），决定口径变更要留痕到哪几个班级 */
+    private static final String SQL_CLASS_IDS =
+            "SELECT DISTINCT class_snapshot_id FROM course_member "
+                    + "WHERE course_id = ? ORDER BY class_snapshot_id";
+
+    private static final String SQL_UPDATE_SETTINGS =
+            "UPDATE course SET max_score = ?, decimal_places = ?, pass_score = ? "
+                    + "WHERE id = ? AND teacher_id = ?";
+
+    /**
+     * 口径变更留痕。
+     *
+     * <p>sheet_id 留空：改的是课程级参数，不属于某一张成绩单。
+     * class_id 不能留空——表上是 NOT NULL，而变更历史又是按"课程 × 班级"查的，
+     * 所以一门课带了几个班就写几条，共用同一个 batch_id 表示这是同一次操作。
+     */
+    private static final String SQL_INSERT_SETTING_LOG =
+            "INSERT INTO change_log (course_id, class_id, sheet_id, batch_id, operator_id, action,"
+                    + " target_student_id, old_value, new_value, reason) "
+                    + "VALUES (?, ?, NULL, ?, ?, 'setting', NULL, ?, ?, NULL)";
+
+    /** 事务内取本人课程的口径，只要四项，不连成绩单 */
+    private static final String SQL_SETTINGS_OF_TEACHER =
+            "SELECT id, code, max_score, decimal_places, pass_score "
+                    + "FROM course WHERE teacher_id = ? ORDER BY id ASC";
 
     /**
      * 教师自己的课程 + 各自成员数。
@@ -216,6 +253,95 @@ public class CourseDao {
         course.setMemberCount(memberTotal);
         course.setSheets(new ArrayList<>(groups.values()));
         return course;
+    }
+
+    /* ------------------------------------------------------- 录分口径 */
+
+    /** 事务内取本人全部课程的口径，用于批量设置前逐门比对旧值与已录最高分 */
+    public List<Course> settingsOfTeacher(Connection conn, long teacherId) {
+        List<Course> list = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(SQL_SETTINGS_OF_TEACHER)) {
+            ps.setLong(1, teacherId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Course c = new Course();
+                    c.setId(rs.getLong("id"));
+                    c.setCode(rs.getString("code"));
+                    c.setMaxScore(rs.getBigDecimal("max_score"));
+                    c.setDecimalPlaces(rs.getInt("decimal_places"));
+                    c.setPassScore(rs.getBigDecimal("pass_score"));
+                    list.add(c);
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询课程录分口径失败：" + teacherId, e);
+        }
+        return list;
+    }
+
+    /**
+     * 该课程已保存的最高分。
+     *
+     * <p>用来挡住"把上限调到已有分数之下"：已录入的分数不会被改写（BR20），
+     * 一旦上限低于某个男生已得的分数，那条分数就永远超出了合法区间。
+     *
+     * @return 一个人都没录过时返回 null，调用方据此跳过校验
+     */
+    public BigDecimal maxSavedScore(Connection conn, long courseId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_MAX_SAVED_SCORE)) {
+            ps.setLong(1, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getBigDecimal("top") : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询课程最高分失败：" + courseId, e);
+        }
+    }
+
+    /** 改口径。带回 teacher_id 条件，别人的课程在 SQL 层就更新不到（BR15） */
+    public int updateSettings(Connection conn, long courseId, long teacherId,
+                              BigDecimal maxScore, int decimalPlaces, BigDecimal passScore) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_SETTINGS)) {
+            ps.setBigDecimal(1, maxScore);
+            ps.setInt(2, decimalPlaces);
+            ps.setBigDecimal(3, passScore);
+            ps.setLong(4, courseId);
+            ps.setLong(5, teacherId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("更新课程录分口径失败：" + courseId, e);
+        }
+    }
+
+    /** 课程下所有出现过的分组班级；还没有成员时为空 */
+    public List<Long> classIdsOf(Connection conn, long courseId) {
+        List<Long> ids = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(SQL_CLASS_IDS)) {
+            ps.setLong(1, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getLong(1));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询课程分组失败：" + courseId, e);
+        }
+        return ids;
+    }
+
+    public void logSetting(Connection conn, long courseId, long classId, String batchId,
+                           long operatorId, String oldValue, String newValue) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_SETTING_LOG)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, classId);
+            ps.setString(3, batchId);
+            ps.setLong(4, operatorId);
+            ps.setString(5, oldValue);
+            ps.setString(6, newValue);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("写入口径变更记录失败：" + courseId, e);
+        }
     }
 
     private Course mapCourse(ResultSet rs) throws SQLException {
