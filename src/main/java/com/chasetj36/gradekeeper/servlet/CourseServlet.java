@@ -25,6 +25,8 @@ import java.io.IOException;
  *   <li>{@code GET /api/courses} —— 本人创建的课程，含成员数与各分组成绩单状态</li>
  *   <li>{@code GET /api/courses/{id}} —— 课程工作台：课程信息 + 按加入时班级分组的成员与分数</li>
  *   <li>{@code POST /api/courses} —— 新建课程（S12）</li>
+ *   <li>{@code PUT /api/courses/{id}} —— 修正课程代码或名称（S14）</li>
+ *   <li>{@code DELETE /api/courses/{id}} —— 删除课程，成员数须为 0（S13）</li>
  *   <li>{@code POST /api/courses/{id}/sheets} —— 为某个分组建立成绩单</li>
  *   <li>{@code PUT /api/courses/settings} —— 批量设置录分口径（S33）</li>
  * </ul>
@@ -42,22 +44,65 @@ public class CourseServlet extends BaseServlet {
     private final CourseService courseService = new CourseService();
 
     /**
-     * {@code PUT /api/courses/settings} —— 批量设置本人全部课程的录分口径（BR20）。
+     * 两条 PUT：
+     * <ul>
+     *   <li>{@code PUT /api/courses/settings} —— 批量设置录分口径（S33）</li>
+     *   <li>{@code PUT /api/courses/{id}} —— 修正课程代码或名称（S14）</li>
+     * </ul>
      *
-     * <p>挂在课程集合下而不是某门课下：原型 S33 的入口在列表页顶部，
-     * 一次操作作用于全部课程，请求里没有"改哪一门"这个参数。
+     * <p>{@code /settings} 与「某门课的 id」都是单段路径，只能靠字面值区分。
+     * 先判 settings 再走解析：id 位置上是非数字时应当 400，而不是被当成未知接口 404。
      */
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUser user = requireTeacher(req);
 
         String pathInfo = req.getPathInfo();
-        if (pathInfo == null || !"/settings".equals(pathInfo)) {
+        if (pathInfo == null || "/".equals(pathInfo)) {
             throw ApiException.notFound("接口不存在：" + pathInfo);
         }
 
-        CourseSettings body = WebUtil.readJson(req, CourseSettings.class);
-        JsonUtil.write(resp, ApiResult.ok(courseService.setSettings(user.getAccountId(), body)));
+        if ("/settings".equals(pathInfo)) {
+            CourseSettings body = WebUtil.readJson(req, CourseSettings.class);
+            JsonUtil.write(resp, ApiResult.ok(courseService.setSettings(user.getAccountId(), body)));
+            return;
+        }
+
+        String[] parts = pathInfo.substring(1).split("/");
+        if (parts.length == 1 && !parts[0].isEmpty()) {
+            long courseId = parseId(parts[0], "课程 id");
+            CourseCreate body = WebUtil.readJson(req, CourseCreate.class);
+            JsonUtil.write(resp, ApiResult.ok(
+                    courseService.renameCourse(user.getAccountId(), courseId, body)));
+            return;
+        }
+
+        throw ApiException.notFound("接口不存在：" + pathInfo);
+    }
+
+    /**
+     * {@code DELETE /api/courses/{id}} —— 删除课程（S13）。
+     *
+     * <p>没有请求体：删哪一门全在路径里，"确认过了"这件事由前端弹窗负责，
+     * 后端不认第二个参数，免得出现"以为在删 A 实际传了 B"的空间。
+     */
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        SessionUser user = requireTeacher(req);
+
+        String pathInfo = req.getPathInfo();
+        if (pathInfo == null || "/".equals(pathInfo)) {
+            throw ApiException.notFound("接口不存在：" + pathInfo);
+        }
+
+        String[] parts = pathInfo.substring(1).split("/");
+        if (parts.length != 1 || parts[0].isEmpty()) {
+            throw ApiException.notFound("接口不存在：" + pathInfo);
+        }
+
+        long courseId = parseId(parts[0], "课程 id");
+        JsonUtil.write(resp, ApiResult.ok(
+                courseService.deleteCourse(user.getAccountId(), courseId)));
     }
 
     /**

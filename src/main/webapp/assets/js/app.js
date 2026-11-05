@@ -539,10 +539,10 @@
               '<div class="cell-sub">' + esc(c.name) + '</div></div></div></td>' +
             '<td><span class="pill">' + c.memberCount + ' 人</span></td>' +
             '<td><div class="stack-2">' + sheetChips(c) + '</div></td>' +
-            '<td><div class="row" style="gap:12px">' +
+            '<td><div class="row course-ops">' +
               '<a class="btn btn-primary btn-sm" href="workspace.html?course=' + c.id + '">进入课程</a>' +
-              '<a class="link-icon" href="#" title="编辑课程"' +
-                ' data-edit-course="' + c.id + '">' + ICON.pencil + '</a>' +
+              '<a class="link-action" href="#" data-edit-course="' + c.id + '">改名</a>' +
+              '<a class="link-danger" href="#" data-del-course="' + c.id + '">删除</a>' +
             '</div></td>' +
             '</tr>';
         });
@@ -706,17 +706,18 @@
       });
     }
 
-    /* ------------------------------------------- 新建课程（原型 S12） */
+    /* ------------------------ 建课 / 改名 / 删除（原型 S12、S13、S14） */
 
     /*
        错误落在出问题的那一格下面，不是顶部一条琥珀提示：
        原型 S12 画的就是代码框红边 + 紧贴其下的红字，
        教师在填第二格时还能看见第一格的冲突原因。
-    */
-    var createDraft = { code: '', name: '' };
 
-    function openNewCourse(draft, error) {
-      createDraft = draft;
+       建课与改名共用同一套表单：字段、校验、错误落格完全一样，
+       只有标题、按钮文字和提交地址不同。分成两份，迟早会改漏一处。
+    */
+    function openCourseForm(mode, draft, error, courseId) {
+      var isEdit = mode === 'edit';
 
       function row(id, label, value, placeholder, extra, bad) {
         return '<div class="field' + (bad ? ' is-err' : '') + '">' +
@@ -729,19 +730,23 @@
       }
 
       showModal({
-        title: '新建课程',
+        title: isEdit ? '编辑课程' : '新建课程',
         cls: 'modal-course',
         body:
           '<div class="nc-form">' +
             row('ncCode', '课程代码', draft.code, '', ' maxlength="20" spellcheck="false"',
               error && error.field === 'code' ? error.text : '') +
-            row('ncName', '课程名称', draft.name, '请输入课程名称', ' maxlength="100"', '') +
+            row('ncName', '课程名称', draft.name, '请输入课程名称', ' maxlength="100"',
+              error && error.field === 'name' ? error.text : '') +
             '<p class="nc-hint">2–20 位，只能使用大写字母、数字或连字符；' +
               '名称将显示在课程列表与工作台。</p>' +
           '</div>',
         buttons: [
           { text: '取消' },
-          { text: '创建', primary: true, onClick: submitNewCourse }
+          {
+            text: isEdit ? '保存' : '创建', primary: true,
+            onClick: function () { submitCourse(mode, draft, courseId); }
+          }
         ]
       });
 
@@ -751,8 +756,8 @@
         var el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('input', function () {
-          if (id === 'ncCode') createDraft.code = el.value;
-          else createDraft.name = el.value;
+          if (id === 'ncCode') draft.code = el.value;
+          else draft.name = el.value;
         });
       });
 
@@ -760,41 +765,130 @@
       if (first) first.focus();
     }
 
-    function submitNewCourse() {
-      var draft = {
-        code: String(createDraft.code || '').trim(),
-        name: String(createDraft.name || '').trim()
+    function submitCourse(mode, draft, courseId) {
+      var data = {
+        code: String(draft.code || '').trim(),
+        name: String(draft.name || '').trim()
       };
 
       // 本地先按 BR03 过一遍，能当场说清的不必跑一趟请求
-      if (!draft.code) {
-        return openNewCourse(draft, { field: 'code', text: '请填写课程代码' });
+      if (!data.code) {
+        return openCourseForm(mode, draft, { field: 'code', text: '请填写课程代码' }, courseId);
       }
-      if (!/^[A-Z0-9-]{2,20}$/.test(draft.code)) {
-        return openNewCourse(draft,
-          { field: 'code', text: '课程代码只能是 2–20 位大写字母、数字或连字符' });
+      if (!/^[A-Z0-9-]{2,20}$/.test(data.code)) {
+        return openCourseForm(mode, draft,
+          { field: 'code', text: '课程代码只能是 2–20 位大写字母、数字或连字符' }, courseId);
       }
-      if (!draft.name) {
-        return openNewCourse(draft, { field: 'name', text: '请填写课程名称' });
+      if (!data.name) {
+        return openCourseForm(mode, draft, { field: 'name', text: '请填写课程名称' }, courseId);
       }
-      if (draft.name.length > 100) {
-        return openNewCourse(draft, { field: 'name', text: '课程名称不能超过 100 个字符' });
+      if (data.name.length > 100) {
+        return openCourseForm(mode, draft,
+          { field: 'name', text: '课程名称不能超过 100 个字符' }, courseId);
       }
 
-      API.post('courses', draft).then(function (created) {
-        toast('已创建课程 ' + created.code);
+      var request = mode === 'edit'
+        ? API.put('courses/' + courseId, data)
+        : API.post('courses', data);
+
+      request.then(function (saved) {
+        toast(mode === 'edit'
+          ? '已保存「' + saved.code + '」'
+          : '已创建课程 ' + saved.code);
         return load();
       }).catch(function (err) {
         if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
-        // 代码全局唯一（BR03），冲突要写在代码那一格，而不是笼统说一句"创建失败"
-        openNewCourse(draft, { field: 'code', text: err.message });
+        // 代码全局唯一（BR03），冲突要写在代码那一格，而不是笼统说一句"保存失败"
+        openCourseForm(mode, draft, { field: 'code', text: err.message }, courseId);
       });
     }
+
+    /* --------------------------------------- 删除课程（原型 S13） */
+
+    /*
+       成员数不为 0 时先说明为什么不能删，而不是让人走完确认再吃一个报错：
+       点下去才发现不行，只会以为按钮坏了。
+    */
+    function askDeleteCourse(c) {
+      if (c.memberCount > 0) {
+        showModal({
+          title: '暂不能删除',
+          sub: c.code + ' · ' + c.name,
+          body: '<div class="m-box m-warn">该课程还有 ' + c.memberCount +
+            ' 名成员。请先在课程工作台移除全部成员，成员数为 0 后才能删除（S13）。</div>',
+          buttons: [{ text: '知道了', primary: true }]
+        });
+        return;
+      }
+
+      showModal({
+        title: '删除课程确认',
+        sub: c.code + ' · ' + c.name + ' · 当前 0 名成员',
+        // 两段说明都是长句，窄弹窗会挤成二十来字一行，放宽到与解锁确认、历史弹窗一致
+        wide: true,
+        body:
+          '<div class="m-box m-warn">删除后该课程从本人课程列表消失，不可恢复；' +
+            '课程代码随之释放，其他课程可以再次使用。</div>' +
+          '<div class="m-box m-info">变更历史保留，不随课程删除（BR17）。</div>' +
+          '<p class="m-foot">这是不可逆操作，请确认课程代码与名称无误。</p>',
+        buttons: [
+          { text: '取消' },
+          { text: '确认删除', primary: true, onClick: function () { sendDeleteCourse(c); } }
+        ]
+      });
+    }
+
+    function sendDeleteCourse(c) {
+      API.del('courses/' + c.id).then(function () {
+        toast('已删除课程 ' + c.code);
+        return load();
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        showModal({
+          title: '删除未成功',
+          body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+          // 别人在这段时间加了成员，列表上的人数已经旧了，顺手刷一遍
+          buttons: [{ text: '知道了', primary: true, onClick: function () { load(); } }]
+        });
+      });
+    }
+
+    function findCourse(id) {
+      for (var i = 0; i < courses.length; i++) {
+        if (courses[i].id === id) return courses[i];
+      }
+      return null;
+    }
+
+    /*
+       委托在 tbody 上而不是逐行绑定：表格每次重新渲染都会换掉整批节点，
+       逐行绑的监听随之失效，表现是"第一次能点，刷新后再点没反应"。
+    */
+    rows.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+
+      var edit = e.target.closest('[data-edit-course]');
+      if (edit) {
+        e.preventDefault();
+        var course = findCourse(Number(edit.getAttribute('data-edit-course')));
+        if (course) {
+          openCourseForm('edit', { code: course.code, name: course.name }, null, course.id);
+        }
+        return;
+      }
+
+      var del = e.target.closest('[data-del-course]');
+      if (del) {
+        e.preventDefault();
+        var victim = findCourse(Number(del.getAttribute('data-del-course')));
+        if (victim) askDeleteCourse(victim);
+      }
+    });
 
     var btnNewCourse = $('#btnNewCourse');
     if (btnNewCourse) {
       btnNewCourse.addEventListener('click', function () {
-        openNewCourse({ code: '', name: '' }, null);
+        openCourseForm('create', { code: '', name: '' }, null, null);
       });
     }
 

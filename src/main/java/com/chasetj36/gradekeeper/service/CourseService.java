@@ -61,21 +61,8 @@ public class CourseService {
             throw ApiException.badRequest("请求内容为空");
         }
 
-        String code = form.getCode() == null ? "" : form.getCode().trim();
-        String name = form.getName() == null ? "" : form.getName().trim();
-
-        if (code.isEmpty()) {
-            throw ApiException.badRequest("请填写课程代码");
-        }
-        if (!CODE_PATTERN.matcher(code).matches()) {
-            throw ApiException.badRequest("课程代码只能是 2–20 位大写字母、数字或连字符");
-        }
-        if (name.isEmpty()) {
-            throw ApiException.badRequest("请填写课程名称");
-        }
-        if (name.length() > NAME_MAX) {
-            throw ApiException.badRequest("课程名称不能超过 " + NAME_MAX + " 个字符");
-        }
+        String code = checkCode(form.getCode());
+        String name = checkName(form.getName());
 
         try (Connection conn = DBUtil.getConnection()) {
             if (dao.codeTaken(conn, code)) {
@@ -104,6 +91,121 @@ public class CourseService {
         } catch (SQLException e) {
             throw new IllegalStateException("新建课程失败：" + code, e);
         }
+    }
+
+    /**
+     * 修正课程代码或名称（S14）。
+     *
+     * <p>只有代码与名称两项可改：归属教师在建课时定死，口径由「录分设置」统一管，
+     * 三者各有自己的入口，不挤在同一个弹窗里。
+     *
+     * <p>已有成员与已确认的成绩单都不受改名影响——成绩单里存的是 course_id，
+     * 代码和名称只是课程自己的标签，改标签不会动到任何一条成绩。
+     */
+    public Course renameCourse(long teacherId, long courseId, CourseCreate form) {
+        if (form == null) {
+            throw ApiException.badRequest("请求内容为空");
+        }
+
+        String code = checkCode(form.getCode());
+        String name = checkName(form.getName());
+
+        try (Connection conn = DBUtil.getConnection()) {
+            Course existing = dao.findById(conn, courseId);
+            if (existing == null) {
+                throw ApiException.notFound("课程不存在：" + courseId);
+            }
+            if (existing.getTeacherId() != teacherId) {
+                throw ApiException.forbidden("无权修改该课程");
+            }
+
+            // 代码没动就不必查重：否则改名称时，自己的旧代码会把自己拦下来
+            if (!code.equals(existing.getCode()) && dao.codeTakenByOther(conn, code, courseId)) {
+                throw ApiException.conflict("COURSE_CODE_TAKEN",
+                        "该课程代码已被占用，请更换一个（BR03）");
+            }
+
+            try {
+                dao.updateCourse(conn, courseId, teacherId, code, name);
+            } catch (IllegalStateException e) {
+                if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
+                    // 查重与写入之间被人抢注同一个代码，靠 uk_course_code 兜底
+                    throw ApiException.conflict("COURSE_CODE_TAKEN",
+                            "该课程代码已被占用，请更换一个（BR03）");
+                }
+                throw e;
+            }
+            return dao.findById(conn, courseId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("修改课程失败：" + courseId, e);
+        }
+    }
+
+    /**
+     * 删除课程（S13）。
+     *
+     * <p>成员数为 0 才允许删，哪怕这些成员一条成绩都没录：课程一旦有成员，
+     * 删掉就等于替教师撤销了他还没做完的工作，这个决定不该由一次误点替人做。
+     *
+     * <p>成员、成绩单、成绩、汇总由外键级联清掉；变更历史没有外键，留着。
+     * 历史里那条 course_id 会指向已不存在的课程，但审计记录本来就不再回查业务表（BR17）。
+     */
+    public Map<String, Object> deleteCourse(long teacherId, long courseId) {
+        try (Connection conn = DBUtil.getConnection()) {
+            Course existing = dao.findById(conn, courseId);
+            if (existing == null) {
+                throw ApiException.notFound("课程不存在：" + courseId);
+            }
+            if (existing.getTeacherId() != teacherId) {
+                throw ApiException.forbidden("无权删除该课程");
+            }
+
+            int members = dao.countMembers(conn, courseId);
+            if (members > 0) {
+                throw ApiException.conflict("COURSE_HAS_MEMBERS",
+                        "「" + existing.getCode() + "」还有 " + members
+                                + " 名成员，请先移除全部成员再删除");
+            }
+
+            if (dao.deleteCourse(conn, courseId, teacherId) == 0) {
+                // 检查与删除之间又加进了人：重新数一次，按真实人数回话而不是笼统说失败
+                int now = dao.countMembers(conn, courseId);
+                throw ApiException.conflict("COURSE_HAS_MEMBERS",
+                        "「" + existing.getCode() + "」现有 " + now
+                                + " 名成员，请先移除全部成员再删除");
+            }
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("id", courseId);
+            result.put("code", existing.getCode());
+            result.put("name", existing.getName());
+            return result;
+        } catch (SQLException e) {
+            throw new IllegalStateException("删除课程失败：" + courseId, e);
+        }
+    }
+
+    /** 代码校验，建课与改名共用一套：两边规则一旦分叉，会出现建得进、改不进 */
+    private static String checkCode(String raw) {
+        String code = raw == null ? "" : raw.trim();
+        if (code.isEmpty()) {
+            throw ApiException.badRequest("请填写课程代码");
+        }
+        if (!CODE_PATTERN.matcher(code).matches()) {
+            throw ApiException.badRequest("课程代码只能是 2–20 位大写字母、数字或连字符");
+        }
+        return code;
+    }
+
+    private static String checkName(String raw) {
+        String name = raw == null ? "" : raw.trim();
+        if (name.isEmpty()) {
+            throw ApiException.badRequest("请填写课程名称");
+        }
+        if (name.length() > NAME_MAX) {
+            throw ApiException.badRequest("课程名称不能超过 " + NAME_MAX + " 个字符");
+        }
+        return name;
     }
 
     /**

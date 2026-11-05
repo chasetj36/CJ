@@ -109,6 +109,32 @@ public class CourseDao {
                     + "       (SELECT COUNT(*) FROM course_member cm WHERE cm.course_id = c.id) AS member_count "
                     + "FROM course c WHERE c.id = ?";
 
+    /* --------------------------------------------------- 改名与删除 */
+
+    /** 改代码或名称；teacher_id 带在 WHERE 里，别人的课程在 SQL 层就改不到（BR15） */
+    private static final String SQL_UPDATE_COURSE =
+            "UPDATE course SET code = ?, name = ? WHERE id = ? AND teacher_id = ?";
+
+    /** 代码全局唯一（BR03），查重时必须把自己排除，否则改名称会被自己拦住 */
+    private static final String SQL_CODE_TAKEN_BY_OTHER =
+            "SELECT COUNT(*) AS n FROM course WHERE code = ? AND id <> ?";
+
+    private static final String SQL_COUNT_MEMBERS =
+            "SELECT COUNT(*) AS n FROM course_member WHERE course_id = ?";
+
+    /**
+     * 删除课程，条件里再挡一次"没有成员"（S13）。
+     *
+     * <p>检查与删除是两条语句，中间有人加进来时这里会删不掉（影响行数为 0），
+     * 调用方据此重新数人并给出准确人数，比先锁行再删省事，也不会误删刚加入的成员。
+     *
+     * <p>成员、成绩单、成绩、汇总都挂了 ON DELETE CASCADE，一条 DELETE 就能清干净；
+     * change_log 故意没有外键，历史记录留作审计，不随课程消失（BR17）。
+     */
+    private static final String SQL_DELETE_COURSE =
+            "DELETE FROM course WHERE id = ? AND teacher_id = ? "
+                    + "AND NOT EXISTS (SELECT 1 FROM course_member WHERE course_id = ?)";
+
     /**
      * 工作台的明细行：一条 = 一名成员 + 他在本组成绩单里的分数。
      *
@@ -180,15 +206,24 @@ public class CourseDao {
      * @return 查不到返回 null
      */
     public Course findById(long id) {
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
+        try (Connection conn = DBUtil.getConnection()) {
+            return findById(conn, id);
+        } catch (SQLException e) {
+            throw new IllegalStateException("按主键查询课程失败：" + id, e);
+        }
+    }
+
+    /**
+     * 同上，但复用调用方已有的连接。
+     *
+     * <p>改名与删除都要先读一遍课程再判断归属，用独立连接会多要一个连接，
+     * 而且读到的可能不是同一时刻的数据。
+     */
+    public Course findById(Connection conn, long id) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
             ps.setLong(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    return null;
-                }
-                Course c = mapCourse(rs);
-                return c;
+                return rs.next() ? mapCourse(rs) : null;
             }
         } catch (SQLException e) {
             throw new IllegalStateException("按主键查询课程失败：" + id, e);
@@ -420,8 +455,61 @@ public class CourseDao {
         }
     }
 
-    private Course mapCourse(ResultSet rs) throws SQLException {
-        Course c = new Course();
+    /* --------------------------------------------------- 改名与删除 */
+
+    /** 该代码是否被别的课程占用；改自己名称时传自己的 id，不会误判 */
+    public boolean codeTakenByOther(Connection conn, String code, long exceptId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_CODE_TAKEN_BY_OTHER)) {
+            ps.setString(1, code);
+            ps.setLong(2, exceptId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt("n") > 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询课程代码是否占用失败：" + code, e);
+        }
+    }
+
+    public int updateCourse(Connection conn, long courseId, long teacherId, String code, String name) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_COURSE)) {
+            ps.setString(1, code);
+            ps.setString(2, name);
+            ps.setLong(3, courseId);
+            ps.setLong(4, teacherId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("修改课程失败：" + courseId, e);
+        }
+    }
+
+    public int countMembers(Connection conn, long courseId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_COUNT_MEMBERS)) {
+            ps.setLong(1, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("n") : 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("统计课程成员数失败：" + courseId, e);
+        }
+    }
+
+    /**
+     * 删除课程。
+     *
+     * @return 受影响行数；为 0 表示课程不属于本人或期间又加入了成员
+     */
+    public int deleteCourse(Connection conn, long courseId, long teacherId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE_COURSE)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, teacherId);
+            ps.setLong(3, courseId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("删除课程失败：" + courseId, e);
+        }
+    }
+
+    private Course mapCourse(ResultSet rs) throws SQLException {        Course c = new Course();
         c.setId(rs.getLong("id"));
         c.setCode(rs.getString("code"));
         c.setName(rs.getString("name"));

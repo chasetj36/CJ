@@ -441,6 +441,14 @@ input, select {
 
 .link-danger:hover { text-decoration: underline; }
 
+/* 课程列表操作列里的「改名」，与「删除」同级，只换颜色 */
+.link-action {
+  color: var(--brand);
+  font-size: 12px;
+}
+
+.link-action:hover { text-decoration: underline; }
+
 .link-icon {
   display: inline-flex;
   color: var(--muted);
@@ -1650,6 +1658,16 @@ html.login-page {
 .row-main { flex: 1 1 auto; min-width: 0; }
 .stack-2 { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .mono { font-variant-numeric: tabular-nums; }
+
+/* 操作列三样：进入课程按钮 + 改名 + 删除，间距按原型 S12 取 28px。
+   必须是 nowrap 且不许收缩：列宽一旦不足，flex 会把「改名」压成 17px，
+   两个字各占一行，看起来像布局坏了而不是宽度不够 */
+.course-ops {
+  gap: 28px;
+  white-space: nowrap;
+}
+
+.course-ops > * { flex: none; }
 
 /* ---------------------------------------------------------------- 表单提示 */
 
