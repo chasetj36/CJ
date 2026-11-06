@@ -63,8 +63,21 @@ public class ClassDao {
      * @return 查不到返回 null
      */
     public Clazz findById(long id) {
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
+        try (Connection conn = DBUtil.getConnection()) {
+            return findById(conn, id);
+        } catch (SQLException e) {
+            throw new IllegalStateException("按主键查询班级失败：" + id, e);
+        }
+    }
+
+    /**
+     * 在调用方的事务连接里查班级。
+     *
+     * <p>添加学生要先确认班级存在再写库，两步必须在同一个事务里：
+     * 用独立连接查完就归还，中间这段时间班级被别人删掉，学生就会挂到不存在班级上。
+     */
+    public Clazz findById(Connection conn, long id) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
             ps.setLong(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? map(rs) : null;

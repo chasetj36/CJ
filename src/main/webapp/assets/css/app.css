@@ -1933,3 +1933,86 @@ a.course-switch { text-decoration: none; }
 .modal-course .modal-foot { gap: 18px; margin-top: 48px; }
 
 .modal-course .modal-foot .btn { height: 42px; }
+
+/* ------------------------------------------------------------ 添加学生 */
+
+/* 原型 S07：结果弹窗 520×424，比常规弹窗宽，顶部留 42 才开始放图标。
+   这个弹窗只回答一件事——把登录名和初始口令抄给教师，所以除了这两行，
+   不放任何别的信息，也没有关闭以外的动作。 */
+.modal-ico {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #EAF3DE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-ico svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #3B6D11;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.modal-student {
+  width: 520px;
+  padding: 42px 40px 46px;
+}
+
+.modal-student .modal-title {
+  margin: 20px 0 0;
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.modal-student .modal-sub {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 两块信息并排会让人不知道先记哪个，纵向排列正好对应"先给名字，再给口令"的顺序。
+   分隔线用浅蓝虚线：实线在这个浅蓝底上几乎看不见，也更像一条"分割"而不是边框。 */
+.stu-cred {
+  margin-top: 20px;
+  padding: 20px 28px 22px;
+  border-radius: var(--radius-sm);
+  background: #E6F1FB;
+}
+
+.stu-cred .cred-label {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.stu-cred .cred-value {
+  margin: 2px 0 0;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  color: #003974;
+}
+
+.cred-line {
+  margin: 10px 0 8px;
+  border-top: 1px dashed #BAD7F5;
+}
+
+.modal-student .modal-foot { margin-top: 31px; }
+
+.modal-student .modal-foot .btn {
+  flex: 0 0 auto;
+  width: 120px;
+  min-width: 120px;
+  height: 40px;
+  margin: 0 auto;
+}

@@ -28,7 +28,8 @@
     pencil: '<svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg>',
     trash: '<svg viewBox="0 0 24 24"><path d="M5.5 7.5h13M9.5 7.5V5.5h5v2M7.5 7.5 8.3 19h7.4l.8-11.5"/></svg>',
     chevron: '<svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg>',
-    ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6.2 17.8 17.8 6.2"/></svg>'
+    ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6.2 17.8 17.8 6.2"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg>'
   };
 
   var NAV = {
@@ -93,7 +94,7 @@
   /**
    * 弹窗外壳。原型 S19/S21/S22 与 S33 共用。
    *
-   * @param {Object} opts title/sub/body/buttons/wide
+   * @param {Object} opts title/sub/body/buttons/wide/cls/icon
    */
   function showModal(opts) {
     closeModal();
@@ -109,6 +110,7 @@
     mask.innerHTML =
       '<div class="modal' + (opts.wide ? ' modal-wide' : '') +
         (opts.cls ? ' ' + opts.cls : '') + '" role="dialog" aria-modal="true">' +
+        (opts.icon ? '<div class="modal-ico">' + opts.icon + '</div>' : '') +
         '<h3 class="modal-title">' + esc(opts.title) + '</h3>' +
         (opts.sub ? '<p class="modal-sub">' + esc(opts.sub) + '</p>' : '') +
         (opts.body || '') +
@@ -149,6 +151,36 @@
     var s = String(value);
     if (s.indexOf('.') < 0) return s;
     return s.replace(/0+$/, '').replace(/\.$/, '');
+  }
+
+  /**
+   * 表单里的一格：标签 + 输入框 + 该格自己的错误文字。
+   *
+   * <p>错误落在出问题的那一格下面，而不是顶部一条总述：原型 S12 画的就是代码框红边 +
+   * 紧贴其下的红字，教师在填第二格时还能看见第一格的冲突原因。
+   *
+   * <p>建课、改名与添加学生共用这一个函数，三处弹窗的字体、间距、错误态才不会各走各的。
+   */
+  function formRow(id, label, value, placeholder, extra, bad) {
+    return '<div class="field' + (bad ? ' is-err' : '') + '">' +
+      '<label for="' + id + '">' + esc(label) + '</label>' +
+      '<input class="input" id="' + id + '" value="' + esc(value) + '"' +
+        (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
+        (extra || '') + '>' +
+      (bad ? '<p class="field-err">' + esc(bad) + '</p>' : '') +
+      '</div>';
+  }
+
+  /**
+   * 弹窗里的输入框在按钮回调触发时已被摘掉，读 DOM 只能拿到 null。
+   * 统一在 input 事件里把值同步进传入的 draft，提交时读副本。
+   */
+  function bindDraft(ids, draft, keys) {
+    ids.forEach(function (id, i) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', function () { draft[keys[i]] = el.value; });
+    });
   }
 
   /* ------------------------------------------------------------- 外壳 */
@@ -447,6 +479,123 @@
       });
     }
 
+    /*
+       添加学生（S07）：账号与档案由服务端一笔事务建好后，把"最终登录名 + 初始口令"
+       回给教师。初始口令只在这一次拿得到，页面必须当场展示，不能只弹一句"添加成功"。
+    */
+    var stuDraft = { studentNo: '', name: '' };
+
+    function reload(afterId) {
+      return API.get('classes').then(function (rows) {
+        classes = rows || [];
+        if (afterId !== undefined && classes.some(function (c) { return c.id === afterId; })) {
+          currentId = afterId;
+        }
+        // 删班或建班之后，原来的选中项可能已经不在了：不能继续指着旧 id 查学生，
+        // 否则会拿到 404，看着像名单加载失败
+        if (!classes.some(function (c) { return c.id === currentId; })) {
+          currentId = classes.length ? classes[0].id : null;
+          studentKeyword = '';
+          if (studentSearch) studentSearch.value = '';
+        }
+        paintClasses();
+        loadStudents();
+      }).catch(function (err) {
+        if (countEl) countEl.textContent = '— 个';
+        toast('名单刷新失败：' + err.message);
+      });
+    }
+
+    function openAddStudent(draft, error) {
+      stuDraft = draft;
+
+      showModal({
+        title: '添加学生',
+        cls: 'modal-course',
+        body:
+          '<div class="nc-form">' +
+            formRow('stNo', '学号', draft.studentNo, '例如 2026010108',
+              ' maxlength="20" spellcheck="false"',
+              error && error.field === 'studentNo' ? error.text : '') +
+            formRow('stName', '姓名', draft.name, '请输入姓名', ' maxlength="50"',
+              error && error.field === 'name' ? error.text : '') +
+            '<p class="nc-hint">登录名默认取学号，被占用时系统会追加后缀并在此告知；' +
+              '初始口令由系统生成，只在创建后显示一次。</p>' +
+          '</div>',
+        buttons: [
+          { text: '取消' },
+          { text: '添加', primary: true, onClick: submitAddStudent }
+        ]
+      });
+
+      bindDraft(['stNo', 'stName'], draft, ['studentNo', 'name']);
+
+      var first = document.getElementById('stNo');
+      if (first) first.focus();
+    }
+
+    function submitAddStudent() {
+      var draft = {
+        studentNo: String(stuDraft.studentNo || '').trim(),
+        name: String(stuDraft.name || '').trim()
+      };
+
+      // 与后端同一套规则，先说清楚再发请求；服务端仍会再判一次，前端校验不算数
+      if (!draft.studentNo) {
+        return openAddStudent(draft, { field: 'studentNo', text: '请填写学号' });
+      }
+      if (draft.studentNo.length > 20) {
+        return openAddStudent(draft, { field: 'studentNo', text: '学号不能超过 20 个字符' });
+      }
+      if (/\s/.test(draft.studentNo)) {
+        return openAddStudent(draft, { field: 'studentNo', text: '学号中不能包含空格' });
+      }
+      if (!draft.name) {
+        return openAddStudent(draft, { field: 'name', text: '请填写姓名' });
+      }
+      if (draft.name.length > 50) {
+        return openAddStudent(draft, { field: 'name', text: '姓名不能超过 50 个字符' });
+      }
+
+      if (currentId === null) {
+        toast('请先在左侧选择一个班级');
+        return;
+      }
+
+      var classId = currentId;
+      API.post('classes/' + classId + '/students', draft).then(function (created) {
+        openStudentResult(created);
+        // 名单与左侧人数都要变，重新取一次；失败了不影响已成的事实，只是列表旧一会儿
+        reload(classId);
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        if (err.code === 'STUDENT_NO_TAKEN') {
+          return openAddStudent(draft, { field: 'studentNo', text: err.message });
+        }
+        // 剩下的多是班级已不存在之类的整体性失败，落在某一格上会误导
+        toast(err.message);
+        reload();
+      });
+    }
+
+    function openStudentResult(created) {
+      showModal({
+        title: '添加学生成功',
+        sub: '登录信息仅本次显示，请提醒学生妥善保存',
+        icon: ICON.check,
+        cls: 'modal-student',
+        body:
+          '<div class="stu-cred">' +
+            '<p class="cred-label">登录名</p>' +
+            '<p class="cred-value">' + esc(created.loginName) + '</p>' +
+            '<div class="cred-line"></div>' +
+            '<p class="cred-label">初始口令</p>' +
+            '<p class="cred-value">' + esc(created.initialPassword) + '</p>' +
+          '</div>',
+        buttons: [{ text: '完成', primary: true }]
+      });
+    }
+
     function selectClass(id) {
       if (id === currentId) return;
       currentId = id;              // 先改选中态再发请求，点击反馈才不会滞后
@@ -460,6 +609,17 @@
       var item = e.target.closest('.class-item');
       if (item) selectClass(Number(item.dataset.id));
     });
+
+    var addBtn = $('#btnAddStudent');
+    if (addBtn) {
+      addBtn.addEventListener('click', function () {
+        if (currentId === null) {
+          toast(classes.length === 0 ? '还没有班级，请先新建班级' : '请先在左侧选择一个班级');
+          return;
+        }
+        openAddStudent({ studentNo: '', name: '' }, null);
+      });
+    }
 
     if (classSearch) {
       classSearch.addEventListener('input', function () {
@@ -719,24 +879,14 @@
     function openCourseForm(mode, draft, error, courseId) {
       var isEdit = mode === 'edit';
 
-      function row(id, label, value, placeholder, extra, bad) {
-        return '<div class="field' + (bad ? ' is-err' : '') + '">' +
-          '<label for="' + id + '">' + esc(label) + '</label>' +
-          '<input class="input" id="' + id + '" value="' + esc(value) + '"' +
-            (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') +
-            (extra || '') + '>' +
-          (bad ? '<p class="field-err">' + esc(bad) + '</p>' : '') +
-          '</div>';
-      }
-
       showModal({
         title: isEdit ? '编辑课程' : '新建课程',
         cls: 'modal-course',
         body:
           '<div class="nc-form">' +
-            row('ncCode', '课程代码', draft.code, '', ' maxlength="20" spellcheck="false"',
+            formRow('ncCode', '课程代码', draft.code, '', ' maxlength="20" spellcheck="false"',
               error && error.field === 'code' ? error.text : '') +
-            row('ncName', '课程名称', draft.name, '请输入课程名称', ' maxlength="100"',
+            formRow('ncName', '课程名称', draft.name, '请输入课程名称', ' maxlength="100"',
               error && error.field === 'name' ? error.text : '') +
             '<p class="nc-hint">2–20 位，只能使用大写字母、数字或连字符；' +
               '名称将显示在课程列表与工作台。</p>' +
@@ -750,16 +900,7 @@
         ]
       });
 
-      // 弹窗按钮是"先关再执行"，回调触发时输入框已经摘掉了，
-      // 读 DOM 只能拿到 null；边输入边同步进 draft，提交时读这份副本
-      ['ncCode', 'ncName'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('input', function () {
-          if (id === 'ncCode') draft.code = el.value;
-          else draft.name = el.value;
-        });
-      });
+      bindDraft(['ncCode', 'ncName'], draft, ['code', 'name']);
 
       var first = document.getElementById('ncCode');
       if (first) first.focus();

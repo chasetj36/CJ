@@ -29,6 +29,17 @@ public final class PasswordUtil {
     /** 用于口令策略的最小长度（BR16） */
     public static final int MIN_LENGTH = 8;
 
+    /**
+     * 教学初始口令的字符集（S07）。
+     *
+     * <p>去掉了 I、O、l、o、0、1：这六个字符在投影和打印名单上几乎分不清，
+     * 教师在班会上念一串口令时，最容易错的就是它们。少几个字符对强度没有实质影响，
+     * 因为口令只用一次，学生首次登录就被要求改掉（BR16）。
+     */
+    private static final String INITIAL_LETTERS =
+            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
+    private static final String INITIAL_DIGITS = "23456789";
+
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private PasswordUtil() {
@@ -110,6 +121,30 @@ public final class PasswordUtil {
             return "新口令须同时包含字母和数字";
         }
         return null;
+    }
+
+    /**
+     * 生成教学初始口令（S07、需求 4.3）。
+     *
+     * <p>固定 8 位，字母与数字都有。先按位置放 2 个数字、6 个字母，再整体洗牌，
+     * 否则数字总是落在前两位，学生一眼就能看出规律。
+     * 这里不返回哈希，明文要交给控制器展示给教师一次。
+     */
+    public static String generateInitial() {
+        char[] chars = new char[MIN_LENGTH];
+        chars[0] = INITIAL_DIGITS.charAt(RANDOM.nextInt(INITIAL_DIGITS.length()));
+        chars[1] = INITIAL_DIGITS.charAt(RANDOM.nextInt(INITIAL_DIGITS.length()));
+        for (int i = 2; i < MIN_LENGTH; i++) {
+            chars[i] = INITIAL_LETTERS.charAt(RANDOM.nextInt(INITIAL_LETTERS.length()));
+        }
+        // Fisher–Yates，从后往前换，保证每种排列等概率
+        for (int i = chars.length - 1; i > 0; i--) {
+            int j = RANDOM.nextInt(i + 1);
+            char tmp = chars[i];
+            chars[i] = chars[j];
+            chars[j] = tmp;
+        }
+        return new String(chars);
     }
 
     private static byte[] derive(String raw, byte[] salt, int iterations, int keyBits) {

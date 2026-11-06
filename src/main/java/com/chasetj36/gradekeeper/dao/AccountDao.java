@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
 
 /**
@@ -69,6 +70,49 @@ public class AccountDao {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("更新账号口令失败：" + accountId, e);
+        }
+    }
+
+    /**
+     * 登录名是否已被占用（再加学生时用来决定要不要追加后缀）。
+     *
+     * <p>只能回答"被占用"，不能区分占用者是谁：占用者可能是教师（登录名是姓名全拼），
+     * 也可能是改过学号的老学生——他的登录名还停留在旧学号上，登录名创建后不再改变（BR03）。
+     */
+    public boolean loginTaken(Connection conn, String loginName) {
+        String sql = "SELECT 1 FROM account WHERE login_name = ? LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, loginName);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询登录名是否占用失败：" + loginName, e);
+        }
+    }
+
+    /**
+     * 新建学生账号，返回自增主键。
+     *
+     * <p>must_change_pwd 固定写 1：教学初始口令只在添加那一刻展示一次，
+     * 学生首次登录必须改成自己的口令（BR16），否则教师手里的口令一直有效。
+     */
+    public long insertStudent(Connection conn, String loginName, String passwordHash, String displayName) {
+        String sql = "INSERT INTO account (login_name, password_hash, role, display_name, must_change_pwd) "
+                + "VALUES (?, ?, 'student', ?, 1)";
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, loginName);
+            ps.setString(2, passwordHash);
+            ps.setString(3, displayName);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new IllegalStateException("新建账号未返回主键：" + loginName);
+                }
+                return keys.getLong(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("新建学生账号失败：" + loginName, e);
         }
     }
 
