@@ -1947,6 +1947,20 @@ a.course-switch { text-decoration: none; }
 
 .modal-course .modal-foot .btn { height: 42px; }
 
+/*
+   S09 修改学生：同样是单列表单，但有三格，沿用建课的骨架、只把字段间距收一档。
+   三段 34px 会把 519 宽的弹窗撑到近 600 高，标题到第一格之间显得空。
+   下拉框直接复用 .input 的高度与边框，不另立一套视觉。
+*/
+.stu-form .nc-form .field { margin-bottom: 22px; }
+
+.stu-form .nc-form .field .input { height: 36px; }
+
+.stu-form .nc-form select.input {
+  padding-right: 10px;
+  cursor: pointer;
+}
+
 /* ------------------------------------------------------------ 添加学生 */
 
 /* 原型 S07：结果弹窗 520×424，比常规弹窗宽，顶部留 42 才开始放图标。

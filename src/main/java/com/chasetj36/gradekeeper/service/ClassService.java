@@ -7,13 +7,16 @@ import com.chasetj36.gradekeeper.dao.ClassDao;
 import com.chasetj36.gradekeeper.dao.StudentDao;
 import com.chasetj36.gradekeeper.db.DBUtil;
 import com.chasetj36.gradekeeper.model.Clazz;
+import com.chasetj36.gradekeeper.model.StudentBrief;
 import com.chasetj36.gradekeeper.model.StudentCreate;
+import com.chasetj36.gradekeeper.model.StudentForm;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * 班级与学生档案维护。
@@ -23,7 +26,7 @@ import java.util.Map;
  *
  * <ul>
  *   <li>班级 S04 新建 / S05 改名 / S06 删除</li>
- *   <li>学生 S07 添加</li>
+ *   <li>学生 S07 添加 / S09 修正 / S10 删除</li>
  * </ul>
  */
 public class ClassService {
@@ -63,51 +66,182 @@ public class ClassService {
         String studentNo = checkStudentNo(form.getStudentNo());
         String name = checkName(form.getName());
 
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("studentNo", studentNo);
-        result.put("displayName", name);
+        return inTransaction(conn -> {
+            Clazz clazz = classDao.findById(conn, classId);
+            if (clazz == null) {
+                throw ApiException.notFound("班级不存在：" + classId);
+            }
 
+            if (studentDao.studentNoTaken(conn, studentNo)) {
+                throw ApiException.conflict("STUDENT_NO_TAKEN",
+                        "学号 " + studentNo + " 已被占用，请核对后换一个（BR03）");
+            }
+
+            // 登录名默认取学号；已被占用（改过学号的老学生、或与教师登录名撞上）
+            // 就追加后缀，并把最终值返回给教师，否则他没法告诉学生该用哪个名字登录
+            String loginName = availableLogin(conn, studentNo);
+            String initialPassword = PasswordUtil.generateInitial();
+
+            long accountId;
+            try {
+                accountId = accountDao.insertStudent(conn, loginName,
+                        PasswordUtil.hash(initialPassword), name);
+                studentDao.insert(conn, accountId, studentNo, classId);
+            } catch (IllegalStateException e) {
+                // 预检与写入之间还有窗口：两个教师同时录同一学号时靠唯一键兜底
+                if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
+                    throw ApiException.conflict("STUDENT_NO_TAKEN",
+                            "学号 " + studentNo + " 已被占用，请核对后换一个（BR03）");
+                }
+                throw e;
+            }
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("studentNo", studentNo);
+            result.put("displayName", name);
+            result.put("accountId", accountId);
+            result.put("classId", clazz.getId());
+            result.put("className", clazz.getName());
+            result.put("loginName", loginName);
+            // 明文只在这里出现一次，之后库里只有哈希（需求 4.3 教学初始口令）
+            result.put("initialPassword", initialPassword);
+            return result;
+        }, "添加学生失败：" + studentNo);
+    }
+
+    /**
+     * 修正学生的学号、姓名与当前班级（S09）。
+     *
+     * <p>三件事必须一起成功：改了姓名没改学号、或档案改了账号没改，都会让目录与登录对不上。
+     * 因此合并成一笔事务，任一判断不通过就整体回滚，原资料保持不变（S09 验收第 2 条）。
+     *
+     * <p>刻意不碰的三个值：登录名创建后不再改变（BR03，S09 验收第 3 条要求即使用户夹带也不改）、
+     * course_member.class_snapshot_id 记的是加入课程时的班级（BR05），
+     * 以及 grade 里已有的成绩——转班不等于重新分组成绩。
+     */
+    public Map<String, Object> updateStudent(long accountId, StudentForm form) {
+        if (form == null) {
+            throw ApiException.badRequest("请求内容为空");
+        }
+
+        String studentNo = checkStudentNo(form.getStudentNo());
+        String name = checkName(form.getName());
+        if (form.getClassId() == null) {
+            throw ApiException.badRequest("CLASS_REQUIRED", "请选择当前班级", null);
+        }
+
+        return inTransaction(conn -> {
+            StudentBrief before = studentDao.findBriefById(conn, accountId);
+            if (before == null) {
+                throw ApiException.notFound("学生不存在：" + accountId);
+            }
+
+            // 只判"是否被别人占用"：学号没有改动时不能算冲突，否则只改姓名也会被自己的旧学号拦住
+            if (studentDao.studentNoTakenByOther(conn, studentNo, accountId)) {
+                throw ApiException.conflict("STUDENT_NO_TAKEN",
+                        "学号 " + studentNo + " 已被其他学生占用，请核对后换一个");
+            }
+
+            Clazz target = classDao.findById(conn, form.getClassId());
+            if (target == null) {
+                throw ApiException.badRequest("CLASS_NOT_FOUND",
+                        "目标班级不存在（可能刚被其他教师删除），请刷新后重新选择", null);
+            }
+
+            accountDao.updateDisplayName(conn, accountId, name);
+            studentDao.update(conn, accountId, studentNo, target.getId());
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("accountId", accountId);
+            result.put("studentNo", studentNo);
+            result.put("displayName", name);
+            result.put("classId", target.getId());
+            result.put("className", target.getName());
+            // 学号可能已经变了，登录名仍是建号时那一个：把它回给前端，教师才不会让学生拿新学号登录
+            result.put("loginName", before.getLoginName());
+            result.put("previousClassName", before.getClassName());
+            return result;
+        }, "修改学生资料失败：" + accountId);
+    }
+
+    /**
+     * 删除误建的学生（S10）。
+     *
+     * <p>两道门槛：没有课程成员关系、没有成绩记录。任一成立就拒绝并说清是哪一类、多少条，
+     * 因为这两种引用在界面上的解除入口都不在本页，教师需要知道该先去哪。
+     *
+     * <p>档案与账号一笔事务里一起删：只删账号会留下孤儿档案（外键级联会带走，但顺序就不受控了），
+     * 只删档案则人从目录上消失却还能登录。删除途中任何一步失败都整体回滚，
+     * 不会出现"账号在、档案没了"的残缺数据（S10 验收第 3 条）。
+     */
+    public Map<String, Object> deleteStudent(long accountId) {
+        return inTransaction(conn -> {
+            StudentBrief student = studentDao.findBriefById(conn, accountId);
+            if (student == null) {
+                throw ApiException.notFound("学生不存在：" + accountId);
+            }
+
+            String blocker = describeStudentBlocker(conn, accountId);
+            if (blocker != null) {
+                throw ApiException.conflict("STUDENT_IN_USE", blocker);
+            }
+
+            int accounts;
+            try {
+                studentDao.delete(conn, accountId);
+                accounts = accountDao.deleteStudentAccount(conn, accountId);
+            } catch (IllegalStateException e) {
+                // 检查与删除之间有人把这个学生加进了课程：外键会挡住，翻成同一句人能看懂的话
+                if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
+                    String late = describeStudentBlocker(conn, accountId);
+                    throw ApiException.conflict("STUDENT_IN_USE",
+                            late != null ? late : "该学生刚被加入课程，请刷新后再试");
+                }
+                throw e;
+            }
+
+            if (accounts == 0) {
+                // 档案删了、账号没删：靠事务回滚把档案还回去，而不是留个半成品
+                throw ApiException.conflict("STUDENT_IN_USE",
+                        "该账号不是学生账号，已取消删除");
+            }
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("accountId", accountId);
+            result.put("studentNo", student.getStudentNo());
+            result.put("displayName", student.getDisplayName());
+            return result;
+        }, "删除学生失败：" + accountId);
+    }
+
+    /** @return null 表示两道门槛都通过，可以删 */
+    private String describeStudentBlocker(Connection conn, long accountId) {
+        int courses = studentDao.countCourseRefs(conn, accountId);
+        if (courses > 0) {
+            return "该学生已在 " + courses + " 门课程中，请先在课程工作台把他移出后再删除（S10）。";
+        }
+
+        int grades = studentDao.countGradeRefs(conn, accountId);
+        if (grades > 0) {
+            return "该学生有 " + grades + " 条成绩记录，删除会破坏成绩单完整性，已拒绝。";
+        }
+        return null;
+    }
+
+    /**
+     * 一笔事务的通用外壳。
+     *
+     * <p>三个写操作（加、改、删学生）都是"先判断再写两张表"，判断不通过必须整体回滚。
+     * 这段开关自动提交、提交、回滚、复原的代码写三遍最容易在不同分支上出现细微差异，
+     * 因此收成一处。
+     */
+    private <T> T inTransaction(Function<Connection, T> work, String failMessage) {
         try (Connection conn = DBUtil.getConnection()) {
             boolean previousAutoCommit = conn.getAutoCommit();
             conn.setAutoCommit(false);
             try {
-                Clazz clazz = classDao.findById(conn, classId);
-                if (clazz == null) {
-                    throw ApiException.notFound("班级不存在：" + classId);
-                }
-
-                if (studentDao.studentNoTaken(conn, studentNo)) {
-                    throw ApiException.conflict("STUDENT_NO_TAKEN",
-                            "学号 " + studentNo + " 已被占用，请核对后换一个（BR03）");
-                }
-
-                // 登录名默认取学号；已被占用（改过学号的老学生、或与教师登录名撞上）
-                // 就追加后缀，并把最终值返回给教师，否则他没法告诉学生该用哪个名字登录
-                String loginName = availableLogin(conn, studentNo);
-                String initialPassword = PasswordUtil.generateInitial();
-
-                long accountId;
-                try {
-                    accountId = accountDao.insertStudent(conn, loginName,
-                            PasswordUtil.hash(initialPassword), name);
-                    studentDao.insert(conn, accountId, studentNo, classId);
-                } catch (IllegalStateException e) {
-                    // 预检与写入之间还有窗口：两个教师同时录同一学号时靠唯一键兜底
-                    if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
-                        throw ApiException.conflict("STUDENT_NO_TAKEN",
-                                "学号 " + studentNo + " 已被占用，请核对后换一个（BR03）");
-                    }
-                    throw e;
-                }
-
+                T result = work.apply(conn);
                 conn.commit();
-
-                result.put("accountId", accountId);
-                result.put("classId", clazz.getId());
-                result.put("className", clazz.getName());
-                result.put("loginName", loginName);
-                // 明文只在这里出现一次，之后库里只有哈希（需求 4.3 教学初始口令）
-                result.put("initialPassword", initialPassword);
                 return result;
             } catch (RuntimeException e) {
                 try {
@@ -124,7 +258,7 @@ public class ClassService {
                 }
             }
         } catch (SQLException e) {
-            throw new IllegalStateException("添加学生失败：" + studentNo, e);
+            throw new IllegalStateException(failMessage, e);
         }
     }
 

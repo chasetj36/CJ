@@ -23,12 +23,25 @@ public class StudentDao {
      * 不要拿这个查询去算课程成员。
      */
     private static final String SQL_BY_CLASS =
-            "SELECT s.account_id, s.student_no, a.display_name, s.class_id, c.name AS class_name "
+            "SELECT s.account_id, s.student_no, a.display_name, a.login_name, s.class_id, c.name AS class_name "
                     + "FROM student s "
                     + "JOIN account a ON a.id = s.account_id "
                     + "JOIN clazz c ON c.id = s.class_id "
                     + "WHERE s.class_id = ? "
                     + "ORDER BY s.student_no ASC";
+
+    /**
+     * 按账号 id 取单个学生，用于修改与删除前的现状核对。
+     *
+     * <p>比 {@link #SQL_BY_CLASS} 多取一列 login_name：改完学号要让教师看到
+     * "登录名仍是原来那个"，否则他会以为学生从此用新学号登录。
+     */
+    private static final String SQL_FIND_BY_ID =
+            "SELECT s.account_id, s.student_no, a.display_name, a.login_name, s.class_id, c.name AS class_name "
+                    + "FROM student s "
+                    + "JOIN account a ON a.id = s.account_id "
+                    + "JOIN clazz c ON c.id = s.class_id "
+                    + "WHERE s.account_id = ?";
 
     public List<StudentBrief> listByClass(long classId) {
         List<StudentBrief> result = new ArrayList<>();
@@ -37,19 +50,40 @@ public class StudentDao {
             ps.setLong(1, classId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    StudentBrief s = new StudentBrief();
-                    s.setAccountId(rs.getLong("account_id"));
-                    s.setStudentNo(rs.getString("student_no"));
-                    s.setDisplayName(rs.getString("display_name"));
-                    s.setClassId(rs.getLong("class_id"));
-                    s.setClassName(rs.getString("class_name"));
-                    result.add(s);
+                    result.add(mapBrief(rs));
                 }
             }
             return result;
         } catch (SQLException e) {
             throw new IllegalStateException("按班级查询学生失败：" + classId, e);
         }
+    }
+
+    /**
+     * 按账号 id 取学生档案。
+     *
+     * @return 查不到（账号不存在，或这个账号是教师）返回 null
+     */
+    public StudentBrief findBriefById(Connection conn, long accountId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
+            ps.setLong(1, accountId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapBrief(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("按主键查询学生失败：" + accountId, e);
+        }
+    }
+
+    private StudentBrief mapBrief(ResultSet rs) throws SQLException {
+        StudentBrief s = new StudentBrief();
+        s.setAccountId(rs.getLong("account_id"));
+        s.setStudentNo(rs.getString("student_no"));
+        s.setDisplayName(rs.getString("display_name"));
+        s.setLoginName(rs.getString("login_name"));
+        s.setClassId(rs.getLong("class_id"));
+        s.setClassName(rs.getString("class_name"));
+        return s;
     }
 
     /**
@@ -83,6 +117,81 @@ public class StudentDao {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("写入学生档案失败：" + studentNo, e);
+        }
+    }
+
+    /**
+     * 学号是否已被 <b>别的</b> 学生占用。
+     *
+     * <p>改名场景不能直接用 {@link #studentNoTaken}：学生只改姓名、学号原样提交时，
+     * 那次查询会查到他自己，于是"没动学号"也被判成冲突。
+     */
+    public boolean studentNoTakenByOther(Connection conn, String studentNo, long accountId) {
+        String sql = "SELECT 1 FROM student WHERE student_no = ? AND account_id <> ? LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, studentNo);
+            ps.setLong(2, accountId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询学号是否占用失败：" + studentNo, e);
+        }
+    }
+
+    /**
+     * 改学号与当前班级。
+     *
+     * <p>只动这两列。course_member.class_snapshot_id 是"加入课程时的班级"，
+     * 转班后不跟着改（BR05），已有成绩也按成绩单挂在原分组上，因此都不在这里。
+     */
+    public int update(Connection conn, long accountId, String studentNo, long classId) {
+        String sql = "UPDATE student SET student_no = ?, class_id = ? WHERE account_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, studentNo);
+            ps.setLong(2, classId);
+            ps.setLong(3, accountId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("更新学生档案失败：" + accountId, e);
+        }
+    }
+
+    /** 该学生被多少条课程成员记录引用（S10 的第一道门槛） */
+    public int countCourseRefs(Connection conn, long accountId) {
+        return count(conn, "SELECT COUNT(*) FROM course_member WHERE student_id = ?", accountId);
+    }
+
+    /** 该学生有多少条成绩记录（S10 的第二道门槛） */
+    public int countGradeRefs(Connection conn, long accountId) {
+        return count(conn, "SELECT COUNT(*) FROM grade WHERE student_id = ?", accountId);
+    }
+
+    /**
+     * 删学生档案。
+     *
+     * <p>只删 student 这一行；account 由调用方一并删掉，两行同在一笔事务里。
+     * 反过来让外键级联（删 account 带掉 student）也行，但那样"删掉的是一份档案还是一个账号"
+     * 就藏在表结构里了，读代码时看不出来。
+     */
+    public int delete(Connection conn, long accountId) {
+        String sql = "DELETE FROM student WHERE account_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, accountId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("删除学生档案失败：" + accountId, e);
+        }
+    }
+
+    private int count(Connection conn, String sql, long accountId) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, accountId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("统计学生引用失败：" + accountId, e);
         }
     }
 }

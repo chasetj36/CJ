@@ -116,6 +116,34 @@ public class AccountDao {
         }
     }
 
+    /** 改姓名（S09）。姓名只存在 account.display_name，student 表不重复存一份 */
+    public int updateDisplayName(Connection conn, long accountId, String displayName) {
+        String sql = "UPDATE account SET display_name = ? WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, displayName);
+            ps.setLong(2, accountId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("更新账号姓名失败：" + accountId, e);
+        }
+    }
+
+    /**
+     * 删除学生账号（S10）。
+     *
+     * <p>带上 {@code role = 'student'} 是防止路径里的 id 恰好是个教师账号：
+     * 那样一次误操作就把另一位教师的账号连人带课一起删掉。
+     */
+    public int deleteStudentAccount(Connection conn, long accountId) {
+        String sql = "DELETE FROM account WHERE id = ? AND role = 'student'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, accountId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("删除学生账号失败：" + accountId, e);
+        }
+    }
+
     private Account map(ResultSet rs) throws SQLException {
         Account a = new Account();
         a.setId(rs.getLong("id"));

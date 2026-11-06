@@ -77,6 +77,24 @@ public abstract class BaseServlet extends HttpServlet {
     }
 
     /**
+     * 取出路径里唯一那一段：{@code /5} 取到 "5"。
+     *
+     * <p>PUT 与 DELETE 只认 {@code /{id}} 这一种形状，多一段少一段都按接口不存在处理，
+     * 免得 {@code /5/students} 这类误写被当成"改 5 号"而悄悄生效。
+     */
+    protected String singleSegment(HttpServletRequest req) {
+        String pathInfo = req.getPathInfo();
+        if (pathInfo == null || "/".equals(pathInfo)) {
+            throw ApiException.notFound("接口不存在：" + pathInfo);
+        }
+        String[] parts = pathInfo.substring(1).split("/");
+        if (parts.length != 1) {
+            throw ApiException.notFound("接口不存在：" + pathInfo);
+        }
+        return parts[0];
+    }
+
+    /**
      * 响应已经开始输出时再改状态码会抛异常，这里吞掉即可——日志里已有完整堆栈。
      */
     private void writeQuietly(HttpServletResponse resp, int status, String code, String message, Object data) {

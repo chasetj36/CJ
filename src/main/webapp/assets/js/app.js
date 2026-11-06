@@ -451,8 +451,9 @@
             '<td class="mono">' + esc(s.studentNo) + '</td>' +
             '<td style="font-weight:600">' + esc(s.displayName) + '</td>' +
             '<td class="num">' + esc(s.className) + '</td>' +
-            '<td><a href="#" style="font-size:12px">转班</a>' +
-            '&nbsp;&nbsp;&nbsp;<a class="link-danger" href="#">删除</a></td>' +
+            '<td><a href="#" style="font-size:12px" data-edit-student="' + s.accountId + '">修改</a>' +
+            '&nbsp;&nbsp;&nbsp;<a class="link-danger" href="#" data-del-student="' + s.accountId +
+              '">删除</a></td>' +
             '</tr>';
         });
       }
@@ -725,6 +726,163 @@
       });
     }
 
+    /*
+       修正学生资料（S09）。
+
+       原型 S03 学生行画的入口叫「转班」，但 S09 允许改的是学号、姓名、当前班级三样。
+       按您的决定，入口文字改成「修改」，点开是三格表单——文字要说得清它能做什么，
+       否则教师想改姓名时根本找不到地方。
+
+       登录名不在可改之列（BR03）：弹窗里把它写成一句说明，而不是一个灰掉的输入框，
+       免得看起来像"只是暂时不能改"。
+    */
+    var stuEditDraft = { studentNo: '', name: '', classId: null };
+
+    function openEditStudent(s, draft, error) {
+      stuEditDraft = draft;
+
+      var options = filled(classes, function (c) {
+        return '<option value="' + c.id + '"' +
+          (Number(draft.classId) === c.id ? ' selected' : '') + '>' +
+          esc(c.name) + '</option>';
+      });
+
+      showModal({
+        title: '修正学生资料',
+        cls: 'modal-course stu-form',
+        body:
+          '<div class="nc-form">' +
+            formRow('seNo', '学号', draft.studentNo, '例如 2026010108',
+              ' maxlength="20" spellcheck="false"',
+              error && error.field === 'studentNo' ? error.text : '') +
+            formRow('seName', '姓名', draft.name, '请输入姓名', ' maxlength="50"',
+              error && error.field === 'name' ? error.text : '') +
+            '<div class="field' + (error && error.field === 'classId' ? ' is-err' : '') + '">' +
+              '<label for="seClass">当前班级</label>' +
+              '<select class="input" id="seClass">' + options + '</select>' +
+              (error && error.field === 'classId'
+                ? '<p class="field-err">' + esc(error.text) + '</p>' : '') +
+            '</div>' +
+            '<p class="nc-hint">登录名创建后不再改变，改学号后学生仍用「' +
+              esc(s.loginName || s.studentNo) + '」登录；<br>' +
+              '转班只改当前归属，已加入课程的分组与既有成绩不变（BR05）。</p>' +
+          '</div>',
+        buttons: [
+          { text: '取消' },
+          {
+            text: '保存', primary: true,
+            onClick: function () { submitEditStudent(s, draft); }
+          }
+        ]
+      });
+
+      bindDraft(['seNo', 'seName'], draft, ['studentNo', 'name']);
+
+      // 下拉框不触发 input 事件，单独听 change；否则班级那一格永远是打开时的值
+      var select = document.getElementById('seClass');
+      if (select) {
+        draft.classId = Number(select.value);
+        select.addEventListener('change', function () {
+          draft.classId = Number(select.value);
+        });
+      }
+
+      var first = document.getElementById('seNo');
+      if (first) first.focus();
+    }
+
+    function submitEditStudent(s, draft) {
+      var data = {
+        studentNo: String(draft.studentNo || '').trim(),
+        name: String(draft.name || '').trim(),
+        classId: draft.classId === null || draft.classId === undefined
+          ? null : Number(draft.classId)
+      };
+
+      // 与服务端同一套规则，先说清楚再发请求
+      if (!data.studentNo) {
+        return openEditStudent(s, draft, { field: 'studentNo', text: '请填写学号' });
+      }
+      if (data.studentNo.length > 20) {
+        return openEditStudent(s, draft, { field: 'studentNo', text: '学号不能超过 20 个字符' });
+      }
+      if (/\s/.test(data.studentNo)) {
+        return openEditStudent(s, draft, { field: 'studentNo', text: '学号中不能包含空格' });
+      }
+      if (!data.name) {
+        return openEditStudent(s, draft, { field: 'name', text: '请填写姓名' });
+      }
+      if (data.name.length > 50) {
+        return openEditStudent(s, draft, { field: 'name', text: '姓名不能超过 50 个字符' });
+      }
+      if (!data.classId) {
+        return openEditStudent(s, draft, { field: 'classId', text: '请选择当前班级' });
+      }
+
+      API.put('students/' + s.accountId, data).then(function (saved) {
+        toast(saved.previousClassName && saved.className !== saved.previousClassName
+          ? '已更新「' + saved.displayName + '」并转入 ' + saved.className
+          : '已更新「' + saved.displayName + '」的资料');
+        // 转班后这个人已不在当前班的名单里，跟随到新班，否则表格里他突然消失，看着像被删了
+        reload(saved.classId);
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        if (err.code === 'STUDENT_NO_TAKEN') {
+          return openEditStudent(s, draft, { field: 'studentNo', text: err.message });
+        }
+        if (err.code === 'CLASS_NOT_FOUND' || err.code === 'CLASS_REQUIRED') {
+          return openEditStudent(s, draft, { field: 'classId', text: err.message });
+        }
+        toast(err.message);
+        reload(currentId);
+      });
+    }
+
+    /*
+       删除学生（S10）：本页能判断的只有"这个人在哪个班"，判断不了课程与成绩关联，
+       所以不做前置拦截，直接问一次服务端；被拒时把它给的具体原因原样展示。
+    */
+    function askDeleteStudent(s) {
+      showModal({
+        title: '删除学生确认',
+        sub: s.displayName + ' · ' + s.studentNo + ' · ' + s.className,
+        wide: true,
+        body:
+          '<div class="m-box m-warn">删除后该学生从目录消失，账号同时失效，不能再登录，且不可恢复。</div>' +
+          '<div class="m-box m-info">只有未加入任何课程、也没有成绩记录的学生可以删除；' +
+            '若仍在课程中或留有成绩，服务端会拒绝并说明是哪一类、多少条（S10）。</div>' +
+          '<p class="m-foot">这是不可逆操作，请确认学号与姓名无误。</p>',
+        buttons: [
+          { text: '取消' },
+          { text: '确认删除', primary: true, onClick: function () { sendDeleteStudent(s); } }
+        ]
+      });
+    }
+
+    function sendDeleteStudent(s) {
+      API.del('students/' + s.accountId).then(function () {
+        toast('已删除学生 ' + s.displayName + '（' + s.studentNo + '）');
+        reload(currentId);
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        if (err.code === 'STUDENT_IN_USE') {
+          showModal({
+            title: '暂不能删除',
+            sub: s.displayName + ' · ' + s.studentNo,
+            body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+            buttons: [{ text: '知道了', primary: true }]
+          });
+          return;
+        }
+        toast(err.message);
+        reload(currentId);
+      });
+    }
+
+    function findStudent(accountId) {
+      return students.filter(function (s) { return s.accountId === accountId; })[0] || null;
+    }
+
     function selectClass(id) {
       if (id === currentId) return;
       currentId = id;              // 先改选中态再发请求，点击反馈才不会滞后
@@ -759,6 +917,30 @@
 
       var item = e.target.closest('.class-item');
       if (item) selectClass(Number(item.dataset.id));
+    });
+
+    // 学生行的两个入口共用一个委托：tbody 会被整段重绘，绑在行上的监听器每次都丢
+    table.addEventListener('click', function (e) {
+      var edit = e.target.closest('[data-edit-student]');
+      if (edit) {
+        e.preventDefault();
+        var target = findStudent(Number(edit.dataset.editStudent));
+        if (target) {
+          openEditStudent(target, {
+            studentNo: target.studentNo,
+            name: target.displayName,
+            classId: target.classId
+          }, null);
+        }
+        return;
+      }
+
+      var del = e.target.closest('[data-del-student]');
+      if (del) {
+        e.preventDefault();
+        var doomed = findStudent(Number(del.dataset.delStudent));
+        if (doomed) askDeleteStudent(doomed);
+      }
     });
 
     var newClassBtn = $('#btnNewClass');
