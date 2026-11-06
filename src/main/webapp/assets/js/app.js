@@ -411,7 +411,12 @@
             '<span class="ci-ico">' + ICON.folder + '</span>' +
             '<span class="ci-name">' + esc(c.name) + '</span>' +
             '<span class="pill">' + c.studentCount + ' 人</span>' +
-            '<span class="ci-actions">' + ICON.pencil + ICON.trash + '</span>' +
+            '<span class="ci-actions">' +
+              '<a href="#" class="ci-act" data-edit-class="' + c.id + '" title="修正班级名称">' +
+                ICON.pencil + '</a>' +
+              '<a href="#" class="ci-act" data-del-class="' + c.id + '" title="删除班级">' +
+                ICON.trash + '</a>' +
+            '</span>' +
             '</div>';
         });
       }
@@ -476,6 +481,130 @@
         students = [];
         table.innerHTML = hintRow('学生名单加载失败：' + err.message);
         if (footTotal) footTotal.textContent = '—';
+      });
+    }
+
+    /*
+       新建 / 修正班级名称（S04 / S05）。
+
+       原型没有单独画这两个弹窗，只有 S03 目录里那两个图标。因此沿用 S12 建课弹窗的骨架：
+       单个字段、错误落在框下、底部取消 + 主按钮。为没有原型的动作另造一套视觉，
+       会让同一个人在两页看到两种表单，反而更乱。
+    */
+    var classDraft = { name: '' };
+
+    function openClassForm(mode, draft, error, classId) {
+      classDraft = draft;
+      var isEdit = mode === 'edit';
+
+      showModal({
+        title: isEdit ? '修正班级名称' : '新建班级',
+        cls: 'modal-course',
+        body:
+          '<div class="nc-form">' +
+            formRow('clName', '班级名称', draft.name, '例如 软工2501班',
+              ' maxlength="50"', error ? error.text : '') +
+            // 手动断行：519 宽的弹窗内这行字会折出孤零零几个字在第二行，
+            // 断在这里两句长度接近，读起来是两句话而不是一句被截断
+            '<p class="nc-hint">名称在共享目录内唯一，其他教师刷新后同样可见；<br>' +
+              '改名不影响学生归属、课程分组与已有成绩。</p>' +
+          '</div>',
+        buttons: [
+          { text: '取消' },
+          {
+            text: isEdit ? '保存' : '创建', primary: true,
+            onClick: function () { submitClass(mode, draft, classId); }
+          }
+        ]
+      });
+
+      bindDraft(['clName'], draft, ['name']);
+
+      var first = document.getElementById('clName');
+      if (first) first.focus();
+    }
+
+    function submitClass(mode, draft, classId) {
+      var name = String(draft.name || '').trim();
+      var isEdit = mode === 'edit';
+
+      // 与服务端同一套规则；服务端仍会再判一次，前端校验只是让反馈快一步
+      if (!name) {
+        return openClassForm(mode, draft, { text: '请填写班级名称' }, classId);
+      }
+      if (name.length > 50) {
+        return openClassForm(mode, draft, { text: '班级名称不能超过 50 个字符' }, classId);
+      }
+
+      var sent = isEdit
+        ? API.put('classes/' + classId, { name: name })
+        : API.post('classes', { name: name });
+
+      sent.then(function (saved) {
+        toast(isEdit ? '已改名为「' + saved.name + '」' : '已新建班级「' + saved.name + '」');
+        // 新建后选中项直接切到新班，否则教师还得在列表里自己找一次
+        reload(isEdit ? classId : saved.id);
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        // 名称冲突要写在名称那一格，不能只弹一句笼统的失败
+        if (err.code === 'CLASS_NAME_TAKEN') {
+          return openClassForm(mode, draft, { text: err.message }, classId);
+        }
+        toast(err.message);
+        reload();
+      });
+    }
+
+    /*
+       删除班级（S06）：班里有学生时前端就能判定，先把话说清楚；
+       被课程分组或成绩单引用只有服务端知道，因此 0 人也还要再问一次服务端。
+    */
+    function askDeleteClass(c) {
+      if (c.studentCount > 0) {
+        showModal({
+          title: '暂不能删除',
+          sub: c.name + ' · 当前 ' + c.studentCount + ' 名学生',
+          body: '<div class="m-box m-warn">该班级还有 ' + c.studentCount +
+            ' 名学生。请先把学生转到其他班级，或逐个删除后再删班级（S06）。</div>',
+          buttons: [{ text: '知道了', primary: true }]
+        });
+        return;
+      }
+
+      showModal({
+        title: '删除班级确认',
+        sub: c.name + ' · 当前 0 名学生',
+        wide: true,
+        body:
+          '<div class="m-box m-warn">删除后该班级从共享目录消失，所有教师都看不到，不可恢复。</div>' +
+          '<div class="m-box m-info">删除班级不涉及学生档案与成绩：它只清理一个当前归属选项。' +
+            '若该班级仍被课程分组或成绩单引用，服务端会拒绝并说明原因。</div>' +
+          '<p class="m-foot">这是不可逆操作，请确认班级名称无误。</p>',
+        buttons: [
+          { text: '取消' },
+          { text: '确认删除', primary: true, onClick: function () { sendDeleteClass(c); } }
+        ]
+      });
+    }
+
+    function sendDeleteClass(c) {
+      API.del('classes/' + c.id).then(function () {
+        toast('已删除班级「' + c.name + '」');
+        // 删掉的正是当前选中项时，reload 会自己退到第一个班，这里不用先改 currentId
+        reload();
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        if (err.code === 'CLASS_IN_USE') {
+          showModal({
+            title: '暂不能删除',
+            sub: c.name,
+            body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+            buttons: [{ text: '知道了', primary: true }]
+          });
+          return;
+        }
+        toast(err.message);
+        reload();
       });
     }
 
@@ -605,10 +734,39 @@
       loadStudents();
     }
 
+    function findClass(id) {
+      return classes.filter(function (c) { return c.id === id; })[0] || null;
+    }
+
     list.addEventListener('click', function (e) {
+      // 图标在条目内部，点它不能顺带切换选中班级：改名与删除的目标由图标自己带，
+      // 与当前选中哪个班无关
+      var edit = e.target.closest('[data-edit-class]');
+      if (edit) {
+        e.preventDefault();
+        var target = findClass(Number(edit.dataset.editClass));
+        if (target) openClassForm('edit', { name: target.name }, null, target.id);
+        return;
+      }
+
+      var del = e.target.closest('[data-del-class]');
+      if (del) {
+        e.preventDefault();
+        var doomed = findClass(Number(del.dataset.delClass));
+        if (doomed) askDeleteClass(doomed);
+        return;
+      }
+
       var item = e.target.closest('.class-item');
       if (item) selectClass(Number(item.dataset.id));
     });
+
+    var newClassBtn = $('#btnNewClass');
+    if (newClassBtn) {
+      newClassBtn.addEventListener('click', function () {
+        openClassForm('create', { name: '' }, null);
+      });
+    }
 
     var addBtn = $('#btnAddStudent');
     if (addBtn) {

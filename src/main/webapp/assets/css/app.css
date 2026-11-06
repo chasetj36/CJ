@@ -1032,6 +1032,19 @@ html.login-page {
   stroke-width: 1.6;
 }
 
+/* 图标本身是按钮。颜色走 currentColor，所以:hover 只改这一层即可换色，
+   不必再写一条 svg 选择器；line-height:0 是为了让 15px 的图形不撑出额外高度 */
+.class-item .ci-act {
+  display: flex;
+  align-items: center;
+  line-height: 0;
+  color: var(--muted);
+}
+
+.class-item .ci-act:hover {
+  color: var(--brand);
+}
+
 .class-item.is-active .pill {
   background: var(--brand);
   color: #FFFFFF;
@@ -1962,7 +1975,7 @@ a.course-switch { text-decoration: none; }
 
 .modal-student {
   width: 520px;
-  padding: 42px 40px 46px;
+  padding: 42px 40px 45px;
 }
 
 .modal-student .modal-title {
@@ -1971,16 +1984,21 @@ a.course-switch { text-decoration: none; }
   color: var(--navy);
 }
 
+/* 行高定死 20：默认行高算出来是 20.39，多出的 0.39 会一路带到弹窗总高上，
+   而原型这一行是整 20（副标题文字像素 y372—383，行框 370—390） */
 .modal-student .modal-sub {
   margin: 10px 0 0;
   font-size: 12px;
+  line-height: 20px;
   color: var(--muted);
 }
 
 /* 两块信息并排会让人不知道先记哪个，纵向排列正好对应"先给名字，再给口令"的顺序。
    分隔线用浅蓝虚线：实线在这个浅蓝底上几乎看不见，也更像一条"分割"而不是边框。 */
+/* 上边距 16 不是 20：原型信息块顶边距卡片顶 168（406-238），
+   按 20 排下来是 172.39，整块会往下坠 */
 .stu-cred {
-  margin-top: 20px;
+  margin-top: 16px;
   padding: 20px 28px 22px;
   border-radius: var(--radius-sm);
   background: #E6F1FB;
@@ -2007,7 +2025,8 @@ a.course-switch { text-decoration: none; }
   border-top: 1px dashed #BAD7F5;
 }
 
-.modal-student .modal-foot { margin-top: 31px; }
+/* 原型按钮顶距卡片顶 338（576-238） */
+.modal-student .modal-foot { margin-top: 30px; }
 
 .modal-student .modal-foot .btn {
   flex: 0 0 auto;

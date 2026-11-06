@@ -18,8 +18,13 @@ import java.util.Map;
 /**
  * 班级与学生档案维护。
  *
- * <p>目前只有添加学生（S07）。班级的新建、改名、删除（S04—S06）将来也挂在这里，
- * 因为它们共用"班级名称唯一"和"有人就不能删"这两条规则。
+ * <p>放在一个类里不是偷懒：两条主线共用同一套判断——名称唯一、被引用就不能删。
+ * 拆成两个服务后，改名与删除要各自再查一遍对方表，反而容易漏。
+ *
+ * <ul>
+ *   <li>班级 S04 新建 / S05 改名 / S06 删除</li>
+ *   <li>学生 S07 添加</li>
+ * </ul>
  */
 public class ClassService {
 
@@ -121,6 +126,162 @@ public class ClassService {
         } catch (SQLException e) {
             throw new IllegalStateException("添加学生失败：" + studentNo, e);
         }
+    }
+
+    /**
+     * 新建班级（S04）。
+     *
+     * <p>班级是共享目录，不归属某个教师：S04 的验收写的是"其他教师刷新后也能看到"，
+     * 所以这里不写 teacher_id，clazz 表也没有这个列。
+     */
+    public Clazz createClass(String rawName) {
+        String name = checkClassName(rawName);
+
+        try (Connection conn = DBUtil.getConnection()) {
+            Long owner = classDao.findIdByName(conn, name);
+            // 预检给出人能读懂的提示；真正保证唯一的是 uk_clazz_name
+            if (owner != null) {
+                throw ApiException.conflict("CLASS_NAME_TAKEN",
+                        "已有班级叫「" + name + "」，请换一个名称");
+            }
+
+            long id;
+            try {
+                id = classDao.insert(conn, name);
+            } catch (IllegalStateException e) {
+                if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
+                    throw ApiException.conflict("CLASS_NAME_TAKEN",
+                            "已有班级叫「" + name + "」，请换一个名称");
+                }
+                throw e;
+            }
+
+            Clazz created = new Clazz();
+            created.setId(id);
+            created.setName(name);
+            created.setStudentCount(0);
+            return created;
+        } catch (SQLException e) {
+            throw new IllegalStateException("新建班级失败：" + name, e);
+        }
+    }
+
+    /**
+     * 改班级名称（S05）。
+     *
+     * <p>只改名称这一列。学生归属、课程分组、成绩单存的都是 clazz.id，
+     * 改名字不动 id，三者自然保持不变——这正是 S05 要求的结果。
+     */
+    public Clazz renameClass(long id, String rawName) {
+        String name = checkClassName(rawName);
+
+        try (Connection conn = DBUtil.getConnection()) {
+            Clazz clazz = classDao.findById(conn, id);
+            if (clazz == null) {
+                throw ApiException.notFound("班级不存在：" + id);
+            }
+
+            Long owner = classDao.findIdByName(conn, name);
+            // 改成一个一模一样的名字（含大小写差异）不算冲突，直接当成功返回，
+            // 否则教师只是点开看一眼就保存，也会被自己的名字拦住
+            if (owner != null && owner != id) {
+                throw ApiException.conflict("CLASS_NAME_TAKEN",
+                        "已有班级叫「" + name + "」，请换一个名称");
+            }
+
+            try {
+                classDao.updateName(conn, id, name);
+            } catch (IllegalStateException e) {
+                if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
+                    throw ApiException.conflict("CLASS_NAME_TAKEN",
+                            "已有班级叫「" + name + "」，请换一个名称");
+                }
+                throw e;
+            }
+
+            clazz.setName(name);
+            return clazz;
+        } catch (SQLException e) {
+            throw new IllegalStateException("修改班级名称失败：" + id, e);
+        }
+    }
+
+    /**
+     * 删除班级（S06）。
+     *
+     * <p>三道门槛，缺一不可：班里有学生、被课程成员分组引用、被成绩单引用，
+     * 任意一条成立就拒绝。前两条是 S06 的字面要求，第三条来自表结构——
+     * grade_sheet.class_id 是 RESTRICT 外键，不先挡住就会在 DELETE 上抛 SQL 异常，
+     * 变成一句没人看得懂的 500。
+     */
+    public Map<String, Object> deleteClass(long id) {
+        try (Connection conn = DBUtil.getConnection()) {
+            Clazz clazz = classDao.findById(conn, id);
+            if (clazz == null) {
+                throw ApiException.notFound("班级不存在：" + id);
+            }
+
+            String blocker = describeBlocker(conn, id);
+            if (blocker != null) {
+                throw ApiException.conflict("CLASS_IN_USE", blocker);
+            }
+
+            int removed = classDao.delete(conn, id);
+            if (removed == 0) {
+                // 检查与删除之间有人加了学生或建了成绩单：重算一次，把真实原因说出来
+                String late = describeBlocker(conn, id);
+                throw ApiException.conflict("CLASS_IN_USE",
+                        late != null ? late : "班级刚被改动，请刷新后再试");
+            }
+
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("id", clazz.getId());
+            result.put("name", clazz.getName());
+            return result;
+        } catch (SQLException e) {
+            throw new IllegalStateException("删除班级失败：" + id, e);
+        }
+    }
+
+    /**
+     * 说清楚为什么不能删：只报"不能删除"教师没法处理，必须给出是哪一类、多少个。
+     *
+     * @return null 表示三道门槛都通过，可以删
+     */
+    private String describeBlocker(Connection conn, long id) {
+        int students = classDao.countStudents(conn, id);
+        if (students > 0) {
+            return "该班级还有 " + students + " 名学生，请先把学生转到其他班级或删除。";
+        }
+
+        int members = classDao.countMemberRefs(conn, id);
+        if (members > 0) {
+            return "该班级被 " + members + " 条课程成员记录引用，"
+                    + "请先在相应课程中移出这些学生后再删除班级。";
+        }
+
+        int sheets = classDao.countSheetRefs(conn, id);
+        if (sheets > 0) {
+            return "该班级被 " + sheets + " 张成绩单引用，删除会破坏已有成绩记录。";
+        }
+        return null;
+    }
+
+    /**
+     * 班级名称：非空、不超过 50 字符。
+     *
+     * <p>clazz.name 是 VARCHAR(50) 且唯一。这里不限制字符集，
+     * 因为学校命名习惯差异很大（"软工2501"、"2025级软工1班"、"Software-2501"都有）。
+     */
+    private String checkClassName(String raw) {
+        String value = raw == null ? "" : raw.trim();
+        if (value.isEmpty()) {
+            throw ApiException.badRequest("请填写班级名称");
+        }
+        if (value.length() > NAME_MAX) {
+            throw ApiException.badRequest("班级名称不能超过 " + NAME_MAX + " 个字符");
+        }
+        return value;
     }
 
     /**
