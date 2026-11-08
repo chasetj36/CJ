@@ -1,7 +1,7 @@
 # 交接记录 — GK-CJ-2026
 
-As of: 2026-11-08T17:55+08:00
-Revision: 7（S27 按原型重做并验收，S18 用真实成员复测，S15 浏览器补点；33/33 全部 done）
+As of: 2026-11-08T18:05+08:00
+Revision: 8（提交并推送 fa96bdd，docs/ 与 MYAItool/ 一并入库；T-04、T-08 关闭，33/33 done）
 Objective: 完成「绩枢」33 条用户故事的服务端实现与实测，交付课程作业
 Authoritative records:
 - 需求与验收：唐俊+轻量需求说明 / 用户故事清单 / 产品待办列表（三份 docx，改动需授权）
@@ -24,7 +24,8 @@ JDK 17 + Tomcat 9 + Maven，9 张表，12 个 Servlet。
 
 已验收 33 条：S01—S33 全部（2026-11-08 17:55 补上 S27，并复测 S18、补点 S15）。
 待验收 0 条。未实现 0 条。看板假数据已在 2026-11-08 退场，MOCK 在看板页不再被引用。
-余下只有工程类任务：T-04 推送（等指令）、T-05 README（等同意）、T-08 MYAItool 去留（等决策）。
+余下只有一件工程类任务：T-05 README（等同意）。
+T-04 推送与 T-08（MYAItool／docs 入库）已于 2026-11-08 18:05 关闭，工作区干净、与远端同步。
 
 已落地的关键机制：
 - AuthFilter 角色分流 + 强制改密拦截；教师/学生越权分别 403
@@ -69,17 +70,19 @@ StudentSearchHit、DashboardRow、DashboardServlet）；已改但未提交的源
    - S16 原型「（转入前为原班级）」：student 表只存当前 class_id，不留转班历史；
    - 看板课程图标原型按类型给图形：course 表没有类型字段，改用代码前两位文字；
    - 看板人数 pill 原型有颜色区分（未录橙、不及格红），实现统一用默认底色，本轮未改。
-4. 推送积压（T-04）：2 个提交未推；本轮与上轮改动也未提交，需唐先生明确说「推送」。
-5. docs/ 与 MYAItool/ 仍未入库，docs/pm 四份是唯一权威记录，git clean 会一并抹掉。
+4. 推送（T-04）已于 2026-11-08 18:03 完成：git push origin main，2b3c35c..fa96bdd，
+   三个积压提交（3c5d60b、e7a31dc、fa96bdd）一起上远端，rev-list origin/main..HEAD 为 0。
+5. docs/ 与 MYAItool/ 已随 fa96bdd 入库（唐先生选择"三个都入库"），不再有未跟踪残留；
+   docs/pm 四份仍是唯一权威记录，改动照旧先在 tasks.md 落状态。
 6. 环境：8080 由唐先生手工启动（open-app.cmd）后实测；agent 内拉起的进程会在回合结束被回收。
 
 ## 四、下一步可执行动作
 
 故事已全部验收，剩余全是收尾，没有新功能：
-1. 推送（T-04，需唐先生授权）
-2. README（T-05，需唐先生同意后撰写）
-3. MYAItool/ 是否入库（T-08，需决策）；docs/ 是否入库同样待决定
-4. 若继续动界面：app.css 里 .dash-empty .de-title 用了未定义的 --text-1，可顺手换成 --text
+1. README（T-05，唯一剩余工程任务，需同意后撰写）
+2. 若继续动界面：app.css 里 .dash-empty .de-title 用了未定义的 --text-1，可顺手换成 --text
+3. 课程作业交付前的自检：把三份 docx 的验收原文与 tasks.md 逐条对照一遍，
+   确认没有"代码改了但文档没跟上"的偏差
 
 ## 五、续接时必须先做的检查
 
@@ -138,6 +141,7 @@ StudentSearchHit、DashboardRow、DashboardServlet）；已改但未提交的源
 
 ## 七、Closure
 
-状态：open（功能已完成，收尾中）。
+状态：open（功能已完成、已推送，收尾中）。
 33 条故事全部按验收口径计为 done（33/33 = 100%），无待验收项。
+代码与记录已推送 GitHub chasetj36/CJ，main 为 fa96bdd（2026-11-08 18:03）。
 不归档、不发布、不通知他人。
