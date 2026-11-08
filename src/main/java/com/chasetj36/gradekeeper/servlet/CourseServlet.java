@@ -7,6 +7,7 @@ import com.chasetj36.gradekeeper.common.WebUtil;
 import com.chasetj36.gradekeeper.dao.CourseDao;
 import com.chasetj36.gradekeeper.model.Course;
 import com.chasetj36.gradekeeper.model.CourseCreate;
+import com.chasetj36.gradekeeper.model.CourseMembersForm;
 import com.chasetj36.gradekeeper.model.CourseSettings;
 import com.chasetj36.gradekeeper.model.SessionUser;
 import com.chasetj36.gradekeeper.model.SheetCreate;
@@ -25,8 +26,10 @@ import java.io.IOException;
  *   <li>{@code GET /api/courses} —— 本人创建的课程，含成员数与各分组成绩单状态</li>
  *   <li>{@code GET /api/courses/{id}} —— 课程工作台：课程信息 + 按加入时班级分组的成员与分数</li>
  *   <li>{@code POST /api/courses} —— 新建课程（S12）</li>
+ *   <li>{@code POST /api/courses/{id}/members} —— 按班批量加入成员（S15）</li>
  *   <li>{@code PUT /api/courses/{id}} —— 修正课程代码或名称（S14）</li>
  *   <li>{@code DELETE /api/courses/{id}} —— 删除课程，成员数须为 0（S13）</li>
+ *   <li>{@code DELETE /api/courses/{id}/members/{studentId}} —— 移出误加入的成员（S17）</li>
  *   <li>{@code POST /api/courses/{id}/sheets} —— 为某个分组建立成绩单</li>
  *   <li>{@code PUT /api/courses/settings} —— 批量设置录分口径（S33）</li>
  * </ul>
@@ -96,6 +99,15 @@ public class CourseServlet extends BaseServlet {
         }
 
         String[] parts = pathInfo.substring(1).split("/");
+        if (parts.length == 3 && "members".equals(parts[1]) && !parts[0].isEmpty()) {
+            // DELETE /api/courses/{id}/members/{studentId} —— 移出误加入的成员（S17）
+            long courseId = parseId(parts[0], "课程 id");
+            long studentId = parseId(parts[2], "学生 id");
+            JsonUtil.write(resp, ApiResult.ok(
+                    courseService.leaveMember(user.getAccountId(), courseId, studentId)));
+            return;
+        }
+
         if (parts.length != 1 || parts[0].isEmpty()) {
             throw ApiException.notFound("接口不存在：" + pathInfo);
         }
@@ -133,7 +145,23 @@ public class CourseServlet extends BaseServlet {
         String[] parts = pathInfo.length() <= 1
                 ? new String[0]
                 : pathInfo.substring(1).split("/");
-        if (parts.length != 2 || !"sheets".equals(parts[1])) {
+        if (parts.length != 2 || parts[0].isEmpty()) {
+            throw ApiException.notFound("接口不存在：" + pathInfo);
+        }
+
+        // 两条二级动作共用 /api/courses/{id}/ 这段前缀，靠末段区分：
+        // members 是"往课程里加人"（S15 按班批量、S16 单独一名），
+        // sheets 是"给某个分组建单"。请求体带 classIds 还是 studentId
+        // 由 service 判断，这里不重复一套分支。
+        if ("members".equals(parts[1])) {
+            long courseId = parseId(parts[0], "课程 id");
+            CourseMembersForm body = WebUtil.readJson(req, CourseMembersForm.class);
+            JsonUtil.write(resp, ApiResult.ok(
+                    courseService.joinMembers(user.getAccountId(), courseId, body)));
+            return;
+        }
+
+        if (!"sheets".equals(parts[1])) {
             throw ApiException.notFound("接口不存在：" + pathInfo);
         }
 

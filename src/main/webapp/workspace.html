@@ -12,8 +12,8 @@
   <div class="main">
 
     <div class="course-bar">
-      <span class="code-tag" id="courseCode">JAVA-WEB</span>
-      <span class="course-bar-name" id="courseName">JavaWeb应用开发</span>
+      <span class="code-tag" id="courseCode"></span>
+      <span class="course-bar-name" id="courseName">正在读取…</span>
       <a class="course-switch" href="courses.html" title="回到课程列表再选另一门课">
         切换课程
         <svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
@@ -21,7 +21,7 @@
       <span class="course-bar-right"><a href="courses.html">返回我的课程</a></span>
     </div>
 
-    <div class="cols">
+    <div class="cols" id="wsBody">
 
       <section class="card">
         <div class="card-head">
@@ -30,8 +30,8 @@
             <p class="card-sub">按加入课程时的班级分组</p>
           </div>
           <div class="card-actions">
-            <button class="btn btn-ghost btn-sm">单独加入</button>
-            <button class="btn btn-primary btn-sm">按班批量加入</button>
+            <button class="btn btn-ghost btn-sm" id="btnAddOne" type="button">单独加入</button>
+            <button class="btn btn-primary btn-sm" id="btnAddBatch" type="button">按班批量加入</button>
           </div>
         </div>
 
@@ -97,6 +97,42 @@
       </section>
 
     </div>
+
+    <!-- 课程已创建但一个成员都没有（S27）：整页空态替掉两栏，
+         此时不呈现空的成员区与成绩区。版式按原型 S27 -->
+    <section class="card ws-empty" id="wsEmpty" hidden>
+      <span class="we-ico" aria-hidden="true">
+        <svg viewBox="0 0 26 26">
+          <circle cx="13" cy="8" r="5.5"/>
+          <path d="M4.5 17.5Q13 23.5 21.5 17.5"/>
+        </svg>
+      </span>
+      <h2 class="we-title">本课程还没有学生</h2>
+      <p class="we-sub">加入学生后，将按加入时的班级分组成绩单，开始登记与公布成绩。</p>
+      <div class="we-actions">
+        <button class="btn btn-primary" type="button" data-empty-add="batch">按班批量加入</button>
+        <button class="btn btn-ghost" type="button" data-empty-add="one">单独加入</button>
+      </div>
+      <p class="we-note">批量加入之后该班又新增的学生，不会自动进入本课程。</p>
+    </section>
+
+    <!-- 课程读不出来（S27 第 2 条）：给失败态与重试入口，不能显示成"无成员"。
+         读不到名单与读不到学生是两件事，混在一起会让人以为课是空的 -->
+    <section class="card ws-empty" id="wsFail" hidden>
+      <span class="we-ico is-fail" aria-hidden="true">
+        <svg viewBox="0 0 26 26">
+          <circle cx="13" cy="13" r="9.5"/>
+          <path d="M13 8v6"/>
+          <circle cx="13" cy="18" r="1" class="dot"/>
+        </svg>
+      </span>
+      <h2 class="we-title">课程信息读取失败</h2>
+      <p class="we-sub" id="wsFailSub">请重试；仍失败时回到「我的课程」重新进入本课程。</p>
+      <div class="we-actions">
+        <button class="btn btn-primary" type="button" id="wsRetry">重试</button>
+        <button class="btn btn-ghost" type="button" id="wsBack">返回我的课程</button>
+      </div>
+    </section>
 
   </div>
 </div>

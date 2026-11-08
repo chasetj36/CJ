@@ -1,0 +1,3 @@
+# Claude adapter
+Use the [generic capability contract](generic.md). If the current Claude environment exposes native skill import, supply this intact package through that mechanism. Otherwise provide the entrypoint and relevant references as project or conversation context according to the host's supported features.
+Do not assume desktop, web, and coding environments share file access, tools, memory, or import support. Confirm actual access before claiming a record was saved or a tool action executed. Preserve the shared state model across transfers; no Claude-specific metadata is required by this package.

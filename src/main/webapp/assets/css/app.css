@@ -420,7 +420,17 @@ input, select {
   color: #FFFFFF;
 }
 
-.btn-primary:hover { background: var(--brand-600); }
+.btn-primary:not(:disabled):hover { background: var(--brand-600); }
+
+/*
+   禁用态（S15 未勾班级、S16 未选学生时）。
+   项目里此前没有这条：按钮被 disabled 之后仍然是一整块品牌蓝，
+   看着能点、点了没反应，比灰着更让人困惑。
+*/
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
 
 .btn-ghost {
   background: #FFFFFF;
@@ -428,7 +438,8 @@ input, select {
   border: 1px solid #D9E1EE;
 }
 
-.btn-ghost:hover { border-color: var(--brand); color: var(--brand); }
+/* :not(:disabled) 让禁用态的按钮不再给出"可点"的悬停反馈 */
+.btn-ghost:not(:disabled):hover { border-color: var(--brand); color: var(--brand); }
 
 .btn-sm { height: 28px; padding: 0 14px; font-size: 12px; }
 
@@ -710,6 +721,57 @@ input, select {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 14px;
+}
+
+/* 无课程空态（原型 S11）：整页一块引导卡片，内容居中。
+   尺寸按原型量：图标块 76、标题与说明之间 10、按钮到说明 26。 */
+.dash-empty {
+  padding: 100px 40px 92px;
+  text-align: center;
+}
+
+.dash-empty .de-ico {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 26px;
+  border-radius: 18px;
+  background: #EAF1FD;
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dash-empty .de-ico svg {
+  width: 34px;
+  height: 34px;
+}
+
+.dash-empty .de-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.dash-empty .de-sub {
+  margin: 0 0 24px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dash-empty .btn {
+  min-width: 116px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dash-empty .de-note {
+  margin: 26px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
 .stat {
@@ -1126,6 +1188,277 @@ html.login-page {
 }
 
 .member-row .m-name { flex: 1 1 auto; font-weight: 600; }
+
+/* ------------------------------------ 无成员空态与读取失败（S27） */
+
+/*
+   原型 S27 的空态是一张占满整宽的白卡，替掉左右两栏，而不是在成员表里塞一行小字。
+   以下数值量自 1440×900 原型：图标 96×96 / 圆角 28 / 底色 #E6F1FB；标题 20px 700
+   #003471；两个按钮各 152×44、间距 24；底部说明 11.5px。
+*/
+.ws-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+}
+
+/* display:flex 会盖掉 [hidden] 的 display:none，必须显式补回 */
+.ws-empty[hidden] { display: none; }
+
+/* 同理：无成员/失败时两栏要整块收起，只靠 hidden 属性收不起来 */
+#wsBody[hidden] { display: none; }
+
+.ws-empty .we-ico {
+  width: 96px;
+  height: 96px;
+  border-radius: 28px;
+  background: #E6F1FB;
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.ws-empty .we-ico svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  /* 原型里这个脸谱在色块中偏上，按视觉重心放的；照几何居中会显得往下掉 */
+  transform: translateY(-11px);
+}
+
+.ws-empty .we-ico svg .dot { fill: currentColor; stroke: none; }
+
+/* 失败态借同一个空态外壳，只把图标换成警示色，不另造一套版式 */
+.ws-empty .we-ico.is-fail {
+  background: #FDECEC;
+  color: var(--red);
+}
+
+.ws-empty .we-title {
+  margin: 0 0 11px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #003471;
+}
+
+.ws-empty .we-sub {
+  margin: 0 0 32px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 560px;
+}
+
+.ws-empty .we-actions {
+  display: flex;
+  gap: 24px;
+}
+
+.ws-empty .we-actions .btn {
+  min-width: 152px;
+  height: 44px;
+  font-size: 14px;
+}
+
+.ws-empty .we-note {
+  margin: 36px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ----------------------------------------- 按班批量加入（S15） */
+
+/*
+   原型没有这一屏，勾选列表沿用 S16 单独加入弹窗的视觉语言：一行一个班、
+   右端是状态，勾选后整行描边变蓝。不为本功能另造一套列表样式。
+*/
+.pick-list {
+  max-height: 268px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pick-row + .pick-row { margin-top: 8px; }
+
+.pick-row.is-on {
+  border-color: var(--brand);
+  background: #F4F8FE;
+}
+
+.pick-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.pick-main { flex: 1 1 auto; min-width: 0; }
+
+.pick-name {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pick-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* 结果弹窗里一个班一段，用细线分隔，数字比说明文字重一档 */
+.join-row {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.join-row:last-child { border-bottom: 0; }
+
+.join-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+
+/* ------------------------------- 单独加入（原型 S16） */
+
+.one-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.one-search:focus-within {
+  border-color: var(--brand);
+}
+
+.one-search svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  stroke: var(--muted);
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.one-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.one-search input::placeholder { color: #A9B4C6; }
+
+.one-count {
+  margin: 18px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* 列表高度给一个下限：只搜到一个人时，按钮不该跟着往上跳。
+   右侧留一点，滚起来时滚动条不会压住行卡片的边框 */
+.one-list {
+  margin-top: 12px;
+  min-height: 130px;
+  max-height: 300px;
+  padding-right: 4px;
+  overflow: auto;
+}
+
+.one-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.one-row + .one-row { margin-top: 8px; }
+
+.one-row:hover { border-color: #C8D6EC; }
+
+.one-row.is-on {
+  border-color: var(--brand);
+  background: #E6F1FB;
+}
+
+.one-main { flex: 1 1 auto; min-width: 0; }
+
+.one-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.one-no {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.one-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.one-class {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.one-check {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.one-tip {
+  margin: 24px 0 0;
+  font-size: 11.5px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
 
 .grade-table .input {
   height: 30px;
@@ -1566,6 +1899,28 @@ html.login-page {
 
 /* 变更历史是四列表格，400px 摆不下，单独放宽（原型 S31） */
 .modal-wide { width: 540px; }
+
+/* 单独加入（原型 S16）是 480 宽、四周留白比默认弹窗大一档：
+   里面要放下一个搜索框和一行"学号 + 姓名 + 当前班级"，400px 会挤成两行 */
+.modal-one {
+  width: 480px;
+  min-height: 519px;
+  padding: 36px 40px 30px;
+}
+
+.modal-one .modal-title {
+  margin-bottom: 22px;
+  font-size: 14px;
+}
+
+/* 内容不满时把按钮压到底部（原型高 519）；内容超出时 auto 会归零，
+   所以另留一份 padding-top 兜底，说明文字和按钮不会被压在一起 */
+.modal-one .modal-foot {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.modal-one .modal-foot .btn { height: 40px; }
 
 /*
    录分设置（S33）。弹窗里的字段比表单页密一档、输入框矮一档：

@@ -291,6 +291,12 @@
         if (nameEl) nameEl.textContent = user.displayName;
         if (roleEl) roleEl.textContent = roleLabel;
         if (avatarEl) avatarEl.textContent = user.displayName.charAt(0);
+
+        // 看板问候语按原型口径称"姓 + 老师"，取姓名首字，不把全名念一遍
+        var greetTitle = $('.greet-title');
+        if (greetTitle) {
+          greetTitle.textContent = '你好，' + user.displayName.charAt(0) + '老师';
+        }
       })
       .catch(function () { /* 离线预览，保持 MOCK 渲染结果 */ });
   }
@@ -303,57 +309,194 @@
 
   /* ------------------------------------------------------- 教师看板 */
 
+  /**
+   * 教师看板（S25、S30）。
+   *
+   * 数据全部来自 GET /api/dashboard，课程级三项人数与班级级完成情况同源同口径（BR13）。
+   * 这里刻意不留 MOCK 兜底：看板上的数字是教师判断"谁还没录"的依据，
+   * 接口挂了却显示一组假数字，比明说"加载失败"危险得多。
+   */
   function renderDashboard() {
     var stats = $('#stats');
-    if (stats) {
-      stats.innerHTML = filled(MOCK.stats, function (s) {
+    var rows = $('#courseRows');
+    var pendingBox = $('#pendingList');
+    var greetSub = $('.greet-sub');
+
+    function hintRow(text, colspan) {
+      return '<tr><td colspan="' + (colspan || 5) + '" ' +
+        'style="padding:34px 8px;text-align:center;color:var(--muted)">' +
+        esc(text) + '</td></tr>';
+    }
+
+    function hintBlock(text) {
+      return '<div style="padding:22px 0;text-align:center;color:var(--muted);font-size:12px">' +
+        esc(text) + '</div>';
+    }
+
+    /**
+     * 三张统计卡。数字取自 summary，副标题里带上"另一部分"的实际情况：
+     * 只写"已确认成绩单 3"而不说还有几张草稿，教师会以为剩下的都还没建单。
+     */
+    function paintStats(s) {
+      if (!stats) return;
+      var cards = [
+        {
+          icon: s.courseCount, tone: 'blue', label: '本人课程',
+          sub: '全部由您创建，其他教师看不到'
+        },
+        {
+          icon: s.pendingCount, tone: 'amber', label: '待录入课程',
+          // 口径包含"人都录完、但成绩单还没确认"的课程，只看"未录入"会漏掉它们
+          sub: '还有未录入的成绩或未确认的成绩单'
+        },
+        {
+          icon: s.confirmedSheetCount, tone: 'green', label: '已确认成绩单',
+          sub: s.draftSheetCount > 0
+            ? '另有 ' + s.draftSheetCount + ' 个草稿成绩单'
+            : '没有草稿成绩单'
+        }
+      ];
+      stats.innerHTML = filled(cards, function (c) {
         return '<div class="stat">' +
-          '<div class="stat-ico ' + s.tone + '">' + esc(s.icon) + '</div>' +
-          '<div><div class="stat-label">' + esc(s.label) + '</div>' +
-          '<div class="stat-sub">' + esc(s.sub) + '</div></div>' +
+          '<div class="stat-ico ' + c.tone + '">' + esc(String(c.icon)) + '</div>' +
+          '<div><div class="stat-label">' + esc(c.label) + '</div>' +
+          '<div class="stat-sub">' + esc(c.sub) + '</div></div>' +
           '</div>';
       });
     }
 
-    var greet = $('.greet-title');
-    if (greet) greet.textContent = MOCK.greeting.title;
-    var greetSub = $('.greet-sub');
-    if (greetSub) greetSub.textContent = MOCK.greeting.sub;
+    /** 一个班一枚 chip：没建单的说"未建单"，建了的说草稿或已确认，后面跟已录/人数 */
+    function groupChips(sheets) {
+      if (!sheets || sheets.length === 0) {
+        return '<span class="cell-sub">还没有成员，加入后按班分组显示</span>';
+      }
+      return filled(sheets, function (g) {
+        var state = g.sheetId === 0
+          ? '未建单'
+          : (g.status === 'confirmed' ? '已确认' : '草稿');
+        return chip(g.status, g.className + ' · ' + state + ' ' +
+          g.enteredCount + '/' + g.memberCount) + ' ';
+      });
+    }
 
-    var rows = $('#courseRows');
-    if (rows) {
-      rows.innerHTML = filled(MOCK.courseOverview, function (c) {
-        var chips = filled(c.sheets, function (s) {
-          return chip(s.status, s.cls + ' · ' + (s.status === 'draft' ? '草稿' : '已确认') +
-            ' ' + s.done + '/' + s.total) + ' ';
-        });
+    function paintCourses(list) {
+      if (!rows) return;
+
+      if (list.length === 0) {
+        rows.innerHTML = hintRow('还没有课程。从左侧「课程管理」建第一门课，建完回来这里就有统计。');
+        return;
+      }
+
+      rows.innerHTML = filled(list, function (c) {
+        var classNames = (c.sheets || []).map(function (g) { return g.className; }).join(' · ');
+        var meta = classNames ? c.name + ' · ' + classNames : c.name;
+
+        // 进度满 100 也给同一入口：它可能只是分数录完，还没确认
         var action = c.progress >= 100
-          ? '<a class="btn btn-ghost btn-sm" href="workspace.html">查看成绩</a>'
-          : '<a class="btn btn-primary btn-sm" href="workspace.html">去录入</a>';
+          ? '<a class="btn btn-ghost btn-sm" href="workspace.html?course=' + c.id + '">查看成绩</a>'
+          : '<a class="btn btn-primary btn-sm" href="workspace.html?course=' + c.id + '">去录入</a>';
+
         return '<tr>' +
-          '<td><div class="row">' + avatarSq(c.glyph) +
+          '<td><div class="row"><span class="avatar-sq">' + esc(c.code.slice(0, 2)) + '</span>' +
             '<div class="row-main"><div style="font-weight:600">' + esc(c.code) + '</div>' +
-            '<div class="cell-sub">' + esc(c.meta) + '</div></div></div></td>' +
+            '<div class="cell-sub">' + esc(meta) + '</div></div></div></td>' +
           '<td>' + donut(c.progress) + '</td>' +
-          '<td><div class="pill-row"><span class="pill">总 ' + c.total + '</span>' +
-            '<span class="pill">未录 ' + c.missing + '</span>' +
-            '<span class="pill">不及格 ' + c.failed + '</span></div></td>' +
-          '<td>' + chips + '</td>' +
+          '<td><div class="pill-row"><span class="pill">总 ' + c.memberCount + '</span>' +
+            '<span class="pill">未录 ' + c.missingCount + '</span>' +
+            '<span class="pill">不及格 ' + c.failedCount + '</span></div></td>' +
+          '<td>' + groupChips(c.sheets) + '</td>' +
           '<td>' + action + '</td>' +
           '</tr>';
       });
     }
 
-    var pending = $('#pendingList');
-    if (pending) {
-      pending.innerHTML = filled(MOCK.pending, function (p, i) {
+    /**
+     * 待录入区。与"无课程"必须分开说：
+     * 一句"全部录完了"放在一门课都没有的账号上，会让人以为系统出错了。
+     */
+    function paintPending(list, courseCount) {
+      if (!pendingBox) return;
+      // 完成提示已经显示出来时，再把"全部处理完后这里显示完成提示"摆在下头，
+      // 等于在提示下面解释提示，两句叠着看反而像还有没处理的东西
+      var note = $('#pendingNote');
+      if (note) note.hidden = list.length === 0;
+
+      if (courseCount === 0) {
+        pendingBox.innerHTML = hintBlock('还没有课程，也就没有待录入的班级。');
+        return;
+      }
+      if (list.length === 0) {
+        pendingBox.innerHTML = hintBlock('所有成绩单都已确认，暂时没有待处理的了。');
+        return;
+      }
+
+      pendingBox.innerHTML = filled(list, function (p) {
+        // 待录入条目按原型用课程名称做标题，课程代码那是"我的课程"页的识别方式；
+        // 看板是拿来处理待办的，念名字比念代码更快认出来
         return '<div class="member-row" style="padding:12px 0">' +
-          '<div class="row-main"><div style="font-weight:600;margin-bottom:4px">' + esc(p.code) + '</div>' +
-          '<div style="font-size:11.5px;color:var(--muted)">' + esc(p.hint) + '</div></div>' +
-          '<a class="btn btn-ghost btn-sm" href="workspace.html">去录 →</a>' +
+          '<div class="row-main">' +
+            '<div style="font-weight:600;margin-bottom:4px">' + esc(p.name || p.code) + '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted)">' + esc(p.hint) + '</div>' +
+          '</div>' +
+          '<a class="link-action" href="workspace.html?course=' + p.courseId + '">去录 →</a>' +
           '</div>';
       });
     }
+
+    function paintGreeting(data) {
+      if (!greetSub) return;
+      var s = data.summary;
+      var missingCourses = data.courses.filter(function (c) { return c.missingCount > 0; }).length;
+
+      if (s.courseCount === 0) {
+        greetSub.textContent = '从创建第一门课程开始，建立成员和成绩登记范围。';
+      } else if (missingCourses > 0) {
+        greetSub.textContent = '今天有 ' + missingCourses + ' 门课还有学生成绩未录入。';
+      } else if (s.pendingCount > 0) {
+        greetSub.textContent = '成绩都录完了，还有 ' + s.pendingCount + ' 门课的成绩单等待确认。';
+      } else {
+        greetSub.textContent = '所有成绩单都已确认，暂时没有待办。';
+      }
+    }
+
+    /**
+     * 一门课都没有时切到整页空态（原型 S11）。
+     *
+     * 不能只把表格画成一行提示：三张 0 值统计卡加空表格，看上去像"有课但都还没录"，
+     * 与"还没建过课"是两种处境，指引的下一步也不同。
+     */
+    function showEmptyState() {
+      var cols = $('.cols-wide');
+      var empty = $('#dashEmpty');
+      if (stats) stats.style.display = 'none';
+      if (cols) cols.style.display = 'none';
+      if (empty) empty.hidden = false;
+    }
+
+    if (rows) rows.innerHTML = hintRow('正在加载看板…');
+
+    API.get('dashboard').then(function (data) {
+      paintGreeting(data);
+      if (data.summary.courseCount === 0) {
+        showEmptyState();
+        return;
+      }
+      paintStats(data.summary);
+      paintCourses(data.courses || []);
+      paintPending(data.pending || [], data.summary.courseCount);
+    }).catch(function (err) {
+      if (stats) {
+        // 撑满三列：只占一格会塌成一条灰色窄块，看着像样式坏了而不是数据没拿到
+        stats.innerHTML = '<div class="stat" style="grid-column:1 / -1">' +
+          '<div style="padding:8px 0;color:var(--muted);font-size:12px">' +
+          '统计加载失败，暂不显示人数与进度。</div></div>';
+      }
+      if (rows) rows.innerHTML = hintRow('看板加载失败：' + err.message);
+      if (pendingBox) pendingBox.innerHTML = hintBlock('看板数据未加载，无法判断待录入的班级。');
+      var note = $('#pendingNote');
+      if (note) note.hidden = true;
+      if (greetSub) greetSub.textContent = '看板数据加载失败，请刷新重试。';
+    });
   }
 
   /* ------------------------------------------------------- 班级目录 */
@@ -1392,6 +1535,10 @@
     var gradeSearch = $('#gradeSearch');
     var btnSave = $('#btnSave');
     var btnConfirm = $('#btnConfirm');
+    var wsBody = $('#wsBody');
+    var wsEmpty = $('#wsEmpty');
+    var wsFail = $('#wsFail');
+    var wsFailSub = $('#wsFailSub');
     if (!memberList || !gradeRows) return;
 
     var params = new URLSearchParams(window.location.search);
@@ -1402,6 +1549,35 @@
     var groups = [];
     var currentClassId = null;
     var keyword = '';
+
+    /* ------------------------------------------- 三种整页形态（S27） */
+
+    // 有成员：正常的左右两栏；无成员：原型 S27 的空态；读不出来：失败态 + 重试。
+    // 后两种都整页替掉两栏，不能只在成员表里写一行字——那样看着像"加载了一半"。
+    function showBody() {
+      if (wsBody) wsBody.hidden = false;
+      if (wsEmpty) wsEmpty.hidden = true;
+      if (wsFail) wsFail.hidden = true;
+    }
+
+    function showEmpty() {
+      if (wsBody) wsBody.hidden = true;
+      if (wsEmpty) wsEmpty.hidden = false;
+      if (wsFail) wsFail.hidden = true;
+    }
+
+    function showFail(err) {
+      if (wsBody) wsBody.hidden = true;
+      if (wsEmpty) wsEmpty.hidden = true;
+      if (wsFail) wsFail.hidden = false;
+      if (wsFailSub) {
+        wsFailSub.textContent = '课程信息没有读到（' + ((err && err.message) || '请求失败') +
+          '）。重试不会改动任何成绩；仍失败时回「我的课程」重新进入。';
+      }
+      // 课程名都读不到，就别把页面里写死的示例课程名当成真课程
+      if (codeTag) { codeTag.textContent = ''; codeTag.hidden = true; }
+      if (nameTag) nameTag.textContent = '课程信息读取失败';
+    }
 
     function memberHint(text) {
       return '<div style="padding:18px 4px;color:var(--muted);font-size:12px">' + esc(text) + '</div>';
@@ -1434,10 +1610,460 @@
           return '<div class="member-row">' +
             '<span class="m-no mono">' + esc(m.studentNo) + '</span>' +
             '<span class="m-name">' + esc(m.displayName) + '</span>' +
-            '<a class="link-danger" href="#">移除</a>' +
+            '<a class="link-danger" href="#" data-remove-member="' + m.studentId +
+              '">移除</a>' +
             '</div>';
         });
         return head + rows;
+      });
+    }
+
+    /* ------------------------------------------------ 移出成员（S17） */
+
+    // 委托挂在容器上：成员行每次都是整段 innerHTML 重绘，
+    // 逐行绑事件会绑到马上被丢弃的节点上
+    memberList.addEventListener('click', function (e) {
+      var link = e.target.closest ? e.target.closest('[data-remove-member]') : null;
+      if (!link) return;
+      e.preventDefault();
+      var found = findMember(Number(link.getAttribute('data-remove-member')));
+      if (found) askRemoveMember(found.row, found.group);
+    });
+
+    function findMember(studentId) {
+      for (var i = 0; i < groups.length; i++) {
+        var list = groups[i].rows || [];
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].studentId === studentId) {
+            return { row: list[j], group: groups[i] };
+          }
+        }
+      }
+      return null;
+    }
+
+    function askRemoveMember(m, g) {
+      var who = m.displayName + ' · ' + m.studentNo + (g ? ' · ' + g.className : '');
+
+      // 判定顺序与服务端保持一致：先锁定、再成绩。
+      // 已确认的班上分数是冻结的，若先报"请先清空并暂存"，教师照做会发现
+      // 暂存按钮是灰的、分数也改不动——这条提示本身就把人指错了方向。
+      if (g && g.status === 'confirmed') {
+        showModal({
+          title: '无法移出该学生',
+          sub: who,
+          body: '<div class="m-box m-warn">' + esc(g.className) +
+            ' 的成绩单已最终确认，成员不能再变动。若要调整名单，需先解锁该成绩单' +
+            '（解锁后退回草稿，已公布分数保留）。</div>',
+          buttons: [{ text: '知道了', primary: true }]
+        });
+        return;
+      }
+
+      // 已有成绩时先把话说明白。原文的验收是"移除时提示先清空并暂存"，
+      // 让他点完"确认移出"再被服务端打回，等于让人白点一次
+      if (m.score !== null && m.score !== undefined && m.score !== '') {
+        showModal({
+          title: '无法移出该学生',
+          sub: who,
+          body: '<div class="m-box m-warn">' + esc(m.displayName) + ' 已有成绩（' +
+            fmtScore(m.score) + ' 分），请先在成绩单中清空并暂存，再移出课程（S17）。</div>',
+          buttons: [{ text: '知道了', primary: true }]
+        });
+        return;
+      }
+
+      showModal({
+        title: '移出课程确认',
+        sub: who,
+        body:
+          '<div class="m-box m-warn">移出后该学生不再出现在本课程名单中；' +
+            '学生账号与当前班级保留，不受影响。</div>' +
+          '<div class="m-box m-info">该班成绩单已最终确认时不能移出；' +
+            '移出本组最后一名成员后，这个空分组连同它的成绩单一起清掉。</div>',
+        buttons: [
+          { text: '取消' },
+          { text: '确认移出', primary: true, onClick: function () { sendRemoveMember(m); } }
+        ]
+      });
+    }
+
+    function sendRemoveMember(m) {
+      if (!course) return;
+      API.del('courses/' + course.id + '/members/' + m.studentId).then(function (res) {
+        toast('已移出 ' + (res && res.displayName ? res.displayName : m.displayName));
+        reloadGroup(currentClassId);
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        showModal({
+          title: '移出未成功',
+          sub: m.displayName + ' · ' + m.studentNo,
+          body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+          // 拒的理由可能来自另一个窗口刚做过的事，顺手把名单刷成最新的
+          buttons: [{ text: '知道了', primary: true, onClick: function () { reloadGroup(currentClassId); } }]
+        });
+      });
+    }
+
+    /* ------------------------------------------- 按班批量加入（S15） */
+
+    var btnAddBatch = $('#btnAddBatch');
+
+    // 勾选状态存在独立的 picked 里：弹窗一关，里面的 checkbox 就没了，
+    // 若在点击回调里再去读 DOM，读到的会是已经移除的节点
+    var picked = {};
+    var classesCache = null;
+
+    function openBatchJoin() {
+      if (!course) return;
+
+      picked = {};
+      showModal({
+        title: '按班批量加入',
+        // 原型没有这一屏，标题与副标题沿用 S16 单独加入弹窗的写法，
+        // 只把"一名学生"换成"一个班"，两处入口读起来是同一套语言
+        sub: '勾选班级，把该班当前学生加入本课程',
+        wide: true,
+        body: '<div class="pick-list" id="pickList">' + memberHint('正在读取班级…') + '</div>' +
+          '<p class="m-foot">成员按加入时的班级分组；已在课程中的学生跳过，人数不重复增加。</p>',
+        buttons: [
+          { text: '取消' },
+          { text: '加入本课程', primary: true, onClick: sendBatchJoin }
+        ]
+      });
+
+      // 一个班都没勾就提交等于发一次空请求，直接把按钮按住不让点
+      var go = modalHost ? modalHost.querySelector('.modal-foot .btn-primary') : null;
+      if (go) go.disabled = true;
+
+      if (classesCache) {
+        paintPickList(classesCache);
+        return;
+      }
+      API.get('classes').then(function (list) {
+        classesCache = list || [];
+        paintPickList(classesCache);
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        var box = document.querySelector('#pickList');
+        if (box) box.innerHTML = memberHint('班级读取失败：' + err.message);
+      });
+    }
+
+    function paintPickList(classes) {
+      var box = document.querySelector('#pickList');
+      if (!box) return;
+
+      if (!classes.length) {
+        box.innerHTML = memberHint('还没有班级。请先到「班级目录」建班并添加学生。');
+        return;
+      }
+
+      // 课程下的分组状态：只有已经有人加入的班才有分组，其余按"未加入"呈现
+      var groupOf = {};
+      (course.sheets || []).forEach(function (g) { groupOf[g.classId] = g; });
+
+      box.innerHTML = classes.map(function (c) {
+        var g = groupOf[c.id];
+        var state;
+        if (!g) {
+          state = '<span class="chip chip-plain">未加入</span>';
+        } else if (g.sheetId === 0) {
+          state = '<span class="chip chip-plain">未建单</span>';
+        } else {
+          state = chip(g.status, g.status === 'confirmed' ? '已确认' : '草稿');
+        }
+        var sub = c.studentCount + ' 名学生' + (g ? ' · 已在课程 ' + g.memberCount + ' 人' : '');
+        return '<label class="pick-row" data-class-id="' + c.id + '">' +
+          '<input type="checkbox" value="' + c.id + '" data-pick-id="' + c.id + '">' +
+          '<span class="pick-main">' +
+            '<span class="pick-name">' + esc(c.name) + '</span>' +
+            '<span class="pick-sub">' + esc(sub) + '</span>' +
+          '</span>' + state +
+          '</label>';
+      }).join('');
+
+      box.addEventListener('change', onPickChange);
+    }
+
+    function onPickChange(e) {
+      var box = e.target;
+      if (!box || !box.getAttribute || !box.getAttribute('data-pick-id')) return;
+
+      var row = box.closest ? box.closest('.pick-row') : null;
+      var id = Number(box.getAttribute('data-pick-id'));
+      if (box.checked) {
+        picked[id] = true;
+        if (row) row.classList.add('is-on');
+      } else {
+        delete picked[id];
+        if (row) row.classList.remove('is-on');
+      }
+
+      if (modalHost) {
+        var go = modalHost.querySelector('.modal-foot .btn-primary');
+        if (go) go.disabled = Object.keys(picked).length === 0;
+      }
+    }
+
+    function sendBatchJoin() {
+      var ids = Object.keys(picked).map(Number);
+      if (!ids.length || busy) return;
+      busy = true;
+
+      // 只传班级 id：名单由服务端按"此刻该班的学生"现取，
+      // 前端手里的名单可能是几分钟前的，中途转班的人会被记错分组
+      API.post('courses/' + course.id + '/members', { classIds: ids })
+        .then(function (res) {
+          showJoinResult(res);
+        })
+        .catch(function (err) {
+          if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+          showModal({
+            title: '加入未成功',
+            body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+            buttons: [{
+              text: '知道了', primary: true,
+              onClick: function () { reloadGroup(currentClassId); }
+            }]
+          });
+        })
+        .then(function () { busy = false; });
+    }
+
+    /** 按班给出新增与跳过两列数字，已确认的班在行内说明原因（S15 验收第 3 条） */
+    function showJoinResult(res) {
+      var results = res.results || [];
+      var rows = results.map(function (r) {
+        var head = '<div class="join-row">' +
+          '<div class="join-head"><span class="pick-name">' + esc(r.className) + '</span>' +
+          (r.locked ? chip('confirmed', '已确认') : '') + '</div>' +
+          '<div class="pick-sub">新增 ' + r.added + ' 人 · 跳过 ' + r.skipped + ' 人' +
+          (r.reason ? '　' + esc(r.reason) : '') + '</div>' +
+          '</div>';
+        return head;
+      }).join('');
+
+      showModal({
+        title: '按班批量加入结果',
+        sub: '共 ' + results.length + ' 个班：新增 ' + res.added + ' 人 · 跳过 ' +
+          res.skipped + ' 人 · 课程现有 ' + res.memberCount + ' 人',
+        wide: true,
+        body: rows +
+          '<p class="m-foot">已确认的分组不写入任何成员；' +
+          '批量加入之后该班再新增的学生不会自动进入本课程，需要时再批量加入一次。</p>',
+        buttons: [{
+          text: '知道了', primary: true,
+          onClick: function () { reloadGroup(currentClassId); }
+        }]
+      });
+    }
+
+    /* ------------------------------------------- 单独加入（S16） */
+
+    var btnAddOne = $('#btnAddOne');
+
+    // 与批量的 picked 同样的道理：弹窗一关，里面选中的行就没了，
+    // 提交发生在"先关弹窗、再执行回调"之后，只能把选中的学生存在外面
+    var oneHits = [];
+    var onePicked = null;
+    var oneTimer = null;
+
+    function oneHitOf(studentId) {
+      for (var i = 0; i < oneHits.length; i++) {
+        if (oneHits[i].accountId === studentId) return oneHits[i];
+      }
+      return null;
+    }
+
+    function openOneJoin() {
+      if (!course) return;
+
+      oneHits = [];
+      onePicked = null;
+      window.clearTimeout(oneTimer);
+
+      showModal({
+        title: '单独加入',
+        cls: 'modal-one',
+        body:
+          '<div class="one-search">' +
+            '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>' +
+            '<input id="oneSearch" type="text" autocomplete="off" placeholder="搜索学号或姓名">' +
+          '</div>' +
+          '<p class="one-count" id="oneCount">输入学号或姓名开始搜索</p>' +
+          '<div class="one-list" id="oneList"></div>' +
+          '<p class="one-tip" id="oneTip">加入后按加入时的班级进入对应分组。<br>' +
+          '学生已在本课 → 提示重复且不增加成员；该班成绩单已确认 → 拒绝加入。</p>',
+        buttons: [
+          { text: '取消' },
+          { text: '加入本课程', primary: true, onClick: sendOneJoin }
+        ]
+      });
+
+      // 一个人都没选就提交，等于发一次注定 404 的请求
+      var go = modalHost ? modalHost.querySelector('.modal-foot .btn-primary') : null;
+      if (go) go.disabled = true;
+
+      var input = document.querySelector('#oneSearch');
+      if (input) {
+        input.addEventListener('input', onOneInput);
+        input.focus();
+      }
+
+      var list = document.querySelector('#oneList');
+      if (list) list.addEventListener('click', onOneRowClick);
+
+      paintOneTip();
+    }
+
+    function onOneInput() {
+      var input = document.querySelector('#oneSearch');
+      var keyword = input ? input.value.trim() : '';
+
+      window.clearTimeout(oneTimer);
+      onePicked = null;
+      oneHits = [];
+      syncOneButton();
+
+      if (!keyword) {
+        paintOneList('输入学号或姓名开始搜索');
+        return;
+      }
+
+      // 每敲一个字就发一次请求，输入快时打出去七八个，回来的顺序还不保证；
+      // 停手 220ms 再搜，只留最后一次
+      paintOneList('正在搜索…');
+      oneTimer = window.setTimeout(function () { runOneSearch(keyword); }, 220);
+    }
+
+    function runOneSearch(keyword) {
+      API.get('students', { courseId: course.id, keyword: keyword })
+        .then(function (list) {
+          // 请求回来时输入框可能已经改了：这次结果对不上就丢掉，
+          // 否则会出现"搜郑宇轩，列表里却是上一个词的结果"
+          var input = document.querySelector('#oneSearch');
+          if (!input || input.value.trim() !== keyword) return;
+          oneHits = list || [];
+          paintOneList();
+        })
+        .catch(function (err) {
+          if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+          paintOneList('搜索失败：' + err.message);
+        });
+    }
+
+    function paintOneList(hintText) {
+      var list = document.querySelector('#oneList');
+      var count = document.querySelector('#oneCount');
+      if (!list) return;
+
+      if (hintText) {
+        if (count) count.textContent = hintText;
+        list.innerHTML = '';
+        return;
+      }
+
+      var free = 0;
+      oneHits.forEach(function (h) { if (!h.inCourse) free++; });
+
+      if (count) {
+        if (!oneHits.length) {
+          count.textContent = '没有找到匹配的学生，换个学号或姓名再试';
+        } else if (free === oneHits.length) {
+          count.textContent = '找到 ' + oneHits.length + ' 名学生（未加入本课程）';
+        } else if (free === 0) {
+          // "其中 0 名未加入"读着绕，全都在课程里时直接说清楚
+          count.textContent = '找到 ' + oneHits.length + ' 名学生（都已加入本课程）';
+        } else {
+          count.textContent = '找到 ' + oneHits.length + ' 名学生（其中 ' + free + ' 名未加入本课程）';
+        }
+      }
+
+      list.innerHTML = oneHits.map(function (h) {
+        var on = onePicked === h.accountId;
+        return '<div class="one-row' + (on ? ' is-on' : '') + '" data-sid="' + h.accountId + '" role="button" tabindex="0">' +
+          '<div class="one-main">' +
+            '<div class="one-line">' +
+              '<span class="one-no">' + esc(h.studentNo) + '</span>' +
+              '<span class="one-name">' + esc(h.displayName) + '</span>' +
+              (h.inCourse ? '<span class="chip chip-plain">已在课程</span>' : '') +
+            '</div>' +
+            '<div class="one-class">当前班级：' + esc(h.className) + '</div>' +
+          '</div>' +
+          (on ? '<svg class="one-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg>' : '') +
+          '</div>';
+      }).join('');
+    }
+
+    function onOneRowClick(e) {
+      var row = e.target.closest ? e.target.closest('.one-row') : null;
+      if (!row) return;
+
+      var sid = Number(row.getAttribute('data-sid'));
+      // 再点一次取消：原型只有一个勾选位，换人就是换勾，不需要额外说明
+      onePicked = onePicked === sid ? null : sid;
+      paintOneList();
+      syncOneButton();
+      paintOneTip();
+
+      var go = modalHost ? modalHost.querySelector('.modal-foot .btn-primary') : null;
+      if (go) go.focus();
+    }
+
+    function syncOneButton() {
+      if (!modalHost) return;
+      var go = modalHost.querySelector('.modal-foot .btn-primary');
+      if (go) go.disabled = !onePicked;
+    }
+
+    /** 原型这行文案会点名班级："该生将进入软工2502班" */
+    function paintOneTip() {
+      var tip = document.querySelector('#oneTip');
+      if (!tip) return;
+      var hit = onePicked ? oneHitOf(onePicked) : null;
+      tip.innerHTML = '加入后按加入时的班级进入对应分组' +
+        (hit ? '；该生将进入' + esc(hit.className) + '。' : '。') +
+        '<br>学生已在本课 → 提示重复且不增加成员；该班成绩单已确认 → 拒绝加入。';
+    }
+
+    function sendOneJoin() {
+      if (!onePicked || busy) return;
+      var sid = onePicked;
+      busy = true;
+
+      API.post('courses/' + course.id + '/members', { studentId: sid })
+        .then(function (res) {
+          toast('已加入 ' + res.displayName + '（' + res.className + '）');
+          reloadGroup(res.classId || currentClassId);
+        })
+        .catch(function (err) {
+          if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+          showOneFail(err, sid);
+        })
+        .then(function () { busy = false; });
+    }
+
+    /** 三种拒绝各给一个标题：教师一眼就能分清是加错了人，还是这个班已经封了 */
+    function showOneFail(err, studentId) {
+      var hit = oneHitOf(studentId);
+      var who = hit ? hit.displayName + '（' + hit.studentNo + '）' : '该学生';
+      var title = '加入未成功';
+
+      if (err.code === 'DUPLICATE_MEMBER') {
+        title = '已在本课程中';
+      } else if (err.code === 'GROUP_CONFIRMED') {
+        title = '该班成绩已确认';
+      }
+
+      showModal({
+        title: title,
+        sub: who,
+        body: '<div class="m-box m-warn">' + esc(err.message) + '</div>',
+        buttons: [{
+          text: '知道了', primary: true,
+          onClick: function () { reloadGroup(currentClassId); }
+        }]
       });
     }
 
@@ -1554,6 +2180,22 @@
         trs[i].style.display = hit ? '' : 'none';
         if (hit) shown++;
       }
+
+      // 一条都不匹配时给一句空结果。否则表体被整排 display:none 掉，
+      // 屏幕上只剩表头和"共 0 / 7 条"，看着像表格没渲染出来（S18 验收第 3 条）
+      var noHit = document.getElementById('gradeNoHit');
+      if (shown === 0 && keyword) {
+        if (!noHit) {
+          noHit = document.createElement('tr');
+          noHit.id = 'gradeNoHit';
+          noHit.innerHTML = '<td colspan="3" style="padding:30px 8px;text-align:center;' +
+            'color:var(--muted)">没有匹配的学生，换个学号或姓名再试</td>';
+          gradeRows.appendChild(noHit);
+        }
+      } else if (noHit) {
+        gradeRows.removeChild(noHit);
+      }
+
       if (gradeTotal) {
         gradeTotal.textContent = keyword
           ? '共 ' + shown + ' / ' + trs.length + ' 条'
@@ -1658,11 +2300,21 @@
       API.get('courses/' + course.id).then(function (data) {
         course = data || {};
         groups = course.sheets || [];
+
+        // 移出最后一名成员后，后端会连空分组一起清掉；这时要退回无成员空态，
+        // 否则两栏会停在一个没有分组、也没有成绩单的界面上
+        if (!groups.length) {
+          currentClassId = null;
+          showEmpty();
+          return;
+        }
+        showBody();
+
         var found = null;
         for (var i = 0; i < groups.length; i++) {
           if (groups[i].classId === keepClassId) found = groups[i];
         }
-        currentClassId = found ? found.classId : (groups.length ? groups[0].classId : null);
+        currentClassId = found ? found.classId : groups[0].classId;
         paintMembers();
         paintTabs();
         paintSheet();
@@ -2029,6 +2681,19 @@
     if (btnConfirm) {
       btnConfirm.addEventListener('click', function () { submit('confirm'); });
     }
+    if (btnAddBatch) {
+      btnAddBatch.addEventListener('click', function () {
+        if (busy) return;
+        openBatchJoin();
+      });
+    }
+
+    if (btnAddOne) {
+      btnAddOne.addEventListener('click', function () {
+        if (busy) return;
+        openOneJoin();
+      });
+    }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeModal();
     });
@@ -2067,6 +2732,8 @@
 
     if (!courseId) {
       if (sheetTitle) sheetTitle.textContent = '未选择课程';
+      if (codeTag) { codeTag.textContent = ''; codeTag.hidden = true; }
+      if (nameTag) nameTag.textContent = '未选择课程';
       memberList.innerHTML = '<div style="padding:16px 4px;color:var(--muted);font-size:12px">' +
         '还没有指定课程。请到「我的课程」里选一门，点「进入课程」。' +
         '<a class="btn btn-primary btn-sm" style="margin-left:10px" href="courses.html">去我的课程</a>' +
@@ -2080,39 +2747,73 @@
       return;
     }
 
-    memberList.innerHTML = memberHint('正在加载课程…');
-    gradeRows.innerHTML = rowHint('正在加载成绩单…');
+    function loadCourse() {
+      memberList.innerHTML = memberHint('正在加载课程…');
+      gradeRows.innerHTML = rowHint('正在加载成绩单…');
 
-    API.get('courses/' + courseId).then(function (data) {
-      course = data || {};
-      groups = course.sheets || [];
+      API.get('courses/' + courseId).then(function (data) {
+        course = data || {};
+        groups = course.sheets || [];
 
-      // 记下这门课，侧栏「课程工作台」下次直接回到这里。
-      // 放在请求成功之后写，避免把不存在或无权限的 id 记下来，越点越错。
-      try { window.localStorage.setItem('gk:last-course', String(courseId)); } catch (e) { /* 隐私模式下忽略 */ }
+        // 记下这门课，侧栏「课程工作台」下次直接回到这里。
+        // 放在请求成功之后写，避免把不存在或无权限的 id 记下来，越点越错。
+        try { window.localStorage.setItem('gk:last-course', String(courseId)); } catch (e) { /* 隐私模式下忽略 */ }
 
-      if (codeTag) codeTag.textContent = course.code || '';
-      if (nameTag) nameTag.textContent = course.name || '';
+        if (codeTag) { codeTag.textContent = course.code || ''; codeTag.hidden = !course.code; }
+        if (nameTag) nameTag.textContent = course.name || '';
 
-      var wanted = wantGroup ? Number(wantGroup) : null;
-      var found = null;
-      for (var i = 0; i < groups.length; i++) {
-        if (groups[i].classId === wanted) found = groups[i];
-      }
-      currentClassId = found ? found.classId : (groups.length ? groups[0].classId : null);
+        // 一门课刚建好、还没加人时走原型 S27 的整页空态：
+        // 此时成员区与成绩区都是空的，留着只会让人以为界面没加载完
+        if (!groups.length) {
+          showEmpty();
+          return;
+        }
 
-      paintMembers();
-      paintTabs();
-      paintSheet();
-    }).catch(function (err) {
-      if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
-      memberList.innerHTML = memberHint('课程加载失败：' + err.message);
-      gradeRows.innerHTML = rowHint('课程加载失败：' + err.message);
-      if (sheetTitle) sheetTitle.textContent = '成绩单';
-      if (groupLabel) groupLabel.textContent = '';
-      if (gradeTotal) gradeTotal.textContent = '—';
-      setEditable(false);
-    });
+        showBody();
+
+        var wanted = wantGroup ? Number(wantGroup) : null;
+        var found = null;
+        for (var i = 0; i < groups.length; i++) {
+          if (groups[i].classId === wanted) found = groups[i];
+        }
+        currentClassId = found ? found.classId : groups[0].classId;
+
+        paintMembers();
+        paintTabs();
+        paintSheet();
+      }).catch(function (err) {
+        if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        // 读不到 ≠ 没有成员：这里必须给失败态和重试，不能落成空态（S27 第 2 条）
+        showFail(err);
+      });
+    }
+
+    if (wsRetry) {
+      wsRetry.addEventListener('click', function () {
+        showBody();
+        loadCourse();
+      });
+    }
+    if (wsBack) {
+      wsBack.addEventListener('click', function () {
+        window.location.href = 'courses.html';
+      });
+    }
+
+    // 空态里的两个入口和右上角那两个按钮是同一套逻辑，只是位置不同
+    if (wsEmpty) {
+      wsEmpty.addEventListener('click', function (e) {
+        var hit = e.target.closest ? e.target.closest('[data-empty-add]') : null;
+        if (!hit || busy) return;
+        if (hit.getAttribute('data-empty-add') === 'batch') {
+          openBatchJoin();
+        } else {
+          openOneJoin();
+        }
+      });
+    }
+
+    loadCourse();
   }
 
   /* --------------------------------------------------- 学生端成绩 */

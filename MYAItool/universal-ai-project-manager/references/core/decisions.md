@@ -1,0 +1,4 @@
+# Priorities and effort
+Respect explicit user priorities first. Otherwise consider deadline consequences, dependency unlocks, value, risk reduction, and effort; explain material tradeoffs. Do not invent numeric scores or stakeholder agreement. Identify capacity and critical dependencies before promising dates.
+Use deeper analysis for ambiguous architecture, irreversible choices, cross-project dependencies, and final validation. Use lighter analysis for formatting and routine record updates. This is reasoning allocation, not a claim to control the host model. Recommend a model only if asked and supported by current host information; do not silently switch it.
+Delegate only when authorized and available, with bounded scope and an integration owner. Otherwise perform the work sequentially. Stop retries when the same failure recurs without new evidence; document the cause and the concrete intervention needed.

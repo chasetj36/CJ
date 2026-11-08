@@ -1,0 +1,5 @@
+# Evidence-based reporting
+Separate observed facts, reported claims, inferences, and unknowns. Cite the source path, URL, artifact ID, or supplied message label and its date where available. Describe inaccessible or stale sources explicitly. Do not invent citations or test results.
+Use concise status: outcome and as-of time; verified changes since baseline; current work; blockers and risks; decisions needed; next action and owner. If no comparable baseline exists, say so instead of inventing a delta.
+Prefer milestone acceptance over numerical progress. If requested, compute completed eligible tasks / total eligible tasks, excluding cancelled tasks and stating the denominator; an empty denominator is unknown. Weighted progress requires agreed weights. Counts do not imply remaining effort or delivery probability.
+Distinguish saved records from proposed edits and executed actions from recommendations. Health is on_track, at_risk, blocked, or unknown, with supporting evidence; avoid claiming on_track without a credible plan and current evidence.

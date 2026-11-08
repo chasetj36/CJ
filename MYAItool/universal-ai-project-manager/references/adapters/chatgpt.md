@@ -1,0 +1,3 @@
+# ChatGPT adapter
+Use the generic capability contract in [generic agents](generic.md). In a host with native skill loading, use its configured mechanism; otherwise attach this package's relevant text files to the conversation and explicitly request use of the entrypoint.
+Use conversation retrieval only if exposed by the host. A conversation link is not proof its contents were read. If retrieval is unavailable, use supplied material and ask for missing excerpts only when needed. Files, connectors, persistent memory, and scheduled tasks are optional; report their actual availability. Do not claim installation into ChatGPT from merely creating an archive.

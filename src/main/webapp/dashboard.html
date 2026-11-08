@@ -34,6 +34,23 @@
 
     <div class="stats" id="stats"></div>
 
+    <!-- 无课程空态（原型 S11）：整页只有一个引导块，不显示 0 值统计卡与空表格。
+         0 值卡片看着像"有课但都没录"，与"一门课都还没有"是两件事，不能共用一套版式。 -->
+    <section class="card dash-empty" id="dashEmpty" hidden>
+      <div class="de-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 7v12"/>
+          <path d="M4.5 7h5a2.5 2.5 0 0 1 2.5 2.5V19a2.5 2.5 0 0 0-2.5-2.5h-5z"/>
+          <path d="M19.5 7h-5A2.5 2.5 0 0 0 12 9.5V19a2.5 2.5 0 0 1 2.5-2.5h5z"/>
+        </svg>
+      </div>
+      <h2 class="de-title">您还没有创建课程</h2>
+      <p class="de-sub">创建课程后，就能按班加入学生、登记并公布成绩。</p>
+      <a class="btn btn-primary" href="courses.html">创建课程</a>
+      <p class="de-note">课程只归创建它的教师管理，其他教师看不到您的课程数据（BR02）。</p>
+    </section>
+
     <div class="cols cols-wide">
 
       <section class="card">
@@ -48,9 +65,9 @@
           <thead>
             <tr>
               <th style="width:32%">课程</th>
-              <th style="width:11%">录入进度</th>
+              <th style="width:11%;white-space:nowrap">录入进度</th>
               <th style="width:28%">人数统计</th>
-              <th>班级级完成情况（按班）</th>
+              <th style="white-space:nowrap">班级级完成情况（按班）</th>
               <th style="width:11%">操作</th>
             </tr>
           </thead>
@@ -72,7 +89,7 @@
             </div>
           </div>
           <div id="pendingList"></div>
-          <div class="note">全部处理完后，这里显示完成提示。</div>
+          <div class="note" id="pendingNote">全部处理完后，这里显示完成提示。</div>
         </section>
 
         <section class="card">
@@ -99,6 +116,7 @@
 </div>
 
 <script src="assets/js/mock.js"></script>
+<script src="assets/js/api.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

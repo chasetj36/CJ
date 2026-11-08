@@ -1,0 +1,7 @@
+# State model
+Project fields: ID, title, objective, scope included/excluded, success criteria, owner, timezone, baseline date, target date, revision, updated timestamp, source index, assumptions, and next review.
+Task fields: ID, outcome, owner (or unassigned), status, priority, dependencies by ID, acceptance criteria, estimate with unit and confidence, target date, evidence, and next action.
+Statuses: proposed, ready, in_progress, blocked, done, cancelled. Proposed becomes ready when scope and acceptance are clear and dependencies are satisfied. Ready becomes in_progress when work begins. Any active task can become blocked with a reason and unblock condition. Resolve the blocker before returning to ready or in_progress. Done requires acceptance evidence; reopen to ready or in_progress if that evidence is invalidated, recording why. Cancellation records rationale and consequences and is not completion.
+Dependencies must reference existing task IDs and contain no cycles. Split or revise cyclic tasks before scheduling. An unmet dependency blocks readiness unless an explicit independent portion has been split out.
+Risks record probability, impact, owner, mitigation, trigger, and state. Issues are realized problems with an unblock action. Decisions record options, rationale, authority, date, and affected tasks. Unknown is distinct from none or zero.
+Dates use ISO 8601 with timezone for times. Preserve the user's timezone. Estimates are forecasts, not commitments; label working-day assumptions and capacity constraints.

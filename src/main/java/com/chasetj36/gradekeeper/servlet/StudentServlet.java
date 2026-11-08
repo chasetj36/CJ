@@ -1,10 +1,13 @@
 package com.chasetj36.gradekeeper.servlet;
 
+import com.chasetj36.gradekeeper.common.ApiException;
 import com.chasetj36.gradekeeper.common.ApiResult;
 import com.chasetj36.gradekeeper.common.JsonUtil;
 import com.chasetj36.gradekeeper.common.WebUtil;
+import com.chasetj36.gradekeeper.model.SessionUser;
 import com.chasetj36.gradekeeper.model.StudentForm;
 import com.chasetj36.gradekeeper.service.ClassService;
+import com.chasetj36.gradekeeper.service.CourseService;
 
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -22,9 +25,14 @@ import java.io.IOException;
  * <p>列表与新增仍留在 {@link ClassServlet}：它们天然是对某个班级提的请求。
  *
  * <ul>
+ *   <li>{@code GET /api/students?keyword=&courseId=} —— 在共享学生目录里搜人（S16）</li>
  *   <li>{@code PUT /api/students/{id}} —— 修正学号、姓名、当前班级（S09）</li>
  *   <li>{@code DELETE /api/students/{id}} —— 删除误建的学生与账号（S10）</li>
  * </ul>
+ *
+ * <p>搜索挂在学生目录而不是课程下面，是因为它的输入是"人"：教师记得的是
+ * 学号或姓名，不记得谁在哪个班。但它必须带上 {@code courseId}——
+ * 结果要标出"这个人已在课程中"，没有课程就无法回答这一列。
  */
 @WebServlet(name = "studentServlet", urlPatterns = "/api/students/*")
 public class StudentServlet extends BaseServlet {
@@ -32,6 +40,24 @@ public class StudentServlet extends BaseServlet {
     private static final long serialVersionUID = 1L;
 
     private final ClassService classService = new ClassService();
+    private final CourseService courseService = new CourseService();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        SessionUser user = requireTeacher(req);
+
+        // 搜索只认查询串，不接受 /api/students/123 这种形状：
+        // 单个学生的读接口目前没有页面要用，多一种形状就多一处要防的误用
+        String pathInfo = req.getPathInfo();
+        if (pathInfo != null && !"/".equals(pathInfo) && !pathInfo.isEmpty()) {
+            throw ApiException.notFound("接口不存在：" + pathInfo);
+        }
+
+        long courseId = parseId(req.getParameter("courseId"), "课程 id");
+        JsonUtil.write(resp, ApiResult.ok(
+                courseService.searchStudents(user.getAccountId(), courseId,
+                        req.getParameter("keyword"))));
+    }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {

@@ -3,6 +3,7 @@ package com.chasetj36.gradekeeper.dao;
 import com.chasetj36.gradekeeper.db.DBUtil;
 import com.chasetj36.gradekeeper.model.Course;
 import com.chasetj36.gradekeeper.model.CourseSheet;
+import com.chasetj36.gradekeeper.model.DashboardRow;
 import com.chasetj36.gradekeeper.model.GradeRow;
 
 import java.math.BigDecimal;
@@ -12,9 +13,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 课程与成绩单数据访问。
@@ -103,6 +106,45 @@ public class CourseDao {
                     + "         gs.id, gs.status, gs.version "
                     + "ORDER BY cm.course_id ASC, cl.class_no ASC";
 
+    /*
+     * 教师看板的聚合（S25、S30）。
+     *
+     * 三类人数的口径写在 SQL 里，是为了让课程级与班级级同源：班级行由 GROUP BY 出，
+     * 课程级由这些行在 Java 里相加，两边不可能算出不同的数（BR13 要求同源同口径）。
+     * 若课程级另写一条 SQL，日后有人只改一边，数字就会对不上，且很难发现。
+     *
+     * 人数用 COUNT(DISTINCT ...) 而不是 COUNT(*)：LEFT JOIN 到成绩单与分数后，
+     * 一个成员会因为 join 而在结果里出现多行，直接 COUNT(*) 会翻倍。
+     */
+    private static final String SQL_DASHBOARD_ROWS =
+            "SELECT c.id AS course_id, c.code, c.name, c.pass_score, "
+                    + "       COALESCE(cm.class_snapshot_id, 0) AS class_id, cl.name AS class_name, "
+                    + "       cl.class_no, "
+                    + "       COALESCE(gs.id, 0) AS sheet_id, "
+                    + "       COALESCE(gs.status, 'draft') AS status, "
+                    + "       COUNT(DISTINCT cm.student_id) AS member_count, "
+                    + "       COALESCE(SUM(CASE WHEN g.score IS NOT NULL THEN 1 ELSE 0 END), 0) "
+                    + "           AS entered_count, "
+                    // 未录入（score 为 NULL）只计入未录，不计入不及格；0 分是成绩，低于及格线
+                    + "       COALESCE(SUM(CASE WHEN g.score IS NOT NULL AND g.score < c.pass_score "
+                    + "                        THEN 1 ELSE 0 END), 0) AS failed_count "
+                    + "FROM course c "
+                    + "LEFT JOIN course_member cm ON cm.course_id = c.id "
+                    + "LEFT JOIN clazz cl ON cl.id = cm.class_snapshot_id "
+                    + "LEFT JOIN grade_sheet gs "
+                    + "       ON gs.course_id = c.id AND gs.class_id = cm.class_snapshot_id "
+                    + "LEFT JOIN grade g "
+                    + "       ON g.sheet_id = gs.id AND g.student_id = cm.student_id "
+                    + "WHERE c.teacher_id = ? ";
+
+    /** 带课程过滤时追加这一段；参数位置在 teacher_id 之后 */
+    private static final String SQL_DASHBOARD_ROWS_ONE_COURSE = "AND c.id = ? ";
+
+    private static final String SQL_DASHBOARD_ROWS_TAIL =
+            "GROUP BY c.id, c.code, c.name, c.pass_score, cm.class_snapshot_id, "
+                    + "         cl.name, cl.class_no, gs.id, gs.status "
+                    + "ORDER BY c.id ASC, cl.class_no ASC";
+
     /** 人数用标量子查询带上，这样 mapCourse 对所有查询都能同一套取值，不必分叉 */
     private static final String SQL_FIND_BY_ID =
             "SELECT c.id, c.code, c.name, c.teacher_id, c.max_score, c.decimal_places, c.pass_score, "
@@ -121,6 +163,81 @@ public class CourseDao {
 
     private static final String SQL_COUNT_MEMBERS =
             "SELECT COUNT(*) AS n FROM course_member WHERE course_id = ?";
+
+    /* ------------------------------------------------- 课程成员（S15） */
+
+    /**
+     * 课程里已有的学生 id。
+     *
+     * <p>批量加入要把"本已在课程中"算成"跳过"而不是报错（S15 验收：新增 2、跳过 1），
+     * 所以先整批取一次，判定放在内存里做，不为每个人发一条查询。
+     */
+    private static final String SQL_MEMBER_STUDENT_IDS =
+            "SELECT student_id FROM course_member WHERE course_id = ?";
+
+    /**
+     * 某分组（课程 × 加入时班级）的成绩单状态。
+     *
+     * <p>用 class_snapshot_id 而不是学生当前班级来查：成绩单挂的是快照班级，
+     * 拿当前班级去查，学生一转班就查不到自己那张单。
+     *
+     * @return 该分组还没建单时为 null
+     */
+    private static final String SQL_GROUP_SHEET_STATUS =
+            "SELECT status FROM grade_sheet WHERE course_id = ? AND class_id = ?";
+
+    /**
+     * 加入一名成员。{@code class_snapshot_id} 记的是加入那一刻学生所在的班（BR05），
+     * 此后学生转班也不改这一列。
+     *
+     * <p>重复加入靠 {@code uk_member (course_id, student_id)} 兜底：
+     * 调用方先按内存里的名单跳过，仍可能撞上并发插入，那时由唯一键拦下来，
+     * 服务层把它翻成"跳过"而不是 500。
+     */
+    private static final String SQL_INSERT_MEMBER =
+            "INSERT INTO course_member (course_id, student_id, class_snapshot_id) VALUES (?, ?, ?)";
+
+    /* ------------------------------------------------- 移出成员（S17） */
+
+    /** 该生在这门课里的分组；不在课程中时查不到行 */
+    private static final String SQL_MEMBER_SNAPSHOT =
+            "SELECT class_snapshot_id FROM course_member WHERE course_id = ? AND student_id = ?";
+
+    /**
+     * 该生在本组成绩单里已有几行成绩。
+     *
+     * <p>{@code score} 为 NULL 的行不算：未录入的行在 grade 表里是真实存在的一行，
+     * 按"有行即有成绩"判断，会让一个刚建完单、谁都没录的课程连一个人都移不出去。
+     * {@code published_score} 一并算上——解锁退回草稿后分数还在库里，那也是成绩。
+     *
+     * <p>只按 {@code class_snapshot_id} 对应的那张单查：学生转班后仍算在原分组里（BR05），
+     * 拿当前班级去找单，会漏掉他真正挂着成绩的那一张。
+     */
+    private static final String SQL_MEMBER_SCORE_COUNT =
+            "SELECT COUNT(*) AS n FROM grade g "
+                    + "JOIN grade_sheet gs ON gs.id = g.sheet_id "
+                    + "WHERE gs.course_id = ? AND gs.class_id = ? AND g.student_id = ? "
+                    + "AND (g.score IS NOT NULL OR g.published_score IS NOT NULL)";
+
+    private static final String SQL_DELETE_MEMBER =
+            "DELETE FROM course_member WHERE course_id = ? AND student_id = ?";
+
+    /** 该分组还剩多少人；为 0 说明移除的是最后一名，分组不该再留在库里 */
+    private static final String SQL_COUNT_GROUP_MEMBERS =
+            "SELECT COUNT(*) AS n FROM course_member WHERE course_id = ? AND class_snapshot_id = ?";
+
+    /**
+     * 清掉空分组遗留的成绩单（S17 第四条验收）。
+     *
+     * <p>只删草稿、且单内没有任何非空分数的单。已确认的分组在走到这里之前就被拒了，
+     * 但万一状态在两步之间被改过，这条 WHERE 仍然拦得住：
+     * grade 挂了 ON DELETE CASCADE，删错一张单会连带抹掉真实成绩。
+     */
+    private static final String SQL_DELETE_EMPTY_SHEET =
+            "DELETE FROM grade_sheet "
+                    + "WHERE course_id = ? AND class_id = ? AND status = 'draft' "
+                    + "AND NOT EXISTS (SELECT 1 FROM grade g WHERE g.sheet_id = grade_sheet.id "
+                    + "AND (g.score IS NOT NULL OR g.published_score IS NOT NULL))";
 
     /**
      * 删除课程，条件里再挡一次"没有成员"（S13）。
@@ -197,6 +314,46 @@ public class CourseDao {
             return courses;
         } catch (SQLException e) {
             throw new IllegalStateException("查询教师课程失败：" + teacherId, e);
+        }
+    }
+
+    /**
+     * 教师看板的原始聚合行：每门课 × 每个加入时班级一行。
+     *
+     * @param courseId 只统计这一门；传 null 表示本人全部课程
+     */
+    public List<DashboardRow> listDashboardRows(long teacherId, Long courseId) {
+        String sql = SQL_DASHBOARD_ROWS
+                + (courseId == null ? "" : SQL_DASHBOARD_ROWS_ONE_COURSE)
+                + SQL_DASHBOARD_ROWS_TAIL;
+
+        List<DashboardRow> rows = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, teacherId);
+            if (courseId != null) {
+                ps.setLong(2, courseId);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DashboardRow row = new DashboardRow();
+                    row.setCourseId(rs.getLong("course_id"));
+                    row.setCode(rs.getString("code"));
+                    row.setName(rs.getString("name"));
+                    row.setPassScore(rs.getBigDecimal("pass_score"));
+                    row.setClassId(rs.getLong("class_id"));
+                    row.setClassName(rs.getString("class_name"));
+                    row.setSheetId(rs.getLong("sheet_id"));
+                    row.setStatus(rs.getString("status"));
+                    row.setMemberCount(rs.getInt("member_count"));
+                    row.setEnteredCount(rs.getInt("entered_count"));
+                    row.setFailedCount(rs.getInt("failed_count"));
+                    rows.add(row);
+                }
+            }
+            return rows;
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询看板统计失败：" + teacherId, e);
         }
     }
 
@@ -490,6 +647,143 @@ public class CourseDao {
             }
         } catch (SQLException e) {
             throw new IllegalStateException("统计课程成员数失败：" + courseId, e);
+        }
+    }
+
+    /* ------------------------------------------------------- 课程成员 */
+
+    /** 课程里已有的学生 id（S15：用来把重复加入判成跳过） */
+    public Set<Long> memberStudentIds(Connection conn, long courseId) {
+        Set<Long> ids = new HashSet<>();
+        try (PreparedStatement ps = conn.prepareStatement(SQL_MEMBER_STUDENT_IDS)) {
+            ps.setLong(1, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getLong("student_id"));
+                }
+            }
+            return ids;
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询课程成员失败：" + courseId, e);
+        }
+    }
+
+    /**
+     * 某分组的成绩单状态。
+     *
+     * @return {@code draft} / {@code confirmed}；该分组还没建单时返回 null
+     */
+    public String groupSheetStatus(Connection conn, long courseId, long classId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_GROUP_SHEET_STATUS)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, classId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString("status") : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("查询分组成绩单状态失败：" + courseId + "/" + classId, e);
+        }
+    }
+
+    /**
+     * 加入一名成员。
+     *
+     * <p>唯一键冲突时抛 {@link IllegalStateException}，cause 是
+     * {@link java.sql.SQLIntegrityConstraintViolationException}，由服务层判定为"跳过"。
+     */
+    public int insertMember(Connection conn, long courseId, long studentId, long classSnapshotId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_MEMBER)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, studentId);
+            ps.setLong(3, classSnapshotId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "加入课程成员失败：" + courseId + "/" + studentId, e);
+        }
+    }
+
+    /* ------------------------------------------------- 移出成员（S17） */
+
+    /**
+     * 该生在这门课里属于哪个分组（加入时的班级）。
+     *
+     * @return 不在课程中时返回 null
+     */
+    public Long memberSnapshot(Connection conn, long courseId, long studentId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_MEMBER_SNAPSHOT)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, studentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong("class_snapshot_id") : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "查询成员分组失败：" + courseId + "/" + studentId, e);
+        }
+    }
+
+    /**
+     * 该生在本组成绩单里已有几行成绩。
+     *
+     * @return 大于 0 表示已有成绩，S17 要求先清空并暂存才能移除
+     */
+    public int memberScoreCount(Connection conn, long courseId, long classId, long studentId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_MEMBER_SCORE_COUNT)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, classId);
+            ps.setLong(3, studentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("n") : 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "查询成员成绩失败：" + courseId + "/" + studentId, e);
+        }
+    }
+
+    /**
+     * 移出一名成员。只删 course_member，不碰 student：
+     * 学生账号与当前班级与是否在某门课里无关（S17 正常验收）。
+     */
+    public int deleteMember(Connection conn, long courseId, long studentId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE_MEMBER)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, studentId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "移出课程成员失败：" + courseId + "/" + studentId, e);
+        }
+    }
+
+    /** 该分组还剩多少人；为 0 说明移除的是最后一名，分组不该再留着 */
+    public int countGroupMembers(Connection conn, long courseId, long classId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_COUNT_GROUP_MEMBERS)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, classId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("n") : 0;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "统计分组人数失败：" + courseId + "/" + classId, e);
+        }
+    }
+
+    /**
+     * 清掉空分组遗留的成绩单。
+     *
+     * @return 受影响行数；0 表示本来就没建单，或单里还有成绩，故意不动
+     */
+    public int deleteEmptySheet(Connection conn, long courseId, long classId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE_EMPTY_SHEET)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, classId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "删除空分组成绩单失败：" + courseId + "/" + classId, e);
         }
     }
 

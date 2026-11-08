@@ -1,0 +1,4 @@
+# Handoff and closure
+Handoff: capture objective, authoritative record locations, revision, as-of time, completed evidence, active tasks, blockers, assumptions, decisions, and the next executable action. Include reproduction or validation instructions where relevant. Exclude secrets and unnecessary personal information.
+Resume: read the handoff and current authoritative files; reconcile revisions and verify critical claims before acting. If evidence is unavailable, preserve the claim as unverified.
+Close: compare deliverables with success criteria, record acceptance evidence and remaining obligations, identify ownership for follow-up, and mark closure only when criteria are met or the user explicitly ends the project. Distinguish completed from cancelled or partially delivered. Do not archive, publish, or notify others unless authorized.

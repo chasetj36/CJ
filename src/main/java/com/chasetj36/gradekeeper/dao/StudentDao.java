@@ -2,6 +2,7 @@ package com.chasetj36.gradekeeper.dao;
 
 import com.chasetj36.gradekeeper.db.DBUtil;
 import com.chasetj36.gradekeeper.model.StudentBrief;
+import com.chasetj36.gradekeeper.model.StudentSearchHit;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -43,10 +44,79 @@ public class StudentDao {
                     + "JOIN clazz c ON c.id = s.class_id "
                     + "WHERE s.account_id = ?";
 
+    /**
+     * 在共享学生目录里按学号或姓名搜人，并顺带标出"是否已在某门课程里"（S16）。
+     *
+     * <p>三个要点：
+     * 一是范围是全校学生，不限班级——S16 讲的就是"后来补充加入的学生"，
+     * 他可能来自任何班；
+     * 二是用 left join 而不是把已在课程的人过滤掉，否则教师搜不到人时
+     * 只会以为这人不存在，而实际上他早就加过了，真正的原因看不到；
+     * 三是结果按"未加入的排前面"排序，教师最常见的操作是从上往下挑。
+     *
+     * <p>{@code LIKE} 的 % 与 _ 在参数里做了转义：学号与姓名里出现这两个字符
+     * 概率很低，但一旦出现，不转义就会变成"搜 a 却列出全库"。
+     */
+    private static final String SQL_SEARCH =
+            "SELECT s.account_id, s.student_no, a.display_name, s.class_id, c.name AS class_name, "
+                    + "(cm.student_id IS NOT NULL) AS in_course "
+                    + "FROM student s "
+                    + "JOIN account a ON a.id = s.account_id "
+                    + "JOIN clazz c ON c.id = s.class_id "
+                    + "LEFT JOIN course_member cm "
+                    + "ON cm.course_id = ? AND cm.student_id = s.account_id "
+                    + "WHERE s.student_no LIKE ? ESCAPE '\\\\' OR a.display_name LIKE ? ESCAPE '\\\\' "
+                    + "ORDER BY in_course ASC, s.student_no ASC "
+                    + "LIMIT ?";
+
+    public List<StudentSearchHit> search(Connection conn, long courseId, String keyword, int limit) {
+        List<StudentSearchHit> result = new ArrayList<>();
+        String like = "%" + escapeLike(keyword) + "%";
+        try (PreparedStatement ps = conn.prepareStatement(SQL_SEARCH)) {
+            ps.setLong(1, courseId);
+            ps.setString(2, like);
+            ps.setString(3, like);
+            ps.setInt(4, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    StudentSearchHit hit = new StudentSearchHit();
+                    hit.setAccountId(rs.getLong("account_id"));
+                    hit.setStudentNo(rs.getString("student_no"));
+                    hit.setDisplayName(rs.getString("display_name"));
+                    hit.setClassId(rs.getLong("class_id"));
+                    hit.setClassName(rs.getString("class_name"));
+                    hit.setInCourse(rs.getBoolean("in_course"));
+                    result.add(hit);
+                }
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new IllegalStateException("搜索学生失败：" + keyword, e);
+        }
+    }
+
+    /** 把 LIKE 的通配符转成普通字符，反斜杠本身要先转 */
+    private static String escapeLike(String raw) {
+        return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
     public List<StudentBrief> listByClass(long classId) {
+        try (Connection conn = DBUtil.getConnection()) {
+            return listByClass(conn, classId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("按班级查询学生失败：" + classId, e);
+        }
+    }
+
+    /**
+     * 同上，但复用调用方已有的连接。
+     *
+     * <p>批量加入成员（S15）要在同一个事务里现取名单、再写 course_member：
+     * 用独立连接会读到事务外的一瞬间，名单与快照就可能对不上。
+     */
+    public List<StudentBrief> listByClass(Connection conn, long classId) {
         List<StudentBrief> result = new ArrayList<>();
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_BY_CLASS)) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_BY_CLASS)) {
             ps.setLong(1, classId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
