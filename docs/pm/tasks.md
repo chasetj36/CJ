@@ -1,6 +1,6 @@
 # 任务登记册 — GK-CJ-2026
 
-Updated: 2026-11-08T18:05+08:00
+Updated: 2026-11-08T18:37+08:00
 Baseline compared: .workbuddy/memory/PROGRESS.md（2026-11-08 18:00 版，已刷新至 33/33）
 说明：本文件是故事状态的唯一权威记录。状态取值 done / in_progress / ready / blocked / proposed。
 
@@ -17,6 +17,11 @@ Baseline compared: .workbuddy/memory/PROGRESS.md（2026-11-08 18:00 版，已刷
 5. .workbuddy/memory/PROGRESS.md 同步刷新到 18:00 版：原来停在 11-06（还写着
    完成 27 条、S15—S17 无写接口），现改为 33/33，并补了四条本轮新增的踩坑。
 6. 仍只剩一件工程任务：T-05 README（等唐先生同意再写）。
+7. 18:35 补记：T-05 已完成。README.md 共 223 行，接口表逐条对着 Servlet 的
+   @WebServlet 与 doGet/doPost/doPut/doDelete 核过（改动两处错记：
+   /api/sheets/{id} 只有 PUT 没有 GET、录分设置是 PUT /api/courses/settings 而非
+   /api/sheets/{id}/setting；新建学生走 POST /api/classes/{id}/students，
+   /api/students 只有 GET）。正文不含明文口令，只指向 db/seed.sql 顶部注释。
 
 ## 2026-11-08 17:55 S27 补齐、S18 复测、S15 补点
 
@@ -222,8 +227,7 @@ N/A 不适用
 小计：33 条故事全部在上表中。done 33，in_progress 0，ready 0，
 blocked 0，proposed 0。按验收口径计算完成率：33/33 = 100%（分母为全部 33 条，无取消项）。
 S15 的浏览器待验证项与 S18 的补测义务均已在 2026-11-08 17:55 这一轮解除，
-故事层面已无未验收项；余下的工程任务只剩 T-05 README（待唐先生同意），
-T-04 推送与 T-08 去留已于 2026-11-08 18:05 关闭。
+故事层面已无未验收项；工程任务 T-04、T-05、T-07、T-08 均已关闭，无遗留。
 
 ## 工程与文档任务
 
@@ -233,7 +237,7 @@ T-04 推送与 T-08 去留已于 2026-11-08 18:05 关闭。
 | T-02 | 9 张表建表与种子数据 | done | V1 | 无 | 2026-11-02.md 阶段1：唯一约束与 CHECK 均能拒绝违规数据 | 无 |
 | T-03 | 三份 docx 追平原型（S33/BR20/Q 全关闭） | done | V1 | 无 | 2026-11-02.md 记录逐项改动；本轮未重读 docx 原文 | 无 |
 | T-04 | 推送本地积压提交 | done | V1 | 唐先生指令 | 2026-11-08 18:03：git push origin main，2b3c35c..fa96bdd，3 个提交（3c5d60b、e7a31dc、fa96bdd）全部上远端；rev-list origin/main..HEAD 为 0 | 无 |
-| T-05 | 补 README（项目说明与启动方式） | proposed | V3 | 无 | 根目录只有 CONTRIBUTING.md，无 README.md | 待唐先生同意后撰写 |
+| T-05 | 补 README（项目说明与启动方式） | done | V1 | 无 | 2026-11-08 18:35：README.md 223 行，含定位、8 页功能表、技术栈、目录结构、五步本地运行、脚本表、22 条接口表、9 条数据约束、已知取舍、文档索引 | 无 |
 | T-06 | 看板统计接口 | done | V1 | 无 | 2026-11-08：GET /api/dashboard 落地，S25、S30 四条验收 + 六条异常路径 + 浏览器五个界面状态实测通过 | 无 |
 | T-07 | 清理构建目录遗留截图 | done | V1 | 无 | 2026-11-08：target/ 下 30 张测试截图（含旧的四张 s33-*）全部删除，目录已无 png | 无 |
 | T-08 | 决定 MYAItool/ 是否入库 | done | V1 | 唐先生决策 | 2026-11-08 18:03：唐先生选择「三个都入库」，MYAItool（22 个文件）与 docs/（4 份）随 fa96bdd 入库并推送 | 无 |
@@ -242,6 +246,7 @@ T-04 推送与 T-08 去留已于 2026-11-08 18:05 关闭。
 
 | 任务 | 时间 | 状态变化 | 原因 | 解除条件 |
 | --- | --- | --- | --- | --- |
+| T-05 | 2026-11-08 18:35 | proposed → done | 写出 README.md，内容逐条对照代码与脚本核对 | — |
 | T-04 | 2026-11-08 18:05 | blocked → done | 唐先生授权提交并推送；一次推 3 个提交，rev-list 归 0 | — |
 | T-08 | 2026-11-08 18:05 | proposed → done | 唐先生选择三个都入库，MYAItool 与 docs/ 随 fa96bdd 入版本库 | — |
 | S27 | 2026-11-08 17:55 | in_progress → done | 按原型 S27 重做整页空态与失败态；三条验收实测（含 500 拦截与 403），两处入口均点开 | — |
