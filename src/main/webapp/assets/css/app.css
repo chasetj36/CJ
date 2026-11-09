@@ -751,7 +751,7 @@ input, select {
   margin: 0 0 10px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-1);
+  color: var(--text);
 }
 
 .dash-empty .de-sub {
