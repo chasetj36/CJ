@@ -26,9 +26,7 @@
 --   改种子前请先确认这三条：它们不是 bug，是取舍。
 -- ----------------------------------------------------------------------------
 -- 统一初始口令：123456（6 位纯数字）
---   这是一次性初始口令，本身不满足需求 4.3 的强度要求，
---   所以除教师账号与陈晓阳（101）外，其余学生 must_change_pwd 均为 1，
---   首次登录必须改密后才能进入其它页面（BR16）。
+--   按2026-11-16用户要求，学生首次登录直接进入课程与成绩页；可主动修改口令。
 -- 口令哈希：PBKDF2-HMAC-SHA256，310000 次迭代，盐 gradekeeper2026!
 --   种子数据全部账号共用同一盐，仅为便于本地初始化；
 --   正式的学生账号由系统生成，必须一人一盐（见 S07 与 BR04）。
@@ -79,29 +77,28 @@ INSERT INTO account (id, login_name, password_hash, role, display_name, must_cha
   (2, 'lina',     'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'teacher', '李娜', 0),
 
   (101, '2026010101', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '陈晓阳', 0),
-  (102, '2026010102', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '林思远', 1),
-  (103, '2026010103', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '王雨桐', 1),
-  (104, '2026010104', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '赵子墨', 1),
-  (105, '2026010105', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '孙嘉怡', 1),
-  (106, '2026010106', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '周浩然', 1),
-  (107, '2026010107', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '吴欣悦', 1),
+  (102, '2026010102', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '林思远', 0),
+  (103, '2026010103', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '王雨桐', 0),
+  (104, '2026010104', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '赵子墨', 0),
+  (105, '2026010105', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '孙嘉怡', 0),
+  (106, '2026010106', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '周浩然', 0),
+  (107, '2026010107', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '吴欣悦', 0),
 
-  (201, '2026010201', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '郑嘉豪', 1),
-  (202, '2026010202', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '黄思琪', 1),
-  (203, '2026010203', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '徐子涵', 1),
-  (204, '2026010204', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '何俊杰', 1),
-  (205, '2026010205', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '马晓彤', 1),
-  (206, '2026010206', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '罗天宇', 1),
+  (201, '2026010201', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '郑嘉豪', 0),
+  (202, '2026010202', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '黄思琪', 0),
+  (203, '2026010203', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '徐子涵', 0),
+  (204, '2026010204', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '何俊杰', 0),
+  (205, '2026010205', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '马晓彤', 0),
+  (206, '2026010206', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '罗天宇', 0),
 
-  (301, '2026010301', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '谢明轩', 1),
-  (302, '2026010302', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '高雨晴', 1);
+  (301, '2026010301', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '谢明轩', 0),
+  (302, '2026010302', 'pbkdf2_sha256$310000$Z3JhZGVrZWVwZXIyMDI2IQ==$Os64GRL3ort6V6NyTRL58LMZeIWR9ijvsg7hnSqEh+U=', 'student', '高雨晴', 0);
 
 
 -- ----------------------------------------------------------------------------
 -- 3. 学生档案
 -- ----------------------------------------------------------------------------
--- 陈晓阳（101）的 must_change_pwd 置 0，便于直接登录验证学生端页面；
--- 其余学生保持 1，用于验证首次登录强制改密流程（S28）。
+-- 学生不强制首次改密，登录后进入课程与成绩页；主动改密仍通过账号设置进行。
 INSERT INTO student (account_id, student_no, class_id) VALUES
   (101, '2026010101', 1),
   (102, '2026010102', 1),

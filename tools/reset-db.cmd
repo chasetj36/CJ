@@ -20,12 +20,16 @@ if not exist %MYSQL% (
   exit /b 1
 )
 
-echo [1/2] applying schema.sql ...
+echo [1/3] applying schema.sql ...
 %MYSQL% -u root --default-character-set=utf8mb4 < "%ROOT%\db\schema.sql"
 if errorlevel 1 goto fail
 
-echo [2/2] applying seed.sql ...
+echo [2/3] applying seed.sql ...
 %MYSQL% -u root --default-character-set=utf8mb4 < "%ROOT%\db\seed.sql"
+if errorlevel 1 goto fail
+
+echo [3/3] applying student extension baseline ...
+%MYSQL% -u root --default-character-set=utf8mb4 --execute="source D:/XueXi/javaweb/CJ/db/migrations/003_student_extensions.sql"
 if errorlevel 1 goto fail
 
 %MYSQL% -u root -N -e "SELECT CONCAT('accounts=', COUNT(*)) FROM grade_keeper.account;"
