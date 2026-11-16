@@ -34,6 +34,9 @@ public class MyCourse {
 
     /** 已公布的分数，已按课程小数位格式化；未公布为 null */
     private String score;
+    private String reviewStatus;
+    public String getReviewStatus() { return reviewStatus; }
+    public void setReviewStatus(String value) { reviewStatus=value; }
 
     public long getCourseId() {
         return courseId;

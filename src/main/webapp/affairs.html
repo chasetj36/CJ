@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>通知与申请 · 绩枢</title><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/affairs.css"></head>
+<body data-role="" data-nav="affairs"><div class="shell"><main class="main">
+<div class="page-head"><div><h1 class="page-title">通知与申请</h1><p id="affairsSubtitle" class="page-sub">集中查看通知、处理成绩复核与资料纠错</p></div><div class="card-actions"><span id="affairsRole" class="page-head-right">身份确认中</span><button class="btn btn-ghost" id="affairsRefresh" type="button">刷新</button></div></div>
+<section class="card affairs-card" aria-label="通知与申请工作区">
+<div class="affairs-tabs" role="group" aria-label="事项分类"><button type="button" data-category="all" aria-pressed="true">全部事项 <span id="countAll">0</span></button><button type="button" data-category="notifications" aria-pressed="false">站内通知 <span id="countNotifications">0</span></button><button type="button" data-category="reviews" aria-pressed="false">成绩复核 <span id="countReviews">0</span></button><button type="button" data-category="corrections" aria-pressed="false">资料纠错 <span id="countCorrections">0</span></button></div>
+<div class="affairs-student-actions" id="affairsStudentActions" hidden><span class="cell-sub">提交新申请</span><button type="button" class="btn btn-ghost btn-sm affairs-create-trigger" data-create="reviews" aria-pressed="false" aria-haspopup="dialog" aria-controls="affairsCreate">申请成绩复核</button><button type="button" class="btn btn-ghost btn-sm affairs-create-trigger" data-create="corrections" aria-pressed="false" aria-haspopup="dialog" aria-controls="affairsCreate">申请资料纠错</button></div>
+
+<div class="affairs-toolbar"><input class="input" id="affairsSearch" placeholder="搜索学生、课程或申请内容" aria-label="搜索事项"><select class="input" id="affairsState" aria-label="事项状态"><option value="all">全部状态</option><option value="pending">待处理申请</option><option value="unread">未读通知</option><option value="processed">已处理或已读</option></select><span id="affairsCounts" class="cell-sub"></span><button type="button" class="btn btn-ghost btn-sm" id="affairsReadAll">全部标为已读</button></div>
+<div id="affairsMessage" role="status" aria-live="polite" class="affairs-message" hidden></div><div id="affairsErrors" role="alert" class="affairs-errors" hidden></div>
+<div class="affairs-body"><div class="affairs-list-column"><div id="affairsList" class="affairs-list"><p class="list-hint">正在读取事项…</p></div><div id="affairsPager" class="pager affairs-pager"></div></div><section id="affairsDetail" class="affairs-detail" aria-label="事项详情"><div class="affairs-empty">从左侧选择一条事项，查看详情与处理进度</div></section></div>
+</section></main></div>
+<dialog class="affairs-create" id="affairsCreate" aria-labelledby="affairsCreateTitle" aria-modal="true">
+<div class="card-head"><h2 class="card-title" id="affairsCreateTitle" tabindex="-1">提交申请</h2><button type="button" class="btn btn-ghost btn-sm" id="affairsCreateClose" aria-label="关闭申请对话框">关闭</button></div>
+<div id="affairsDialogMessage" role="status" aria-live="polite" class="affairs-message" hidden></div><div id="affairsDialogErrors" role="alert" class="affairs-errors" hidden></div><button type="button" id="affairsDialogRefresh" class="btn btn-ghost btn-sm" hidden>重新加载</button>
+<form id="affairsReviewForm" hidden>
+<label for="affairsReviewCourse">已公布成绩的课程</label><select class="input" id="affairsReviewCourse" required></select><p class="cell-sub" id="affairsReviewHint"></p>
+<label for="affairsReviewMessage">复核说明</label><textarea class="input" id="affairsReviewMessage" maxlength="1000" required placeholder="请说明需要核对的内容，最多1000字"></textarea>
+<p class="cell-sub">申请送达任课教师；同一课程只能有一条待处理申请。</p><button type="submit" class="btn btn-primary" id="affairsReviewSubmit">提交复核申请</button>
+</form>
+<form id="affairsCorrectionForm" hidden>
+<label for="affairsCorrectionField">需要更正的字段</label><select class="input" id="affairsCorrectionField"><option value="name">姓名</option><option value="studentNo">学号</option><option value="classId">当前班级</option><option value="gender">性别</option></select>
+<p class="cell-sub">当前值：<strong id="affairsCorrectionCurrent"></strong></p><label for="affairsCorrectionValue" id="affairsCorrectionValueLabel">建议更正为</label><input class="input" id="affairsCorrectionValue" maxlength="50" required><select class="input" id="affairsCorrectionGender" aria-label="建议性别" hidden disabled><option value="男">男</option><option value="女">女</option><option value="未填写">未填写</option></select><select class="input" id="affairsCorrectionClass" aria-label="目标班级" hidden disabled required></select>
+<label for="affairsCorrectionTeacher">受理教师</label><select class="input" id="affairsCorrectionTeacher" required></select><p class="cell-sub">优先列出本人任课教师，请确认该教师可以协助核对资料。</p>
+<label for="affairsCorrectionReason">纠错说明</label><textarea class="input" id="affairsCorrectionReason" maxlength="1000" required placeholder="请说明资料错误及核对依据，最多1000字"></textarea>
+<p class="cell-sub">同一字段只能有一条待处理申请；批准后更新档案，登录名、历史课程分组和已有成绩保留。</p><button type="submit" class="btn btn-primary" id="affairsCorrectionSubmit">提交纠错申请</button>
+</form></dialog>
+<script src="assets/js/api.js"></script><script src="assets/js/app.js"></script><script src="assets/js/affairs.js"></script></body></html>

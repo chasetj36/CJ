@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资料纠错 · 绩枢</title><link rel="stylesheet" href="assets/css/app.css"></head>
+<body data-role="student" data-nav="profile-requests"><div class="shell"><main class="main">
+<div class="page-head"><div><h1 class="page-title">资料纠错</h1><p class="page-sub">学生说明问题，指定教师核对后更新档案</p></div><button class="btn btn-ghost" id="requestRefresh" type="button">刷新</button></div>
+<p id="requestNotice" role="status"></p>
+<div class="correction-layout">
+<section class="card" id="correctionCreate" hidden>
+<h2 class="card-title">提交资料纠错</h2><p class="card-sub">同一字段只能有一条待处理申请</p>
+<form id="correctionForm" class="correction-form">
+<label for="correctionField">需要更正的字段</label><select class="input" id="correctionField"><option value="name">姓名</option><option value="studentNo">学号</option><option value="classId">当前班级</option></select>
+<p class="correction-current">当前值：<strong id="correctionCurrent"></strong></p>
+<label for="correctionValue" id="correctionValueLabel">建议更正为</label><input class="input" id="correctionValue" maxlength="50" required>
+<select class="input" id="correctionClass" aria-label="目标班级" hidden disabled></select>
+<label for="correctionTeacher">受理教师</label><select class="input" id="correctionTeacher" required></select><p class="insight-note">优先列出本人任课教师。请先确认该教师可以协助核对资料。</p>
+<label for="correctionReason">纠错说明</label><textarea class="input" id="correctionReason" rows="4" maxlength="1000" required placeholder="请说明资料错误及核对依据，最多 1000 字"></textarea>
+<button class="btn btn-primary" id="correctionSubmit" type="submit">提交纠错申请</button>
+<p class="insight-note">批准后更新档案；登录名、历史课程分组和已有成绩保持原有归属。</p>
+</form></section>
+<section class="card correction-records"><div class="card-head"><h2 class="card-title" id="correctionListTitle">我的纠错申请</h2>
+<select class="input correction-state" id="correctionState" aria-label="处理状态"><option value="all">全部申请</option><option value="pending">待处理</option><option value="approved">已批准</option><option value="rejected">已驳回</option></select></div>
+<div id="correctionList"><p class="list-hint">正在加载申请…</p></div><div class="pager" id="correctionPager"></div></section>
+</div></main></div><script src="assets/js/api.js"></script><script src="assets/js/app.js"></script><script src="assets/js/profile-requests.js"></script></body></html>

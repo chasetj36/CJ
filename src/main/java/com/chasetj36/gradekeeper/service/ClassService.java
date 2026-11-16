@@ -119,6 +119,14 @@ public class ClassService {
      * course_member.class_snapshot_id 记的是加入课程时的班级（BR05），
      * 以及 grade 里已有的成绩——转班不等于重新分组成绩。
      */
+    public StudentBrief studentDetails(long accountId) {
+        try(Connection c=DBUtil.getConnection()) {
+            StudentBrief student=studentDao.findBriefById(c,accountId);
+            if(student==null)throw ApiException.notFound("学生不存在");
+            return student;
+        }catch(SQLException e){throw new IllegalStateException("读取学生资料失败",e);}
+    }
+
     public Map<String, Object> updateStudent(long accountId, StudentForm form) {
         if (form == null) {
             throw ApiException.badRequest("请求内容为空");
@@ -150,6 +158,12 @@ public class ClassService {
 
             accountDao.updateDisplayName(conn, accountId, name);
             studentDao.update(conn, accountId, studentNo, target.getId());
+            if (form.getGender()!=null) {
+                String gender=ContactProfileService.gender(form.getGender());
+                try(var statement=conn.prepareStatement("UPDATE student SET gender=? WHERE account_id=?")) {
+                    statement.setString(1,gender);statement.setLong(2,accountId);statement.executeUpdate();
+                } catch(SQLException e) { throw new IllegalStateException("更新性别失败",e); }
+            }
 
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("accountId", accountId);

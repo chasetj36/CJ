@@ -167,6 +167,20 @@
     setNote(NOTE.failed);
   }
 
+  ['old', 'new', 'confirm'].forEach(function (name) {
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'password-toggle';
+    toggle.textContent = '显示口令';
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.addEventListener('click', function () {
+      var reveal = inputs[name].type === 'password';
+      inputs[name].type = reveal ? 'text' : 'password';
+      toggle.textContent = reveal ? '隐藏口令' : '显示口令';
+      toggle.setAttribute('aria-pressed', String(reveal));
+    });
+    inputs[name].insertAdjacentElement('afterend', toggle);
+  });
   oldPwd.focus();
 
   form.addEventListener('submit', function (e) {
@@ -217,6 +231,11 @@
       })
     })
       .then(function (res) {
+        if (res.status === 401) {
+          window.location.href = 'index.html';
+          throw new Error('SESSION_EXPIRED');
+        }
+        if (res.status >= 500) throw new Error('SERVICE_UNAVAILABLE');
         return res.json().catch(function () { return null; });
       })
       .then(function (body) {
@@ -240,9 +259,10 @@
         }
         showDone();
       })
-      .catch(function () {
-        markError('old', '无法连接服务器，请稍后重试');
+      .catch(function (error) {
+        if (error.message === 'SESSION_EXPIRED') return;
         failed();
+        setNote('暂时无法连接服务，请稍后重新提交；已填写内容保留。');
       });
   });
 

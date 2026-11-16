@@ -24,7 +24,7 @@ import java.io.IOException;
  *
  * <p>不提供写接口：看板是纯读页面，确认与录分都在课程工作台做。
  */
-@WebServlet(name = "dashboardServlet", urlPatterns = "/api/dashboard")
+@WebServlet(name = "dashboardServlet", urlPatterns = {"/api/dashboard", "/api/dashboard/insights"})
 public class DashboardServlet extends BaseServlet {
 
     private static final long serialVersionUID = 1L;
@@ -34,6 +34,11 @@ public class DashboardServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUser user = requireTeacher(req);
+
+        if ("/api/dashboard/insights".equals(req.getServletPath())) {
+            JsonUtil.write(resp, ApiResult.ok(new com.chasetj36.gradekeeper.dao.DashboardInsightsDao().load(user.getAccountId())));
+            return;
+        }
 
         String raw = req.getParameter("courseId");
         Long courseId = null;

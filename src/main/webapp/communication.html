@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通知与成绩复核 · 绩枢</title><link rel="stylesheet" href="assets/css/app.css"></head>
+<body data-role="student" data-nav="communication"><div class="shell"><main class="main">
+<div class="page-head"><div><h1 class="page-title">通知与成绩复核</h1><p class="page-sub">查看站内消息，跟进成绩复核进度</p></div>
+<button class="btn btn-ghost" id="communicationRefresh" type="button">刷新</button></div>
+<p id="communicationMessage" role="status"></p>
+<div class="cols communication-cols">
+<section class="card"><div class="card-head"><h2 class="card-title">站内通知 <span id="unreadCount"></span></h2>
+<button class="btn btn-ghost btn-sm" id="readAll" type="button">全部标为已读</button></div>
+<div id="notificationList"></div><p class="note">显示最近 200 条通知；旧通知可通过“全部标为已读”一并处理。</p></section>
+<section class="card"><div class="card-head"><h2 class="card-title">成绩复核</h2>
+<select class="input review-state" id="reviewState" aria-label="复核状态"><option value="all">全部申请</option><option value="pending">待处理</option><option value="replied">已答复</option></select></div>
+<form id="reviewForm" class="review-form" hidden>
+<label for="reviewCourse">已公布成绩的课程</label><select class="input" id="reviewCourse" required></select>
+<label for="reviewMessage">复核说明</label><textarea class="input" id="reviewMessage" rows="4" maxlength="1000" required placeholder="请说明需要核对的内容，最多 1000 字"></textarea>
+<button class="btn btn-primary" type="submit">提交申请</button>
+</form>
+<p class="hint-box">复核用于核对和说明成绩。教师答复不会自动修改分数；实际改分须解锁成绩单并重新确认公布。</p>
+<div id="reviewList"></div><div class="pager" id="reviewPager"></div></section>
+</div></main></div>
+<script src="assets/js/api.js"></script><script src="assets/js/app.js"></script><script src="assets/js/communication.js"></script></body></html>

@@ -24,7 +24,7 @@ public class StudentDao {
      * 不要拿这个查询去算课程成员。
      */
     private static final String SQL_BY_CLASS =
-            "SELECT s.account_id, s.student_no, a.display_name, a.login_name, s.class_id, c.name AS class_name "
+            "SELECT s.account_id, s.student_no, a.display_name, a.login_name, s.class_id, c.name AS class_name, s.gender,s.phone,s.email,s.contact_version, DATE_FORMAT(s.contact_updated_at,'%Y-%m-%d %H:%i:%s') AS contact_updated_at "
                     + "FROM student s "
                     + "JOIN account a ON a.id = s.account_id "
                     + "JOIN clazz c ON c.id = s.class_id "
@@ -38,7 +38,7 @@ public class StudentDao {
      * "登录名仍是原来那个"，否则他会以为学生从此用新学号登录。
      */
     private static final String SQL_FIND_BY_ID =
-            "SELECT s.account_id, s.student_no, a.display_name, a.login_name, s.class_id, c.name AS class_name "
+            "SELECT s.account_id, s.student_no, a.display_name, a.login_name, s.class_id, c.name AS class_name, s.gender,s.phone,s.email,s.contact_version, DATE_FORMAT(s.contact_updated_at,'%Y-%m-%d %H:%i:%s') AS contact_updated_at "
                     + "FROM student s "
                     + "JOIN account a ON a.id = s.account_id "
                     + "JOIN clazz c ON c.id = s.class_id "
@@ -153,6 +153,8 @@ public class StudentDao {
         s.setLoginName(rs.getString("login_name"));
         s.setClassId(rs.getLong("class_id"));
         s.setClassName(rs.getString("class_name"));
+        s.setGender(rs.getString("gender"));s.setPhone(rs.getString("phone"));s.setEmail(rs.getString("email"));
+        s.setContactVersion(rs.getInt("contact_version"));s.setContactUpdatedAt(rs.getString("contact_updated_at"));
         return s;
     }
 

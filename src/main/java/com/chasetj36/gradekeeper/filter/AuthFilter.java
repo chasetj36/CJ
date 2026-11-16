@@ -83,6 +83,16 @@ public class AuthFilter implements Filter {
             return;
         }
 
+        // Keep bookmarks and old links working for both roles.
+        if ("/communication.html".equals(path) || "/profile-requests.html".equals(path)) {
+            String course = req.getParameter("course");
+            String tab = "/profile-requests.html".equals(path) ? "corrections" : course == null ? "all" : "reviews";
+            String target = req.getContextPath() + "/affairs.html?tab=" + tab;
+            if (course != null) target += "&course=" + java.net.URLEncoder.encode(course, "UTF-8");
+            redirect(resp, target);
+            return;
+        }
+
         chain.doFilter(request, response);
     }
 

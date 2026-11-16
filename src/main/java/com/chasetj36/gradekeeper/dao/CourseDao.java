@@ -92,6 +92,7 @@ public class CourseDao {
             "SELECT cm.course_id, cm.class_snapshot_id AS class_id, cl.name AS class_name, cl.class_no, "
                     + "       COALESCE(gs.id, 0) AS sheet_id, "
                     + "       COALESCE(gs.status, 'draft') AS status, "
+                    + "       MAX(DATE_FORMAT(gs.confirmed_at, '%Y-%m-%d %H:%i:%s')) AS confirmed_at, "
                     + "       COALESCE(gs.version, 0) AS version, "
                     + "       COUNT(DISTINCT cm.student_id) AS member_count, "
                     + "       SUM(CASE WHEN g.score IS NOT NULL THEN 1 ELSE 0 END) AS entered_count "
@@ -122,6 +123,7 @@ public class CourseDao {
                     + "       cl.class_no, "
                     + "       COALESCE(gs.id, 0) AS sheet_id, "
                     + "       COALESCE(gs.status, 'draft') AS status, "
+                    + "       MAX(DATE_FORMAT(gs.confirmed_at, '%Y-%m-%d %H:%i:%s')) AS confirmed_at, "
                     + "       COUNT(DISTINCT cm.student_id) AS member_count, "
                     + "       COALESCE(SUM(CASE WHEN g.score IS NOT NULL THEN 1 ELSE 0 END), 0) "
                     + "           AS entered_count, "
@@ -184,7 +186,7 @@ public class CourseDao {
      * @return 该分组还没建单时为 null
      */
     private static final String SQL_GROUP_SHEET_STATUS =
-            "SELECT status FROM grade_sheet WHERE course_id = ? AND class_id = ?";
+            "SELECT status FROM grade_sheet WHERE course_id = ? AND class_id = ? FOR UPDATE";
 
     /**
      * 加入一名成员。{@code class_snapshot_id} 记的是加入那一刻学生所在的班（BR05），
@@ -345,6 +347,7 @@ public class CourseDao {
                     row.setClassName(rs.getString("class_name"));
                     row.setSheetId(rs.getLong("sheet_id"));
                     row.setStatus(rs.getString("status"));
+                    row.setConfirmedAt(rs.getString("confirmed_at"));
                     row.setMemberCount(rs.getInt("member_count"));
                     row.setEnteredCount(rs.getInt("entered_count"));
                     row.setFailedCount(rs.getInt("failed_count"));
@@ -685,6 +688,37 @@ public class CourseDao {
         }
     }
 
+    /** Keep draft grade rows and summary counts consistent with membership in the same transaction. */
+    public int syncDraftGradeRows(Connection conn, long courseId, long classId) {
+        try {
+            long sheetId;
+            try (PreparedStatement ps = conn.prepareStatement("SELECT id,status FROM grade_sheet WHERE course_id=? AND class_id=? FOR UPDATE")) {
+                ps.setLong(1,courseId); ps.setLong(2,classId);
+                try (ResultSet rs=ps.executeQuery()) {
+                    if (!rs.next() || "confirmed".equals(rs.getString("status"))) return 0;
+                    sheetId=rs.getLong("id");
+                }
+            }
+            int changed;
+            try (PreparedStatement ps=conn.prepareStatement("INSERT INTO grade(sheet_id,student_id) SELECT ?,cm.student_id FROM course_member cm LEFT JOIN grade g ON g.sheet_id=? AND g.student_id=cm.student_id WHERE cm.course_id=? AND cm.class_snapshot_id=? AND g.id IS NULL")) {
+                ps.setLong(1,sheetId); ps.setLong(2,sheetId); ps.setLong(3,courseId); ps.setLong(4,classId);
+                changed=ps.executeUpdate();
+            }
+            try (PreparedStatement ps=conn.prepareStatement("DELETE g FROM grade g LEFT JOIN course_member cm ON cm.course_id=? AND cm.class_snapshot_id=? AND cm.student_id=g.student_id WHERE g.sheet_id=? AND cm.student_id IS NULL AND g.score IS NULL AND g.published_score IS NULL")) {
+                ps.setLong(1,courseId); ps.setLong(2,classId); ps.setLong(3,sheetId);
+                changed+=ps.executeUpdate();
+            }
+            if (changed>0) {
+                // Stale pages must reload the updated member list before saving.
+                try (PreparedStatement ps=conn.prepareStatement("UPDATE grade_sheet SET version=version+1 WHERE id=?")) {
+                    ps.setLong(1,sheetId); ps.executeUpdate();
+                }
+            }
+            new GradeSheetDao().refreshSummary(conn,sheetId);
+            return changed;
+        } catch (SQLException e) { throw new IllegalStateException("同步课程成员与成绩明细失败："+courseId+"/"+classId,e); }
+    }
+
     /**
      * 加入一名成员。
      *
@@ -821,6 +855,7 @@ public class CourseDao {
         s.setClassId(rs.getLong("class_id"));
         s.setClassName(rs.getString("class_name"));
         s.setStatus(rs.getString("status"));
+        s.setConfirmedAt(rs.getString("confirmed_at"));
         s.setVersion(rs.getInt("version"));
         s.setMemberCount(rs.getInt("member_count"));
         s.setEnteredCount(rs.getInt("entered_count"));

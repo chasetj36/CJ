@@ -21,6 +21,10 @@ import java.util.List;
  * 以后要给某个字段加限制，也只需要看这一个文件。
  */
 public class MyDao {
+    public interface ConnectionProvider { Connection open() throws SQLException; }
+    private final ConnectionProvider connections;
+    public MyDao() { this(DBUtil::getConnection); }
+    public MyDao(ConnectionProvider connections) { this.connections=connections; }
 
     /**
      * 我加入的课程，一门课一行。
@@ -36,6 +40,8 @@ public class MyDao {
      */
     private static final String SQL_MY_COURSES =
             "SELECT c.id AS course_id, c.code, c.name, c.decimal_places, "
+                    + "(SELECT r.status FROM grade_review r WHERE r.course_id=c.id AND r.student_id=cm.student_id ORDER BY r.id DESC LIMIT 1) AS review_status, "
+                    + "COALESCE((SELECT p.decimal_places FROM grade_publication p WHERE p.sheet_id=gs.id AND p.student_id=cm.student_id ORDER BY p.id DESC LIMIT 1),c.decimal_places) AS display_decimals, "
                     + "       t.display_name AS teacher_name, cl.name AS class_name, "
                     + "       DATE_FORMAT(cm.joined_at, '%Y-%m-%d') AS joined_at, "
                     + "       DATE_FORMAT(gs.confirmed_at, '%Y-%m-%d') AS published_at, "
@@ -54,7 +60,7 @@ public class MyDao {
      * 本人档案。这里的班级是"现在在哪个班"，与课程分组的快照班级不同，故意取 student.class_id。
      */
     private static final String SQL_PROFILE =
-            "SELECT s.student_no, a.display_name, a.login_name, cl.name AS class_name "
+            "SELECT s.student_no, a.display_name, a.login_name, cl.name AS class_name, s.gender,s.phone,s.email,s.contact_version, DATE_FORMAT(s.contact_updated_at,'%Y-%m-%d %H:%i:%s') AS contact_updated_at "
                     + "FROM student s "
                     + "JOIN account a ON a.id = s.account_id "
                     + "JOIN clazz cl  ON cl.id = s.class_id "
@@ -62,7 +68,7 @@ public class MyDao {
 
     public List<MyCourse> listCourses(long studentId) {
         List<MyCourse> result = new ArrayList<>();
-        try (Connection conn = DBUtil.getConnection();
+        try (Connection conn = connections.open();
              PreparedStatement ps = conn.prepareStatement(SQL_MY_COURSES)) {
             ps.setLong(1, studentId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -74,6 +80,7 @@ public class MyDao {
                     c.setTeacher(rs.getString("teacher_name"));
                     c.setClassName(rs.getString("class_name"));
                     c.setJoinedAt(rs.getString("joined_at"));
+                    c.setReviewStatus(rs.getString("review_status"));
 
                     String publishedAt = rs.getString("published_at");
                     BigDecimal published = rs.getBigDecimal("published_score");
@@ -82,7 +89,7 @@ public class MyDao {
                     if (publishedAt != null && published != null) {
                         c.setPublished(true);
                         c.setPublishedAt(publishedAt);
-                        c.setScore(format(published, rs.getInt("decimal_places")));
+                        c.setScore(format(published, rs.getInt("display_decimals")));
                     }
                     result.add(c);
                 }
@@ -95,7 +102,7 @@ public class MyDao {
 
     /** @return 学生档案，不存在返回 null */
     public MyProfile profile(long studentId) {
-        try (Connection conn = DBUtil.getConnection();
+        try (Connection conn = connections.open();
              PreparedStatement ps = conn.prepareStatement(SQL_PROFILE)) {
             ps.setLong(1, studentId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -107,6 +114,8 @@ public class MyDao {
                 p.setName(rs.getString("display_name"));
                 p.setClassName(rs.getString("class_name"));
                 p.setLoginName(rs.getString("login_name"));
+                p.setGender(rs.getString("gender"));p.setPhone(rs.getString("phone"));p.setEmail(rs.getString("email"));
+                p.setContactVersion(rs.getInt("contact_version"));p.setContactUpdatedAt(rs.getString("contact_updated_at"));
                 return p;
             }
         } catch (SQLException e) {

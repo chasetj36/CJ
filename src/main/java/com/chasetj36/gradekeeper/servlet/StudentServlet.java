@@ -26,7 +26,8 @@ import java.io.IOException;
  *
  * <ul>
  *   <li>{@code GET /api/students?keyword=&courseId=} —— 在共享学生目录里搜人（S16）</li>
- *   <li>{@code PUT /api/students/{id}} —— 修正学号、姓名、当前班级（S09）</li>
+ *   <li>{@code GET /api/students/{id}} —— 读取学生详情与最新联系方式</li>
+ *   <li>{@code PUT /api/students/{id}} —— 修正学号、姓名、当前班级及性别</li>
  *   <li>{@code DELETE /api/students/{id}} —— 删除误建的学生与账号（S10）</li>
  * </ul>
  *
@@ -46,11 +47,12 @@ public class StudentServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUser user = requireTeacher(req);
 
-        // 搜索只认查询串，不接受 /api/students/123 这种形状：
-        // 单个学生的读接口目前没有页面要用，多一种形状就多一处要防的误用
+        // 教师可读取学生详情；集合路径保留按课程搜索的原有行为。
         String pathInfo = req.getPathInfo();
         if (pathInfo != null && !"/".equals(pathInfo) && !pathInfo.isEmpty()) {
-            throw ApiException.notFound("接口不存在：" + pathInfo);
+            long id=parseId(singleSegment(req),"学生 id");
+            JsonUtil.write(resp,ApiResult.ok(classService.studentDetails(id)));
+            return;
         }
 
         long courseId = parseId(req.getParameter("courseId"), "课程 id");

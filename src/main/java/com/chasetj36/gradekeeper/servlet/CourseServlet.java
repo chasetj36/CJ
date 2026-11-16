@@ -31,6 +31,7 @@ import java.io.IOException;
  *   <li>{@code DELETE /api/courses/{id}} —— 删除课程，成员数须为 0（S13）</li>
  *   <li>{@code DELETE /api/courses/{id}/members/{studentId}} —— 移出误加入的成员（S17）</li>
  *   <li>{@code POST /api/courses/{id}/sheets} —— 为某个分组建立成绩单</li>
+ *   <li>{@code PUT /api/courses/{id}/settings} —— 仅修改本人指定课程的录分口径</li>
  *   <li>{@code PUT /api/courses/settings} —— 批量设置录分口径（S33）</li>
  * </ul>
  *
@@ -47,7 +48,7 @@ public class CourseServlet extends BaseServlet {
     private final CourseService courseService = new CourseService();
 
     /**
-     * 两条 PUT：
+     * 课程修改接口：
      * <ul>
      *   <li>{@code PUT /api/courses/settings} —— 批量设置录分口径（S33）</li>
      *   <li>{@code PUT /api/courses/{id}} —— 修正课程代码或名称（S14）</li>
@@ -72,6 +73,13 @@ public class CourseServlet extends BaseServlet {
         }
 
         String[] parts = pathInfo.substring(1).split("/");
+        if (parts.length == 2 && "settings".equals(parts[1]) && !parts[0].isEmpty()) {
+            long courseId = parseId(parts[0], "课程 id");
+            CourseSettings body = WebUtil.readJson(req, CourseSettings.class);
+            JsonUtil.write(resp, ApiResult.ok(
+                    courseService.setSettings(user.getAccountId(), courseId, body)));
+            return;
+        }
         if (parts.length == 1 && !parts[0].isEmpty()) {
             long courseId = parseId(parts[0], "课程 id");
             CourseCreate body = WebUtil.readJson(req, CourseCreate.class);

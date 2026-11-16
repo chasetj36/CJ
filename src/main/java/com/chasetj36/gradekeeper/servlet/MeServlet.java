@@ -25,6 +25,13 @@ public class MeServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUser user = SessionUser.require(req);
+        com.chasetj36.gradekeeper.model.Account account = new com.chasetj36.gradekeeper.dao.AccountDao().findById(user.getAccountId());
+        if(account==null) {
+            req.getSession().invalidate();
+            throw com.chasetj36.gradekeeper.common.ApiException.unauthorized("账号已不存在，请重新登录");
+        }
+        user=SessionUser.from(account);
+        req.getSession().setAttribute(SessionUser.ATTR,user);
         JsonUtil.write(resp, ApiResult.ok(user));
     }
 }

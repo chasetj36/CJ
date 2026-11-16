@@ -14,7 +14,7 @@
     <div class="greet-head">
       <div>
         <h1 class="greet-title">你好，张老师</h1>
-        <p class="greet-sub">今天有 2 门课还有学生成绩未录入。</p>
+        <p class="greet-sub">正在读取今日待办…</p>
       </div>
       <div class="greet-right">
         <div class="search">
@@ -27,7 +27,8 @@
             <div class="greet-user-name" data-me="name">张伟</div>
             <div class="greet-user-role" data-me="role-line">教师 · zhangwei</div>
           </div>
-          <a class="btn btn-ghost btn-sm" href="index.html">退出</a>
+          <a class="btn btn-ghost btn-sm" href="index.html"
+             title="退出后，已暂存的成绩会保留；页面上还没提交的输入会作废。">退出</a>
         </div>
       </div>
     </div>
@@ -48,75 +49,57 @@
       <h2 class="de-title">您还没有创建课程</h2>
       <p class="de-sub">创建课程后，就能按班加入学生、登记并公布成绩。</p>
       <a class="btn btn-primary" href="courses.html">创建课程</a>
-      <p class="de-note">课程只归创建它的教师管理，其他教师看不到您的课程数据（BR02）。</p>
+      <p class="de-note">课程只归创建它的教师管理，其他教师看不到您的数据。</p>
     </section>
 
-    <div class="cols cols-wide">
-
-      <section class="card">
+<div class="dashboard-layout">
+<div class="dashboard-primary">
+      <section class="card dashboard-courses">
         <div class="card-head">
           <div>
             <h2 class="card-title">课程成绩一览</h2>
-            <p class="card-sub">课程级三项统计与班级级完成情况同源同口径（S25、S30、BR13）</p>
+            <p class="card-sub">每门课的录入进度、人数统计与各班状态</p>
           </div>
         </div>
 
         <table class="table">
           <thead>
             <tr>
-              <th style="width:32%">课程</th>
-              <th style="width:11%;white-space:nowrap">录入进度</th>
-              <th style="width:28%">人数统计</th>
-              <th style="white-space:nowrap">班级级完成情况（按班）</th>
-              <th style="width:11%">操作</th>
+              <th style="width:24%">课程</th>
+              <th style="width:10%;white-space:nowrap">录入进度</th>
+              <th style="width:20%">人数统计</th>
+              <th>各班状态<span class="class-state-column-label">班级 · 状态 · 已录 / 人数</span></th>
+              <!-- 操作列用固定宽度：「查看成绩」比「去录入」宽，按百分比分到的列宽
+                   在窄窗口下装不下它，按钮会溢到单元格外面 -->
+              <th style="width:96px">操作</th>
             </tr>
           </thead>
           <tbody id="courseRows"></tbody>
         </table>
 
-        <div class="note">
-          统计口径：总人数按实际成员；已保存分数低于及格线（默认 60，教师可按 BR20 调整）判为不及格；草稿计入；未录入只计入未录，不计入不及格。<br>
-          班级级完成情况与课程级同源同口径（BR13）：按加入时的班级分组，草稿与已确认都按实际已保存分数计算；看板只呈现计数，不呈现具体分数。
-        </div>
-      </section>
+        <p class="insight-note">按已保存成绩统计，包含未确认成绩；未录入不计入不及格。各班按加入课程时的分组显示。</p>
+<div class="journey-head"><strong>登记状态概览</strong><span id="journeyCount">正在读取…</span></div>
+<div id="entryJourney"><p class="list-hint">正在整理登记状态…</p></div>
+</section>
+<section class="card"><div class="map-heading"><div><h2 class="card-title">班级任务总览</h2><p class="card-sub">按班级查看跨课程待办，优先处理尚未完成的班级</p></div><span id="groupMapCount"></span></div>
+<div class="class-overview-grid" id="groupProgressMap"><p class="list-hint">正在整理班级任务…</p></div><p class="insight-note class-overview-note">按加入课程时的班级归拢；补录项按课程分别计数。各班状态的逐项明细见上方课程表。</p></section>
+</div>
+<aside class="dashboard-side">
+<section class="card"><div class="card-head"><div><h2 class="card-title">下一步处理</h2><p class="card-sub">先核对已录齐的班级，再继续补录</p></div></div><div id="pendingList"></div>
+<div class="review-inbox-head"><strong>成绩复核 <span id="reviewInboxCount"></span></strong><a href="affairs.html?tab=reviews">处理复核 →</a></div><div id="reviewInbox"><p class="insight-note">正在读取复核待办…</p></div></section>
+<section class="card"><div class="card-head"><h2 class="card-title">教学关注建议</h2><span class="dashboard-subtle-tag">规则辅助</span></div>
+<div id="attentionList"><p class="list-hint">正在整理建议…</p></div><p class="insight-note">根据登记状态和低于课程及格线的人数提示核对，不作学业预测。</p></section>
 
-      <div>
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title">待录入</h2>
-              <p class="card-sub">点击进入课程工作台成绩区</p>
-            </div>
-          </div>
-          <div id="pendingList"></div>
-          <div class="note" id="pendingNote">全部处理完后，这里显示完成提示。</div>
-        </section>
-
-        <section class="card">
-          <div class="card-head">
-            <div><h2 class="card-title">当前登录</h2></div>
-          </div>
-          <div class="row">
-            <span class="avatar">张</span>
-            <div class="row-main">
-              <div style="font-weight:600" data-me="name">张伟</div>
-              <div style="font-size:11.5px;color:var(--muted)" data-me="role-line">教师 · zhangwei</div>
-            </div>
-          </div>
-          <div class="note">
-            身份由服务端判定，前端不信任角色参数（BR01，讨论结论 9）。<br>
-            退出后暂存的成绩保留，未提交的页面输入作废（S19、S02）。
-          </div>
-        </section>
-      </div>
-
-    </div>
-
+</aside>
+<section class="card dashboard-activity"><div class="card-head"><div><h2 class="card-title">近期操作</h2><p class="card-sub">仅本人课程 · 最近 5 组操作</p></div><button type="button" class="btn btn-ghost btn-sm" id="activityRefresh">刷新</button></div>
+<ul class="activity-list" id="recentActivity"><li class="list-hint">正在加载操作记录…</li></ul></section>
+</div>
   </div>
 </div>
 
 <script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/dashboard-insights.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>个人信息 · 绩枢</title>
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/profile.css">
 </head>
 <body data-role="student" data-nav="profile">
 
@@ -14,9 +15,9 @@
     <div class="page-head">
       <div>
         <h1 class="page-title">个人信息</h1>
-        <p class="page-sub">资料由教师在班级目录维护，本页只读</p>
+        <p class="page-sub">查看本人档案，维护联系电话和电子邮箱</p>
       </div>
-      <span class="page-head-right">学生端只读</span>
+      <span class="page-head-right">学生端</span>
     </div>
 
     <div id="profileBody"></div>
@@ -26,16 +27,31 @@
         <div><h2 class="card-title">相关入口</h2></div>
       </div>
       <div class="related-grid">
-        <a class="related-link" href="account.html">账号设置<span>—— 修改本人登录口令（S28）</span></a>
-        <a class="related-link" href="my-grades.html">我的课程与成绩<span>—— 查看已公布成绩（P6）</span></a>
+        <a class="related-link" href="affairs.html?tab=corrections">资料纠错<span>—— 提交问题并查看教师处理结果</span></a>
+        <a class="related-link" href="account.html">账号设置<span>—— 修改本人登录口令</span></a>
+        <a class="related-link" href="my-grades.html">我的课程与成绩<span>—— 查看已公布成绩</span></a>
       </div>
     </section>
 
   </div>
 </div>
 
+<dialog id="contactDialog" class="profile-contact-dialog" aria-labelledby="contactDialogTitle" aria-modal="true">
+<div class="profile-dialog-head"><h2 id="contactDialogTitle" tabindex="-1">编辑联系方式</h2><button type="button" class="btn btn-ghost btn-sm" id="contactClose">关闭</button></div>
+<p class="profile-contact-note">保存后立即生效，并通知当前任课教师。同一教师只收到一条提醒。</p>
+<form id="contactForm">
+<label for="contactPhone">联系电话</label><input class="input" type="tel" id="contactPhone" maxlength="20" autocomplete="tel" placeholder="请输入联系电话">
+<label for="contactEmail">电子邮箱</label><input class="input" type="email" id="contactEmail" maxlength="254" autocomplete="email" placeholder="例如 name@example.com">
+<p class="cell-sub">两项均可选填；留空保存可清除对应联系方式。</p>
+<p id="contactMessage" role="status" aria-live="polite" hidden></p>
+<div id="contactLatest" class="profile-contact-note" hidden></div>
+<button type="button" class="btn btn-ghost" id="contactReload" hidden>读取最新资料</button>
+<div class="profile-dialog-actions"><button type="submit" class="btn btn-primary" id="contactSave">保存联系方式</button></div>
+</form></dialog>
+
 <script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/profile.js"></script>
 </body>
 </html>

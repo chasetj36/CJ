@@ -3,7 +3,7 @@ package com.chasetj36.gradekeeper.model;
 /**
  * 修正学生资料的表单（S09）。
  *
- * <p>三个字段就是 S09 允许改的全部：学号、姓名、当前班级。
+ * <p>教师维护学号、姓名、当前班级与新增性别；联系方式由学生本人维护。
  * 这里刻意不声明 loginName——请求里就算夹带了这个键，Gson 也不会映射到任何字段，
  * 更新语句更不会碰 account.login_name。登录名创建后不再改变（BR03），
  * 这条约束靠"没有那根线可接"来保证，而不是靠调用方自觉。
@@ -21,6 +21,9 @@ public class StudentForm {
 
     /** 目标班级 id；转班就是改这一个值，不动 course_member.class_snapshot_id */
     private Long classId;
+    private String gender;
+    public String getGender() { return gender; }
+    public void setGender(String value) { gender=value; }
 
     public String getStudentNo() {
         return studentNo;

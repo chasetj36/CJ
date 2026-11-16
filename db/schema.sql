@@ -31,6 +31,10 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- 按依赖倒序删除，便于反复执行
 DROP PROCEDURE IF EXISTS sp_refresh_grade_summary;
 DROP PROCEDURE IF EXISTS sp_refresh_all_grade_summary;
+DROP TABLE IF EXISTS profile_request;
+DROP TABLE IF EXISTS grade_publication;
+DROP TABLE IF EXISTS grade_review;
+DROP TABLE IF EXISTS notification;
 DROP TABLE IF EXISTS change_log;
 DROP TABLE IF EXISTS grade_summary;
 DROP TABLE IF EXISTS grade;
@@ -92,12 +96,16 @@ CREATE TABLE account (
 -- ----------------------------------------------------------------------------
 -- student_no 与 account.login_name 是两个独立字段：
 -- 学号允许修改，登录名创建后永不改变，仅创建时取值相同（需求 4.3）。
--- 学生资料只保留需求与原型中出现的字段（学号、姓名、当前班级、登录名），
--- 不设电话与邮箱：原型 S29 未展示，需求也没有维护联系方式的场景。
+-- 档案新增性别，以及学生本人可维护的电话与邮箱。
 CREATE TABLE student (
   account_id  BIGINT UNSIGNED NOT NULL                COMMENT '主键兼外键，指向 account.id',
   student_no  VARCHAR(20)     NOT NULL                COMMENT '学号，全局唯一，可修改',
   class_id    BIGINT UNSIGNED NOT NULL                COMMENT '当前所在班级；转班只改这里，不动历史分组',
+  gender VARCHAR(10) NOT NULL DEFAULT '' COMMENT '性别，空表示未填写',
+  phone VARCHAR(20) NOT NULL DEFAULT '' COMMENT '学生本人维护的联系电话',
+  email VARCHAR(254) NOT NULL DEFAULT '' COMMENT '学生本人维护的电子邮箱',
+  contact_updated_at DATETIME NULL COMMENT '最近联系方式变更时间',
+  contact_version INT NOT NULL DEFAULT 0 COMMENT '联系方式并发版本',
   created_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   updated_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
   PRIMARY KEY (account_id),
@@ -279,6 +287,89 @@ CREATE TABLE change_log (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
   COMMENT = '变更历史，只增不改不删';
 
+
+-- Additive migration: existing courses, grades and accounts are preserved.
+USE grade_keeper;
+CREATE TABLE IF NOT EXISTS grade_review (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ course_id BIGINT UNSIGNED NOT NULL,
+ student_id BIGINT UNSIGNED NOT NULL,
+ teacher_id BIGINT UNSIGNED NOT NULL,
+ course_label VARCHAR(160) NOT NULL,
+ student_name VARCHAR(100) NOT NULL,
+ published_score DECIMAL(6,2) NOT NULL,
+ message VARCHAR(1000) NOT NULL,
+ reply VARCHAR(1000) NULL,
+ status VARCHAR(16) NOT NULL DEFAULT 'pending',
+ pending_student BIGINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN status='pending' THEN student_id ELSE NULL END) STORED,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ replied_at DATETIME NULL,
+ UNIQUE KEY uk_pending_review (course_id, pending_student),
+ KEY idx_review_student (student_id, id),
+ KEY idx_review_teacher (teacher_id, id),
+ CONSTRAINT ck_review_status CHECK (status IN ('pending','replied'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS notification (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ recipient_id BIGINT UNSIGNED NOT NULL,
+ title VARCHAR(160) NOT NULL,
+ message VARCHAR(1000) NOT NULL,
+ destination VARCHAR(40) NOT NULL,
+ read_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY idx_notification_recipient (recipient_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Additive upgrade: no existing course, grade or account is removed.
+USE grade_keeper;
+CREATE TABLE IF NOT EXISTS profile_request (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ student_id BIGINT UNSIGNED NOT NULL,
+ teacher_id BIGINT UNSIGNED NOT NULL,
+ field_key VARCHAR(20) NOT NULL,
+ before_value VARCHAR(100) NOT NULL,
+ before_label VARCHAR(100) NOT NULL,
+ requested_value VARCHAR(100) NOT NULL,
+ requested_label VARCHAR(100) NOT NULL,
+ reason VARCHAR(1000) NOT NULL,
+ reply VARCHAR(1000) NULL,
+ status VARCHAR(16) NOT NULL DEFAULT 'pending',
+ pending_student BIGINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN status='pending' THEN student_id ELSE NULL END) STORED,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ processed_at DATETIME NULL,
+ UNIQUE KEY uk_profile_pending (pending_student,field_key),
+ KEY idx_profile_teacher (teacher_id,id),
+ KEY idx_profile_student (student_id,id),
+ CONSTRAINT ck_profile_field CHECK (field_key IN ('studentNo','name','classId','gender')),
+ CONSTRAINT ck_profile_status CHECK (status IN ('pending','approved','rejected'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS grade_publication (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ sheet_id BIGINT UNSIGNED NOT NULL,
+ course_id BIGINT UNSIGNED NOT NULL,
+ student_id BIGINT UNSIGNED NOT NULL,
+ sheet_version INT NULL,
+ course_label VARCHAR(160) NOT NULL,
+ teacher_name VARCHAR(100) NOT NULL,
+ score DECIMAL(6,2) NOT NULL,
+ decimal_places INT NOT NULL,
+ note VARCHAR(500) NOT NULL DEFAULT '',
+ source VARCHAR(16) NOT NULL DEFAULT 'confirmed',
+ published_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uk_publication_version (sheet_id,student_id,sheet_version),
+ KEY idx_publication_student (student_id,course_id,id),
+ CONSTRAINT ck_publication_source CHECK (source IN ('baseline','confirmed'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Existing data becomes a single explicitly labelled baseline, never invented historical versions.
+INSERT INTO grade_publication(sheet_id,course_id,student_id,sheet_version,course_label,teacher_name,
+ score,decimal_places,note,source,published_at)
+SELECT gs.id,c.id,g.student_id,NULL,CONCAT(c.code,' · ',c.name),a.display_name,g.published_score,
+ GREATEST(c.decimal_places,CASE WHEN MOD(g.published_score,1)=0 THEN 0 WHEN MOD(g.published_score*10,1)=0 THEN 1 ELSE 2 END),
+ '功能启用时保留的已公布结果；更早的公布版本未留存','baseline',gs.confirmed_at
+FROM grade g JOIN grade_sheet gs ON gs.id=g.sheet_id JOIN course c ON c.id=gs.course_id
+JOIN account a ON a.id=c.teacher_id
+WHERE g.published_score IS NOT NULL AND gs.confirmed_at IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM grade_publication p WHERE p.sheet_id=gs.id AND p.student_id=g.student_id);
 
 -- ============================================================================
 -- 存储过程：成绩汇总的重算入口

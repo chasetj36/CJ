@@ -105,7 +105,7 @@ public class GradeSheetDao {
     private static final String SQL_REFRESH_SUMMARY = "{CALL sp_refresh_grade_summary(?)}";
 
     private static final String SQL_STATE_HEAD =
-            "SELECT id, status, version FROM grade_sheet WHERE id = ?";
+            "SELECT id, status, version, DATE_FORMAT(confirmed_at, '%Y-%m-%d %H:%i:%s') AS confirmed_at FROM grade_sheet WHERE id = ?";
 
     private static final String SQL_STATE_ROWS =
             "SELECT g.student_id, s.student_no, a.display_name, g.score "
@@ -442,6 +442,21 @@ public class GradeSheetDao {
         }
     }
 
+    /** 与成绩确认同事务发送公布通知。 */
+    public void recordPublication(Connection conn,long sheetId,String note) {
+        try {
+            com.chasetj36.gradekeeper.service.StudentExtensionService.recordPublication(conn,sheetId,note);
+        } catch(SQLException e) { throw new IllegalStateException("公布记录写入失败",e); }
+    }
+
+    public void notifyPublication(Connection conn, long sheetId) {
+        try {
+            com.chasetj36.gradekeeper.service.CommunicationService.notifyPublication(conn, sheetId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("写入成绩公布通知失败", e);
+        }
+    }
+
     /**
      * 冻结公布分数，返回冻结的行数。
      *
@@ -554,6 +569,7 @@ public class GradeSheetDao {
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         state.setStatus(rs.getString("status"));
+                        state.setConfirmedAt(rs.getString("confirmed_at"));
                         state.setVersion(rs.getInt("version"));
                     }
                 }

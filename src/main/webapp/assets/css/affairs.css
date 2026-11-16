@@ -1,0 +1,60 @@
+/* Shared inbox. These rules are scoped to the affairs page. */
+.affairs-card { flex:1; display:flex; flex-direction:column; padding:0; min-width:0; }
+.affairs-tabs { display:flex; gap:20px; padding:0 24px; border-bottom:1px solid var(--line); overflow-x:auto; }
+.affairs-tabs button { padding:19px 8px 15px; border:0; border-bottom:3px solid transparent; background:none; color:var(--muted); cursor:pointer; font:inherit; font-weight:600; white-space:nowrap; }
+.affairs-tabs button[aria-pressed="true"] { color:var(--brand); border-bottom-color:var(--brand); }
+.affairs-tabs button span { margin-left:4px; font-size:12px; }
+.affairs-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:16px 24px; border-bottom:1px solid var(--line); }
+.affairs-toolbar input { flex:1 1 240px; width:auto; }
+.affairs-toolbar select { width:auto; }
+.affairs-body { flex:1; min-height:540px; display:grid; grid-template-columns:minmax(280px,38%) minmax(0,1fr); }
+.affairs-list-column { display:flex; flex-direction:column; min-width:0; border-right:1px solid var(--line); }
+.affairs-list { flex:1; padding:8px; }
+.affairs-item { display:block; width:100%; text-align:left; background:white; border:0; border-bottom:1px solid var(--line); border-left:3px solid transparent; padding:18px 14px; cursor:pointer; color:var(--text); font:inherit; }
+.affairs-item:hover { background:#f7f9ff; }
+.affairs-item.is-selected { background:#edf3ff; border-left-color:var(--brand); }
+.affairs-row-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.affairs-kind { color:var(--brand); background:#eaf1ff; border-radius:5px; font-size:11px; padding:3px 6px; white-space:nowrap; }
+.affairs-row-head strong { flex:1; min-width:80px; font-size:13px; }
+.affairs-preview { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:8px; font-size:12px; color:var(--muted); }
+.affairs-item time { display:block; margin-top:8px; font-size:11px; color:var(--muted); }
+.affairs-unread { width:7px; height:7px; background:var(--brand); border-radius:50%; display:inline-block; }
+.affairs-pager { padding:14px; flex-wrap:wrap; border-top:1px solid var(--line); margin-top:auto; }
+.affairs-detail { min-width:0; padding:26px; display:flex; flex-direction:column; gap:16px; overflow-wrap:anywhere; }
+.affairs-detail h2 { margin:0; font-size:21px; line-height:1.5; }
+.affairs-detail h3 { font-size:14px; margin:0 0 8px; }
+.affairs-detail p { margin:0; line-height:1.8; }
+.affairs-detail .input { width:100%; }
+.affairs-detail textarea { height:120px; min-height:120px; resize:vertical; margin-top:8px; }
+.affairs-diff { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:20px; background:#f0f5ff; border:1px solid #cfddfc; border-radius:10px; padding:20px; }
+.affairs-diff span { display:block; color:var(--muted); font-size:12px; margin-bottom:8px; }
+.affairs-diff strong { font-size:18px; }
+.affairs-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; align-items:center; gap:12px; padding-top:24px; margin-top:auto; }
+.affairs-empty { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted); padding:50px 20px; font-size:13px; }
+.affairs-message { padding:12px 24px; color:var(--brand); background:#f3f7ff; font-size:13px; }
+.affairs-errors { padding:12px 24px; color:#a63823; background:#fff6f2; font-size:13px; line-height:1.8; }
+.affairs-detail .message-text { white-space:pre-wrap; }
+.affairs-detail .review-reply { margin:0; }
+.affairs-note { background:#f1f6ff; border-radius:8px; padding:12px 14px; color:var(--muted); font-size:12px; }
+@media (max-width:1000px) { .affairs-body { grid-template-columns:minmax(0,1fr); min-height:0; } .affairs-list-column { border-right:0; border-bottom:1px solid var(--line); } .affairs-detail { min-height:380px; } }
+@media (max-width:600px) { .affairs-tabs { gap:8px; padding:0 12px; } .affairs-tabs button { font-size:12px; padding:15px 5px 12px; } .affairs-toolbar { padding:14px; gap:10px; } .affairs-toolbar input { flex-basis:100%; min-width:0; } .affairs-toolbar select { max-width:100%; } .affairs-detail { padding:18px; } .affairs-detail h2 { font-size:18px; } .affairs-diff { gap:10px; padding:14px; } .affairs-diff strong { font-size:15px; } .affairs-actions .btn { flex:1; } }
+
+.affairs-student-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 24px; border-bottom:1px solid var(--line); }
+/* Both application buttons share a neutral style; only the open type is selected. */
+.affairs-create-trigger[aria-pressed="true"] { color:#fff; background:var(--brand); border-color:var(--brand); }
+body.affairs-dialog-open { overflow:hidden; }
+.affairs-create { width:600px; max-width:calc(100vw - 40px); max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); box-sizing:border-box; margin:auto; padding:24px; border:1px solid var(--line); border-radius:16px; background:#fff; color:var(--text); box-shadow:0 24px 70px rgba(16,30,60,.24); overflow:auto; overscroll-behavior:contain; }
+.affairs-create::backdrop { background:rgba(16,30,60,.38); }
+.affairs-create .card-head { justify-content:space-between; margin:0 0 20px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+.affairs-create .card-title { font-size:18px; }
+.affairs-create #affairsCreateTitle:focus { outline:none; }
+.affairs-create form { display:grid; gap:12px; }
+.affairs-create .input { width:100%; min-width:0; }
+.affairs-create textarea { min-height:120px; resize:vertical; }
+.affairs-create p { margin:0; line-height:1.8; }
+.affairs-create .cell-sub { white-space:normal; overflow:visible; text-overflow:clip; }
+.affairs-create form button { justify-self:end; margin-top:8px; }
+.affairs-create .affairs-message, .affairs-create .affairs-errors { padding:10px 12px; border-radius:8px; margin-bottom:12px; overflow-wrap:anywhere; }
+#affairsDialogRefresh { margin-bottom:16px; }
+.affairs-student-actions[hidden], .affairs-create form[hidden] { display:none; }
+@media(max-width:600px) { .affairs-student-actions { padding:14px; } .affairs-create { max-width:calc(100vw - 24px); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); padding:20px 18px; } }

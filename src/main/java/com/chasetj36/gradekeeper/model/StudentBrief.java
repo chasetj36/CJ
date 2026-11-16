@@ -11,7 +11,7 @@ public class StudentBrief {
     /** 学生主键，等同 account.id */
     private long accountId;
 
-    /** 学号，全局唯一，也是学生的登录名 */
+    /** 学号，全局唯一；创建后可与固定登录名不同 */
     private String studentNo;
 
     /** 姓名，取自 account.display_name（学生档案表不重复存姓名） */
@@ -29,6 +29,22 @@ public class StudentBrief {
      * 免去教师改完学号后以为学生该用新学号登录。
      */
     private String loginName;
+    private String gender;
+    private String phone;
+    private String email;
+    private String contactUpdatedAt;
+    private int contactVersion;
+
+    public String getGender() { return gender; }
+    public void setGender(String value) { gender=value; }
+    public String getPhone() { return phone; }
+    public void setPhone(String value) { phone=value; }
+    public String getEmail() { return email; }
+    public void setEmail(String value) { email=value; }
+    public String getContactUpdatedAt() { return contactUpdatedAt; }
+    public void setContactUpdatedAt(String value) { contactUpdatedAt=value; }
+    public int getContactVersion() { return contactVersion; }
+    public void setContactVersion(int value) { contactVersion=value; }
 
     public long getAccountId() {
         return accountId;

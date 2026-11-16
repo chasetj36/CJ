@@ -31,6 +31,11 @@ public class DashboardRow {
     /** draft / confirmed；没建单的组按 draft 呈现，与工作台口径一致 */
     private String status;
 
+    private String confirmedAt;
+
+    public String getConfirmedAt() { return confirmedAt; }
+    public void setConfirmedAt(String confirmedAt) { this.confirmedAt = confirmedAt; }
+
     private int memberCount;
     private int enteredCount;
     private int failedCount;

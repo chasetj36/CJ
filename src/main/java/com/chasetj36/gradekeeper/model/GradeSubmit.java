@@ -15,6 +15,9 @@ import java.util.List;
 public class GradeSubmit {
 
     private Integer version;
+    private String publicationNote;
+    public String getPublicationNote() { return publicationNote; }
+    public void setPublicationNote(String publicationNote) { this.publicationNote=publicationNote; }
 
     private List<Row> rows;
 

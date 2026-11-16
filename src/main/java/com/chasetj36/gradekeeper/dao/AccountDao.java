@@ -94,12 +94,11 @@ public class AccountDao {
     /**
      * 新建学生账号，返回自增主键。
      *
-     * <p>must_change_pwd 固定写 1：教学初始口令只在添加那一刻展示一次，
-     * 学生首次登录必须改成自己的口令（BR16），否则教师手里的口令一直有效。
+     * <p>学生登录后直接进入课程与成绩页；按用户要求不强制首次改密，可在账号设置中主动修改。
      */
     public long insertStudent(Connection conn, String loginName, String passwordHash, String displayName) {
         String sql = "INSERT INTO account (login_name, password_hash, role, display_name, must_change_pwd) "
-                + "VALUES (?, ?, 'student', ?, 1)";
+                + "VALUES (?, ?, 'student', ?, 0)";
         try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, loginName);
             ps.setString(2, passwordHash);

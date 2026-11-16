@@ -45,7 +45,19 @@ public class CourseService {
      */
     private static final BigDecimal MAX_LIMIT = new BigDecimal("9999.99");
 
-    private final CourseDao dao = new CourseDao();
+    private final CourseDao dao;
+    private final ConnectionProvider connections;
+
+    public CourseService() { this(new CourseDao(), DBUtil::getConnection); }
+
+    CourseService(CourseDao dao, ConnectionProvider connections) {
+        this.dao = dao;
+        this.connections = connections;
+    }
+
+    interface ConnectionProvider {
+        Connection open() throws SQLException;
+    }
     private final ClassDao classDao = new ClassDao();
     private final StudentDao studentDao = new StudentDao();
 
@@ -85,7 +97,7 @@ public class CourseService {
         String code = checkCode(form.getCode());
         String name = checkName(form.getName());
 
-        try (Connection conn = DBUtil.getConnection()) {
+        try (Connection conn = connections.open()) {
             if (dao.codeTaken(conn, code)) {
                 throw ApiException.conflict("COURSE_CODE_TAKEN",
                         "该课程代码已被占用，请更换一个（BR03）");
@@ -131,7 +143,7 @@ public class CourseService {
         String code = checkCode(form.getCode());
         String name = checkName(form.getName());
 
-        try (Connection conn = DBUtil.getConnection()) {
+        try (Connection conn = connections.open()) {
             Course existing = dao.findById(conn, courseId);
             if (existing == null) {
                 throw ApiException.notFound("课程不存在：" + courseId);
@@ -172,7 +184,7 @@ public class CourseService {
      * 历史里那条 course_id 会指向已不存在的课程，但审计记录本来就不再回查业务表（BR17）。
      */
     public Map<String, Object> deleteCourse(long teacherId, long courseId) {
-        try (Connection conn = DBUtil.getConnection()) {
+        try (Connection conn = connections.open()) {
             Course existing = dao.findById(conn, courseId);
             if (existing == null) {
                 throw ApiException.notFound("课程不存在：" + courseId);
@@ -311,6 +323,7 @@ public class CourseService {
                             existing.add(studentId);
                         }
                     }
+                    if (added > 0) dao.syncDraftGradeRows(conn, courseId, classId);
                     result.setAdded(added);
                 }
 
@@ -388,6 +401,7 @@ public class CourseService {
                 throw e;
             }
 
+            dao.syncDraftGradeRows(conn, courseId, student.getClassId());
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("courseId", courseId);
             out.put("added", 1);
@@ -462,6 +476,8 @@ public class CourseService {
             boolean sheetGone = false;
             if (groupLeft == 0) {
                 sheetGone = dao.deleteEmptySheet(conn, courseId, snapshot) > 0;
+            } else {
+                dao.syncDraftGradeRows(conn, courseId, snapshot);
             }
 
             Map<String, Object> out = new LinkedHashMap<>();
@@ -500,7 +516,7 @@ public class CourseService {
             throw ApiException.forbidden("无权查看该课程");
         }
 
-        try (Connection conn = DBUtil.getConnection()) {
+        try (Connection conn = connections.open()) {
             return studentDao.search(conn, courseId, word, SEARCH_LIMIT);
         } catch (SQLException e) {
             throw new IllegalStateException("搜索学生失败：" + word, e);
@@ -561,6 +577,7 @@ public class CourseService {
             group.put("className", row.getClassName());
             group.put("sheetId", row.getSheetId());
             group.put("status", row.getStatus());
+            group.put("confirmedAt", row.getConfirmedAt());
             group.put("memberCount", row.getMemberCount());
             group.put("enteredCount", row.getEnteredCount());
             group.put("failedCount", row.getFailedCount());
@@ -660,6 +677,11 @@ public class CourseService {
      * 共用同一个 batch_id，工作台按课程 × 班级查历史时两边都能看到。
      */
     public Map<String, Object> setSettings(long teacherId, CourseSettings form) {
+        return setSettings(teacherId, null, form);
+    }
+
+    /** 指定 courseId 时仅更新本人该课程，空值用于显式批量操作。 */
+    public Map<String, Object> setSettings(long teacherId, Long courseId, CourseSettings form) {
         if (form == null || form.getMaxScore() == null
                 || form.getDecimalPlaces() == null || form.getPassScore() == null) {
             throw ApiException.badRequest("请填写分数上限、小数位数与及格线三项");
@@ -695,6 +717,12 @@ public class CourseService {
 
         return inTransaction(conn -> {
             List<Course> mine = dao.settingsOfTeacher(conn, teacherId);
+            if (courseId != null) {
+                mine.removeIf(c -> c.getId() != courseId.longValue());
+                if (mine.isEmpty()) {
+                    throw ApiException.notFound("课程不存在或不属于当前教师");
+                }
+            }
             if (mine.isEmpty()) {
                 throw ApiException.badRequest("您还没有课程，没有可设置的录分口径");
             }
@@ -748,7 +776,7 @@ public class CourseService {
     }
 
     private <T> T inTransaction(TxWork<T> work) {
-        try (Connection conn = DBUtil.getConnection()) {
+        try (Connection conn = connections.open()) {
             boolean previousAutoCommit = conn.getAutoCommit();
             conn.setAutoCommit(false);
             try {

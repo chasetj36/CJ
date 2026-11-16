@@ -16,6 +16,11 @@ public class SheetState {
     /** draft 草稿 / confirmed 已确认 */
     private String status;
 
+    private String confirmedAt;
+
+    public String getConfirmedAt() { return confirmedAt; }
+    public void setConfirmedAt(String confirmedAt) { this.confirmedAt = confirmedAt; }
+
     /** 新的版本号，前端下一次提交要带这个 */
     private int version;
 

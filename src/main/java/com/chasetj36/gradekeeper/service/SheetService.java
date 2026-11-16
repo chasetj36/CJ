@@ -33,7 +33,21 @@ public class SheetService {
      */
     private static final int HISTORY_LIMIT = 200;
 
-    private final GradeSheetDao dao = new GradeSheetDao();
+    private final GradeSheetDao dao;
+    private final ConnectionProvider connections;
+
+    public SheetService() {
+        this(new GradeSheetDao(), DBUtil::getConnection);
+    }
+
+    SheetService(GradeSheetDao dao, ConnectionProvider connections) {
+        this.dao = dao;
+        this.connections = connections;
+    }
+
+    interface ConnectionProvider {
+        Connection open() throws SQLException;
+    }
 
     /**
      * 为某个分组建立成绩单。
@@ -105,52 +119,7 @@ public class SheetService {
             Map<Long, GradeSheetDao.Member> members = dao.members(conn, h.getCourseId(), h.getClassId());
             Map<Long, BigDecimal> saved = dao.scores(conn, sheetId);
 
-            List<ScoreError> errors = new ArrayList<>();
-            Map<Long, BigDecimal> accepted = new LinkedHashMap<>();
-
-            List<GradeSubmit.Row> rows = body.getRows() == null ? new ArrayList<>() : body.getRows();
-            for (GradeSubmit.Row row : rows) {
-                if (row == null || row.getStudentId() == null) {
-                    continue;
-                }
-                GradeSheetDao.Member member = members.get(row.getStudentId());
-                if (member == null) {
-                    errors.add(new ScoreError(row.getStudentId(), null, null, row.getScore(),
-                            "不属于本班，无法录入"));
-                    continue;
-                }
-
-                String raw = row.getScore() == null ? "" : row.getScore().trim();
-                if (raw.isEmpty()) {
-                    // 空串与 null 都表示未录入；写进去是 NULL，不是 0
-                    accepted.put(row.getStudentId(), null);
-                    continue;
-                }
-
-                BigDecimal value;
-                try {
-                    value = new BigDecimal(raw);
-                } catch (NumberFormatException e) {
-                    errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(),
-                            member.getDisplayName(), raw, "不是有效数字"));
-                    continue;
-                }
-
-                String problem = checkScore(value, h);
-                if (problem != null) {
-                    errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(),
-                            member.getDisplayName(), raw, problem));
-                    continue;
-                }
-                accepted.put(row.getStudentId(), value);
-            }
-
-            if (!errors.isEmpty()) {
-                // 携带逐行明细：前端要按行显示"谁、填了多少、为什么不行"（原型 S19）
-                throw ApiException.badRequest("INVALID_SCORES",
-                        "以下填写不合法，本笔成绩单未保存其中任何一部分",
-                        Map.of("errors", errors));
-            }
+            Map<Long, BigDecimal> accepted = validateRows(body, members, h);
 
             if (dao.touchVersion(conn, sheetId, h.getVersion()) == 0) {
                 throw ApiException.conflict("VERSION_CONFLICT",
@@ -158,20 +127,7 @@ public class SheetService {
             }
 
             String batchId = UUID.randomUUID().toString();
-            for (Map.Entry<Long, BigDecimal> entry : accepted.entrySet()) {
-                BigDecimal before = saved.get(entry.getKey());
-                BigDecimal after = entry.getValue();
-                if (sameScore(before, after)) {
-                    continue;
-                }
-
-                dao.upsertGrade(conn, sheetId, entry.getKey(), after, teacherId);
-
-                // 首次录入、改分、清空是三种不同动作，变更历史要能分清
-                String action = before == null ? "stage" : (after == null ? "clear" : "update");
-                dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, batchId, teacherId,
-                        action, entry.getKey(), plain(before), plain(after), null);
-            }
+            writeChanges(conn, teacherId, sheetId, h, saved, accepted, batchId);
 
             dao.refreshSummary(conn, sheetId);
             return dao.loadState(conn, sheetId);
@@ -198,9 +154,12 @@ public class SheetService {
             }
 
             Map<Long, BigDecimal> saved = dao.scores(conn, sheetId);
+            Map<Long, BigDecimal> accepted = validateRows(body, members, h);
+            Map<Long, BigDecimal> finalScores = new LinkedHashMap<>(saved);
+            finalScores.putAll(accepted);
             List<String> missing = new ArrayList<>();
             for (GradeSheetDao.Member m : members.values()) {
-                if (saved.get(m.getStudentId()) == null) {
+                if (finalScores.get(m.getStudentId()) == null) {
                     missing.add(m.getDisplayName());
                 }
             }
@@ -210,17 +169,36 @@ public class SheetService {
                         Map.of("missing", missing, "count", missing.size()));
             }
 
+            // 本次未提交的旧分数也须符合当前课程规则。
+            List<ScoreError> finalErrors = new ArrayList<>();
+            for (GradeSheetDao.Member m : members.values()) {
+                String problem = checkScore(finalScores.get(m.getStudentId()), h);
+                if (problem != null) {
+                    finalErrors.add(new ScoreError(m.getStudentId(), m.getStudentNo(),
+                            m.getDisplayName(), plain(finalScores.get(m.getStudentId())), problem));
+                }
+            }
+            if (!finalErrors.isEmpty()) {
+                throw ApiException.badRequest("INVALID_SCORES", "成绩未通过当前录分规则，未公布任何修改",
+                        Map.of("errors", finalErrors));
+            }
+
             if (dao.confirm(conn, sheetId, h.getVersion(), teacherId) == 0) {
                 throw ApiException.conflict("VERSION_CONFLICT",
                         "本成绩单已被其他窗口更新，本次确认被拒绝，没有做任何修改");
             }
 
+            String batchId = UUID.randomUUID().toString();
+            writeChanges(conn, teacherId, sheetId, h, saved, accepted, batchId);
+
             // 确认即公布：把当前分数冻结进 published_score，学生端只读这一列。
             // 与改状态同事务，要么两件事都成，要么都不成——
             // 若漏了这一步，学生会看到"已公布但没有分数"，比不公布更难解释。
+            dao.recordPublication(conn, sheetId, body.getPublicationNote());
             dao.publishScores(conn, sheetId);
+            dao.notifyPublication(conn, sheetId);
 
-            dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, UUID.randomUUID().toString(),
+            dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, batchId,
                     teacherId, "confirm", null, "draft", "confirmed", null);
 
             dao.refreshSummary(conn, sheetId);
@@ -277,7 +255,7 @@ public class SheetService {
      * <p>权限判断和写接口一致：先回答"有没有这张单"（404），再回答"是不是你的"（403）。
      */
     public List<ChangeEntry> history(long teacherId, long sheetId) {
-        try (Connection conn = DBUtil.getConnection()) {
+        try (Connection conn = connections.open()) {
             GradeSheetDao.Header h = dao.header(conn, sheetId);
             if (h == null) {
                 throw ApiException.notFound("成绩单不存在：" + sheetId);
@@ -289,6 +267,81 @@ public class SheetService {
         } catch (SQLException e) {
             throw new IllegalStateException("读取变更历史失败", e);
         }
+    }
+
+    /** 暂存与确认共用逐行校验，任何一行不合法都拒绝整笔请求。 */
+    private Map<Long, BigDecimal> validateRows(GradeSubmit body,
+            Map<Long, GradeSheetDao.Member> members, GradeSheetDao.Header h) {
+        List<ScoreError> errors = new ArrayList<>();
+        Map<Long, BigDecimal> accepted = new LinkedHashMap<>();
+
+        List<GradeSubmit.Row> rows = body.getRows() == null ? new ArrayList<>() : body.getRows();
+        for (GradeSubmit.Row row : rows) {
+            if (row == null || row.getStudentId() == null) {
+                throw ApiException.badRequest("成绩行缺少学生编号，本次未保存");
+            }
+            if (accepted.containsKey(row.getStudentId())) {
+                throw ApiException.badRequest("同一学生重复提交，本次未保存");
+            }
+            GradeSheetDao.Member member = members.get(row.getStudentId());
+            if (member == null) {
+                errors.add(new ScoreError(row.getStudentId(), null, null, row.getScore(),
+                        "不属于本班，无法录入"));
+                continue;
+            }
+
+            String raw = row.getScore() == null ? "" : row.getScore().trim();
+            if (raw.isEmpty()) {
+                // 空串与 null 都表示未录入；写进去是 NULL，不是 0
+                accepted.put(row.getStudentId(), null);
+                continue;
+            }
+
+            BigDecimal value;
+            try {
+                value = new BigDecimal(raw);
+            } catch (NumberFormatException e) {
+                errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(),
+                        member.getDisplayName(), raw, "不是有效数字"));
+                continue;
+            }
+
+            String problem = checkScore(value, h);
+            if (problem != null) {
+                errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(),
+                        member.getDisplayName(), raw, problem));
+                continue;
+            }
+            accepted.put(row.getStudentId(), value);
+        }
+
+        if (!errors.isEmpty()) {
+            // 携带逐行明细：前端要按行显示"谁、填了多少、为什么不行"（原型 S19）
+            throw ApiException.badRequest("INVALID_SCORES",
+                    "以下填写不合法，本笔成绩单未保存其中任何一部分",
+                    Map.of("errors", errors));
+        }
+
+        return accepted;
+    }
+
+    private void writeChanges(Connection conn, long teacherId, long sheetId, GradeSheetDao.Header h,
+            Map<Long, BigDecimal> saved, Map<Long, BigDecimal> accepted, String batchId) {
+        for (Map.Entry<Long, BigDecimal> entry : accepted.entrySet()) {
+            BigDecimal before = saved.get(entry.getKey());
+            BigDecimal after = entry.getValue();
+            if (sameScore(before, after)) {
+                continue;
+            }
+
+            dao.upsertGrade(conn, sheetId, entry.getKey(), after, teacherId);
+
+            // 首次录入、改分、清空是三种不同动作，变更历史要能分清
+            String action = before == null ? "stage" : (after == null ? "clear" : "update");
+            dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, batchId, teacherId,
+                    action, entry.getKey(), plain(before), plain(after), null);
+        }
+
     }
 
     /**
@@ -362,7 +415,7 @@ public class SheetService {
     }
 
     private <T> T inTransaction(TxWork<T> work) {
-        try (Connection conn = DBUtil.getConnection()) {
+        try (Connection conn = connections.open()) {
             boolean previousAutoCommit = conn.getAutoCommit();
             conn.setAutoCommit(false);
             try {

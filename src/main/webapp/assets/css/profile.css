@@ -1,0 +1,30 @@
+/* Personal profile: compact fields within the existing full-height card. */
+.profile-record-card { gap:22px; }
+.profile-summary { display:flex; gap:18px; align-items:center; padding-bottom:20px; border-bottom:1px solid var(--line); }
+.profile-summary .avatar-lg { width:60px; height:60px; }
+.profile-summary .profile-role { margin:0; }
+.profile-section { flex:1; display:flex; flex-direction:column; gap:14px; min-width:0; }
+.profile-section .card-head { margin:0; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.profile-fields { flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0; }
+.profile-field { padding:18px; background:#f7f9fc; border:1px solid var(--line-2); border-radius:10px; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+.profile-field dt { color:var(--muted); font-size:12px; }
+.profile-field dd { margin:0; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+.profile-basic-fields .profile-field:last-child { grid-column:span 2; }
+.profile-contact-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.profile-contact-note { margin:0; font-size:12px; line-height:1.8; color:var(--muted); overflow-wrap:anywhere; }
+.profile-contact-dialog { width:560px; max-width:calc(100vw - 40px); max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); margin:auto; padding:24px; box-sizing:border-box; border:1px solid var(--line); border-radius:16px; background:#fff; color:var(--text); box-shadow:0 24px 70px rgba(16,30,60,.24); overflow:auto; overscroll-behavior:contain; }
+.profile-contact-dialog::backdrop { background:rgba(16,30,60,.38); }
+body.contact-dialog-open { overflow:hidden; }
+.profile-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+.profile-dialog-head h2 { font-size:18px; margin:0; }
+#contactDialogTitle:focus { outline:none; }
+#contactForm { display:grid; gap:12px; margin-top:18px; }
+#contactForm .cell-sub { white-space:normal; }
+#contactMessage { padding:10px 12px; color:#a63823; background:#fff6f2; border-radius:8px; line-height:1.8; }
+.profile-dialog-actions { display:flex; justify-content:flex-end; margin-top:10px; }
+#profileNotice { color:var(--brand); }
+.student-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:0; }
+.student-detail-grid dt { color:var(--muted); font-size:12px; margin-bottom:8px; }
+.student-detail-grid dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
+@media(max-width:850px) { .profile-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .profile-fields { grid-template-columns:minmax(0,1fr); } .profile-basic-fields .profile-field:last-child { grid-column:auto; } .profile-contact-dialog { max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); padding:20px 18px; } }
