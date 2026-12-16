@@ -5,6 +5,7 @@
   if(!['all','notifications','reviews','corrections'].includes(category))category='all';
   var user=null,eligible=[],options=null,studentFailures={},creating=null,createOpener=null;
   var sources={notifications:[],reviews:[],corrections:[]},failures={},drafts={},selected=null,page=1,loading=true,busy=false,unread=0,noticeTotal=0;
+  var pageSize=20;
   var names={notifications:'站内通知',reviews:'成绩复核',corrections:'资料纠错'},fields={name:'姓名',studentNo:'学号',classId:'当前班级',gender:'性别'};
   function isTeacher(){return user&&user.role==='TEACHER';}
   function say(message){['affairsMessage','affairsDialogMessage'].forEach(function(id){$(id).textContent=message||'';$(id).hidden=!message;});}
@@ -15,7 +16,7 @@
   function allItems(){var out=[];Object.keys(sources).forEach(function(type){sources[type].forEach(function(r){out.push({key:type+':'+r.id,type:type,data:r});});});return out.sort(function(a,b){return String(b.data.createdAt||'').localeCompare(String(a.data.createdAt||''))||b.data.id-a.data.id;});}
   function shownItems(){var q=$('affairsSearch').value.trim().toLowerCase(),state=$('affairsState').value;return allItems().filter(function(i){return (category==='all'||i.type===category)&&(!course||i.type!=='reviews'||String(i.data.courseId)===course)&&(!q||(title(i)+' '+text(i)+' '+(i.data.beforeLabel||'')+' '+(i.data.requestedLabel||'')).toLowerCase().includes(q))&&(state==='all'||state==='pending'&&i.type!=='notifications'&&i.data.status==='pending'||state==='unread'&&i.type==='notifications'&&!isRead(i.data)||state==='processed'&&(i.type==='notifications'?isRead(i.data):i.data.status!=='pending'));});}
   function render(){
-    var items=shownItems(),pages=Math.max(1,Math.ceil(items.length/20));page=Math.max(1,Math.min(page,pages));
+    var items=shownItems(),pages=Math.max(1,Math.ceil(items.length/pageSize));page=Math.max(1,Math.min(page,pages));
     $('countAll').textContent=allItems().length;Object.keys(names).forEach(function(t){$('count'+t[0].toUpperCase()+t.slice(1)).textContent=sources[t].length;});
     document.querySelectorAll('[data-category]').forEach(function(b){b.setAttribute('aria-pressed',String(category===b.dataset.category));b.disabled=busy;});
     $('affairsCounts').textContent='未读通知 '+unread+(isTeacher()?' · 待处理申请 ':' · 待教师处理 ')+(sources.reviews.concat(sources.corrections).filter(function(r){return r.status==='pending';}).length);
@@ -25,7 +26,7 @@
     Object.keys(studentFailures).forEach(function(t){problems.push((t==='grades'?'可复核课程':'纠错选项')+'加载失败：'+studentFailures[t]+'。请点击“刷新”重试。');});
     syncCreate();
     ['affairsErrors','affairsDialogErrors'].forEach(function(id){$(id).textContent=problems.join(' ');$(id).hidden=!problems.length;});$('affairsDialogRefresh').hidden=!problems.length;$('affairsDialogRefresh').disabled=loading||busy;
-    var visible=items.slice((page-1)*20,page*20);
+    var visible=items.slice((page-1)*pageSize,page*pageSize);
     if(!visible.some(function(i){return i.key===selected;}))selected=visible.length?visible[0].key:null;
     $('affairsList').innerHTML=visible.map(function(i){var state=status(i);return '<button type="button" class="affairs-item'+(i.key===selected?' is-selected':'')+'" data-select="'+i.key+'" aria-pressed="'+(i.key===selected)+'"'+(busy?' disabled':'')+'><span class="affairs-row-head"><span class="affairs-kind">'+names[i.type]+'</span><strong>'+esc(title(i))+'</strong>'+(state==='未读'?'<i class="affairs-unread" aria-label="未读"></i>':'<span class="chip '+(state==='待处理'?'chip-draft':state==='已答复'||state==='已批准'?'chip-done':'chip-plain')+'">'+state+'</span>')+'</span><span class="affairs-preview">'+esc(text(i))+'</span><time>'+esc(i.data.createdAt||'')+'</time></button>';}).join('')||'<div class="affairs-empty">'+(loading?'正在读取事项…':problems.length?'部分事项未能加载，请刷新重试':'暂无符合条件的事项')+'</div>';
     $('affairsPager').innerHTML='<button type="button" class="btn btn-ghost btn-sm" data-page="-1"'+(page===1||busy?' disabled':'')+'>上一页</button><span class="current">第 '+page+' / '+pages+' 页 · 共 '+items.length+' 条</span><button type="button" class="btn btn-ghost btn-sm" data-page="1"'+(page===pages||busy?' disabled':'')+'>下一页</button>';
@@ -51,10 +52,83 @@
     $('affairsDetail').innerHTML=html;
     $('affairsDetail').querySelectorAll('button,textarea').forEach(function(b){b.disabled=busy||loading||!!failures[item.type];});
   }
+  function sourcePath(type) {
+    return type==='corrections'?'profile-requests':type;
+  }
+
+  function openStudentApplication(type, id) {
+    busy=true;
+    say('正在读取申请…');
+    render();
+    API.get(sourcePath(type)).then(function(data){
+      sources[type]=data||[];
+      delete failures[type];
+      return true;
+    },function(error){
+      sources[type]=[];
+      failures[type]=error.message;
+      return false;
+    }).then(function(loaded){
+      busy=false;
+      showStudentApplication(type,id,loaded);
+    });
+  }
+
+  function showStudentApplication(type,id,loaded){
+    category=type;
+    course=null;
+    params.delete('course');
+    params.set('tab',type);
+    history.replaceState(null,'','affairs.html?'+params);
+    $('affairsSearch').value='';
+    $('affairsState').value='all';
+
+    var key=type+':'+id;
+    var index=loaded ? shownItems().findIndex(function(item){return item.key===key;}) : -1;
+    page=index>=0 ? Math.floor(index/pageSize)+1 : 1;
+    selected=index>=0 ? key : null;
+    say(index>=0 ? '' : loaded ? '该申请已失效或无权查看，已返回申请列表。' : '无法读取该申请，请在申请列表刷新重试。');
+    render();
+
+    if(index>=0){
+      var reply=$('affairsDetail').querySelector('.review-reply')||$('affairsDetail');
+      reply.tabIndex=-1;
+      reply.focus();
+    }
+  }
+
+  function openRelated(notice) {
+    if(!isTeacher()&&/^[1-9][0-9]*$/.test(notice.targetId||'')){
+      if(notice.targetType==='publication'){
+        var params=new URLSearchParams({publication:notice.targetId});
+        if(notice.targetCourseId)params.set('course',notice.targetCourseId);
+        location.href='my-grades.html?'+params;
+        return;
+      }
+      if(notice.targetType==='grades'){
+        location.href='my-grades.html?'+new URLSearchParams({course:notice.targetId});
+        return;
+      }
+      if(notice.targetType==='reviews'||notice.targetType==='profile'){
+        openStudentApplication(notice.targetType==='reviews'?'reviews':'corrections', notice.targetId);
+        return;
+      }
+    }
+    var studentTarget=/^student:([1-9][0-9]*)$/.exec(notice.destination||'');
+    if(studentTarget&&isTeacher()){location.href='classes.html?studentId='+studentTarget[1];return;}
+    if(notice.destination==='grades'){location.href=isTeacher()?'courses.html':'my-grades.html';return;}
+    category=notice.destination==='profile'?'corrections':'reviews';
+    course=null;
+    $('affairsState').value='all';
+    page=1;
+    selected=null;
+    render();
+  }
+
   function load(){
     if(loading&&load.started)return Promise.resolve();load.started=true;loading=true;render();
-    var jobs=Object.keys(sources).map(function(type){var path=type==='corrections'?'profile-requests':type;
-      return API.get(path).then(function(data){delete failures[type];if(type==='notifications'){sources[type]=data.items||[];unread=Number(data.unread)||0;noticeTotal=Number(data.total)||0;}else sources[type]=data||[];}).catch(function(e){failures[type]=e.message;});
+    var jobs=Object.keys(sources).map(function(type){
+      return API.get(sourcePath(type)).then(function(data){delete failures[type];if(type==='notifications'){sources[type]=data.items||[];unread=Number(data.unread)||0;noticeTotal=Number(data.total)||0;}else sources[type]=data||[];}).catch(function(e){failures[type]=e.message;});
     });
     if(user&&!isTeacher()){
       jobs.push(API.get('my/grades').then(function(data){eligible=(data||[]).filter(function(c){return c.published;});delete studentFailures.grades;}).catch(function(e){studentFailures.grades=e.message;}));
@@ -64,7 +138,15 @@
   }
   function write(path,body,key,message,success){
     if(busy||loading)return;busy=true;say('正在提交…');render();
-    API.post(path,body).then(function(){if(key)delete drafts[key];if(success)success();say(message);return load();}).catch(function(e){say(e.message||'提交失败，请重试');}).then(function(){busy=false;render();if(!creating&&createOpener){createOpener.focus();createOpener=null;}});
+    API.post(path,body).then(function(){
+      if(key)delete drafts[key];
+      if(success)success();
+      say(message);
+      return load();
+    }).catch(function(e){
+      say(e.message||'提交失败，请重试');
+      if(path==='profile-requests'&&e.code==='PROFILE_PENDING')return load();
+    }).then(function(){busy=false;render();if(!creating&&createOpener){createOpener.focus();createOpener=null;}});
   }
   $('affairsRefresh').addEventListener('click',function(){if(!busy){if(user)load();else initialize();}});
   $('affairsSearch').addEventListener('input',function(){page=1;render();});$('affairsState').addEventListener('change',function(){page=1;render();});
@@ -76,7 +158,7 @@
   $('affairsDetail').addEventListener('click',function(e){
     var button=e.target.closest('[data-action]'),item=allItems().find(function(i){return i.key===selected;});if(!button||!item||busy||loading||failures[item.type])return;
     var action=button.dataset.action,r=item.data,message=(drafts[item.key]||'').trim();
-    if(action==='related'){var studentTarget=/^student:([1-9][0-9]*)$/.exec(r.destination||'');if(studentTarget&&isTeacher()){location.href='classes.html?studentId='+studentTarget[1];return;}if(r.destination==='grades'){location.href=isTeacher()?'courses.html':'my-grades.html';return;}category=r.destination==='profile'?'corrections':'reviews';course=null;$('affairsState').value='all';page=1;selected=null;render();return;}
+    if(action==='related'){openRelated(r);return;}
     if(action==='read'){write('notifications/'+r.id+'/read',{},null,'已标为已读');return;}
     if(!isTeacher())return;
     if(action==='reply'){if(!message){say('请先填写处理说明');$('affairsReply').focus();return;}write('reviews/'+r.id+'/reply',{message:message},item.key,'答复已发送，学生将收到站内通知');return;}
@@ -95,8 +177,8 @@
     $('affairsReviewForm').hidden=creating!=='reviews';$('affairsCorrectionForm').hidden=creating!=='corrections';
     $('affairsCreateTitle').textContent=creating==='reviews'?'提交成绩复核':'提交资料纠错';
     document.querySelectorAll('[data-create]').forEach(function(b){b.disabled=busy;});$('affairsCreateClose').disabled=busy;
-    var courses=$('affairsReviewCourse'),courseKey=JSON.stringify(eligible.map(function(c){return [c.courseId,c.code,c.name];}));
-    if(courses.dataset.options!==courseKey){var chosen=courses.value||course;courses.innerHTML=eligible.map(function(c){return '<option value="'+Number(c.courseId)+'">'+esc(c.code+' · '+c.name)+'</option>';}).join('');if(eligible.some(function(c){return String(c.courseId)===String(chosen);}))courses.value=chosen;courses.dataset.options=courseKey;}
+    var courses=$('affairsReviewCourse'),courseKey=JSON.stringify(eligible.map(function(c){return [c.courseId,c.code,c.name,c.termCode];}));
+    if(courses.dataset.options!==courseKey){var chosen=courses.value||course;courses.innerHTML=eligible.map(function(c){return '<option value="'+Number(c.courseId)+'">'+esc(AcademicTerm.offeringName(c))+'</option>';}).join('');if(eligible.some(function(c){return String(c.courseId)===String(chosen);}))courses.value=chosen;courses.dataset.options=courseKey;}
     var reviewBlocked=loading||busy||!!failures.reviews||!!studentFailures.grades||!eligible.length;
     $('affairsReviewForm').querySelectorAll('input,select,textarea,button').forEach(function(el){el.disabled=reviewBlocked;});
     var reviewPending=sources.reviews.some(function(r){return r.status==='pending'&&String(r.courseId)===courses.value;});
@@ -123,9 +205,53 @@
     $('affairsCorrectionSubmit').disabled=correctionBlocked||correctionPending||!options.teachers.length;$('affairsCorrectionSubmit').textContent=correctionPending?'该字段已有待处理申请':'提交纠错申请';
     if(!options.teachers.length)$('affairsCorrectionCurrent').textContent+='（暂无可受理教师，请联系学校）';
   }
+  function startCreate(type,opener,field){
+    createOpener=opener;
+    say('');
+    creating=type;
+    category=type;
+    page=1;
+    selected=null;
+    if(field)$('affairsCorrectionField').value=field;
+    params.set('tab',category);
+    history.replaceState(null,'','affairs.html?'+params);
+    render();
+    $('affairsCreateTitle').focus();
+  }
+
+  function openProfileCorrection(){
+    if(!params.has('field')&&!params.has('request'))return;
+    var field=params.get('field'),requestId=params.get('request');
+    params.delete('field');
+    params.delete('request');
+    history.replaceState(null,'','affairs.html?'+params);
+    if(category!=='corrections'||creating||user.role!=='STUDENT')return;
+    if(!Object.hasOwn(fields,field)){
+      say('该字段无法从个人信息页发起纠错，已返回资料纠错列表。');
+      return;
+    }
+    if(failures.corrections){
+      say('无法读取资料纠错申请，请在纠错列表刷新重试。');
+      return;
+    }
+
+    var request=sources.corrections.find(function(row){
+      return row.fieldKey===field&&(requestId===null ? row.status==='pending' : String(row.id)===requestId);
+    });
+    if(request||requestId!==null){
+      showStudentApplication('corrections',request?.id,true);
+      return;
+    }
+    if(studentFailures.options||!options?.profile){
+      say('无法读取本人档案或纠错选项，请在纠错列表刷新重试。');
+      return;
+    }
+    startCreate('corrections',document.querySelector('[data-create="corrections"]'),field);
+  }
+
   document.querySelectorAll('[data-create]').forEach(function(b){b.addEventListener('click',function(){
-    if(!user||isTeacher()||busy)return;createOpener=b;say('');creating=b.dataset.create;category=creating;page=1;selected=null;
-    params.set('tab',category);history.replaceState(null,'','affairs.html?'+params);render();$('affairsCreateTitle').focus();
+    if(!user||isTeacher()||busy)return;
+    startCreate(b.dataset.create,b);
   });});
   function closeCreate(){if(busy)return;creating=null;syncCreate();if(createOpener){createOpener.focus();createOpener=null;}}
   $('affairsCreateClose').addEventListener('click',closeCreate);
@@ -156,7 +282,7 @@
   });
   function initialize(){
     loading=true;$('affairsRefresh').disabled=true;
-    return API.get('me').then(function(me){user=me;$('affairsRole').textContent=isTeacher()?'教师端':'学生端';$('affairsSubtitle').textContent=isTeacher()?'集中查看通知、处理成绩复核与资料纠错':'集中查看通知、提交申请与跟进教师处理结果';$('affairsSearch').placeholder=isTeacher()?'搜索学生、课程或申请内容':'搜索课程或申请内容';return load();}).catch(function(e){loading=false;say(e.message||'身份确认失败，请刷新重试');render();});
+    return API.get('me').then(function(me){user=me;$('affairsRole').textContent=isTeacher()?'教师端':'学生端';$('affairsSubtitle').textContent=isTeacher()?'集中查看通知、处理成绩复核与资料纠错':'集中查看通知、提交申请与跟进教师处理结果';$('affairsSearch').placeholder=isTeacher()?'搜索学生、课程或申请内容':'搜索课程或申请内容';return load().then(openProfileCorrection);}).catch(function(e){loading=false;say(e.message||'身份确认失败，请刷新重试');render();});
   }
   initialize();
 })();

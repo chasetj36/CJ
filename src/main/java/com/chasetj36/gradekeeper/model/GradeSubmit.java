@@ -21,6 +21,11 @@ public class GradeSubmit {
 
     private List<Row> rows;
 
+    private Integer usualWeight;
+
+    public Integer getUsualWeight() { return usualWeight; }
+    public void setUsualWeight(Integer usualWeight) { this.usualWeight = usualWeight; }
+
     public Integer getVersion() {
         return version;
     }
@@ -43,6 +48,10 @@ public class GradeSubmit {
         private Long studentId;
 
         private String score;
+        private GradeComponents components;
+
+        public GradeComponents getComponents() { return components; }
+        public void setComponents(GradeComponents components) { this.components = components; }
 
         public Long getStudentId() {
             return studentId;

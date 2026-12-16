@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>班级成绩单 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/grade-report.css">
+<script defer src="assets/js/api.js"></script>
+<script defer src="assets/js/academic-term.js"></script>
+<script defer src="assets/js/grade-exams.js"></script>
+<script defer src="assets/js/class-grade-report.js"></script>
+</head>
+<body>
+<main class="report class-report">
+  <nav class="report-actions" aria-label="成绩单操作">
+    <a id="backToWorkspace" href="courses.html">返回课程工作台</a>
+    <button id="printReport" type="button" hidden>打印 / 保存为 PDF</button>
+  </nav>
+  <h1 class="class-report-title">班级成绩单</h1>
+  <p id="reportStatus" role="status">正在读取已确认的班级成绩单…</p>
+  <button id="retryReport" type="button" hidden>重新加载</button>
+  <nav class="class-report-jump" id="reportJump" aria-label="按班级跳转" hidden></nav>
+  <div id="reportContent" hidden></div>
+</main>
+<template id="classReportSection">
+  <section class="class-report-section">
+    <header class="report-header">
+      <p>绩枢 · 班级成绩单</p>
+      <h2 data-report="title"></h2>
+    </header>
+    <dl class="report-identity">
+      <div><dt>课程</dt><dd data-report="course"></dd></div>
+      <div><dt>学期</dt><dd data-report="term"></dd></div>
+      <div><dt>任课教师</dt><dd data-report="teacher"></dd></div>
+      <div><dt>确认时间</dt><dd data-report="confirmedAt"></dd></div>
+    </dl>
+    <table>
+      <caption data-report="count"></caption>
+      <thead>
+        <tr>
+          <th scope="col">学号</th>
+          <th scope="col">姓名</th>
+          <th scope="col">最终成绩</th>
+        </tr>
+      </thead>
+      <tbody data-report="grades"></tbody>
+    </table>
+    <footer class="report-footer">
+      <span>名单按学生加入课程时的班级分组。</span>
+      <span data-report="time"></span>
+    </footer>
+  </section>
+</template>
+</body>
+</html>

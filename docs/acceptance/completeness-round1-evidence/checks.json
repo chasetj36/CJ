@@ -1,0 +1,69 @@
+{
+  "browser": "Chromium 131.0.6778.33",
+  "warSha256": "ed97421090badd9d312835eeb9ca01e7ccab051239821f8683b87b6a2947afc1",
+  "tomcat": "Apache Tomcat/9.0.123",
+  "java": "openjdk 17.0.20.1 2026-08-18",
+  "checks": [
+    "库初始化仅包含测试账号、班级与学生档案。课程、成员、成绩单、成绩和公布记录均为 0",
+    "第 1 次：从我的课程新建 COMP-QA-1，加入全班 2 人，暂存 0 和 83.5，刷新后两条均在",
+    "第 1 次：两名学生均显示未公布，成绩接口返回空分数，正式公布历史为空",
+    "第 1 次：首次公布后成绩单锁定；两位学生退出重登后分别看到 0.0 和 83.5，正式公布记录可查",
+    "第 2 次：从我的课程新建 COMP-QA-2，加入全班 2 人，暂存 0 和 83.5，刷新后两条均在",
+    "第 2 次：两名学生均显示未公布，成绩接口返回空分数，正式公布历史为空",
+    "第 2 次：首次公布后成绩单锁定；两位学生退出重登后分别看到 0.0 和 83.5，正式公布记录可查",
+    "连续两次从正式界面走完整条流程，数据库最终为 2 门新课、4 条成员、2 张锁定成绩单、4 条成绩和 4 条正式公布记录"
+  ],
+  "runs": [
+    {
+      "course": {
+        "id": "1",
+        "code": "COMP-QA-1",
+        "name": "完整度验收课程 1",
+        "term": "2026-2027-1"
+      },
+      "sheetBuiltOnPage": true,
+      "draft": "mysql|8.4.9\r\ncounts|1|2|1|2|0\r\ncourse|1|COMP-QA-1|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nsheet|1|1|11|draft|1|0\r\ngrade|1|101|0.00|NULL\r\ngrade|1|102|83.50|NULL",
+      "published": "mysql|8.4.9\r\ncounts|1|2|1|2|2\r\ncourse|1|COMP-QA-1|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nsheet|1|1|11|confirmed|2|1\r\ngrade|1|101|0.00|0.00\r\ngrade|1|102|83.50|83.50\r\npublication|1|101|1|0.00|完整度验收第 1 次首次公布\r\npublication|1|102|2|83.50|完整度验收第 1 次首次公布",
+      "sheet": "1",
+      "verified": [
+        {
+          "studentId": 101,
+          "score": "0.0",
+          "publication": 1
+        },
+        {
+          "studentId": 102,
+          "score": "83.5",
+          "publication": 2
+        }
+      ]
+    },
+    {
+      "course": {
+        "id": "2",
+        "code": "COMP-QA-2",
+        "name": "完整度验收课程 2",
+        "term": "2026-2027-1"
+      },
+      "sheetBuiltOnPage": true,
+      "draft": "mysql|8.4.9\r\ncounts|2|4|2|4|2\r\ncourse|1|COMP-QA-1|2026-2027-1|1\r\ncourse|2|COMP-QA-2|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|2|101|11\r\nmember|2|102|11\r\nsheet|1|1|11|confirmed|2|1\r\nsheet|2|2|11|draft|1|0\r\ngrade|1|101|0.00|0.00\r\ngrade|1|102|83.50|83.50\r\ngrade|2|101|0.00|NULL\r\ngrade|2|102|83.50|NULL\r\npublication|1|101|1|0.00|完整度验收第 1 次首次公布\r\npublication|1|102|2|83.50|完整度验收第 1 次首次公布",
+      "published": "mysql|8.4.9\r\ncounts|2|4|2|4|4\r\ncourse|1|COMP-QA-1|2026-2027-1|1\r\ncourse|2|COMP-QA-2|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|2|101|11\r\nmember|2|102|11\r\nsheet|1|1|11|confirmed|2|1\r\nsheet|2|2|11|confirmed|2|1\r\ngrade|1|101|0.00|0.00\r\ngrade|1|102|83.50|83.50\r\ngrade|2|101|0.00|0.00\r\ngrade|2|102|83.50|83.50\r\npublication|1|101|1|0.00|完整度验收第 1 次首次公布\r\npublication|1|102|2|83.50|完整度验收第 1 次首次公布\r\npublication|2|101|4|0.00|完整度验收第 2 次首次公布\r\npublication|2|102|5|83.50|完整度验收第 2 次首次公布",
+      "sheet": "2",
+      "verified": [
+        {
+          "studentId": 101,
+          "score": "0.0",
+          "publication": 4
+        },
+        {
+          "studentId": 102,
+          "score": "83.5",
+          "publication": 5
+        }
+      ]
+    }
+  ],
+  "start": "mysql|8.4.9\r\ncounts|0|0|0|0|0",
+  "end": "mysql|8.4.9\r\ncounts|2|4|2|4|4\r\ncourse|1|COMP-QA-1|2026-2027-1|1\r\ncourse|2|COMP-QA-2|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|2|101|11\r\nmember|2|102|11\r\nsheet|1|1|11|confirmed|2|1\r\nsheet|2|2|11|confirmed|2|1\r\ngrade|1|101|0.00|0.00\r\ngrade|1|102|83.50|83.50\r\ngrade|2|101|0.00|0.00\r\ngrade|2|102|83.50|83.50\r\npublication|1|101|1|0.00|完整度验收第 1 次首次公布\r\npublication|1|102|2|83.50|完整度验收第 1 次首次公布\r\npublication|2|101|4|0.00|完整度验收第 2 次首次公布\r\npublication|2|102|5|83.50|完整度验收第 2 次首次公布",
+  "mysql": "8.4.9"
+}

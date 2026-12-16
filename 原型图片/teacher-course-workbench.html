@@ -1,0 +1,599 @@
+<style>
+#keeper-workbench {
+  color-scheme: light dark;
+  --kw-bg: light-dark(#f2f5fb, #141a27);
+  --kw-paper: light-dark(#fff, #1e2637);
+  --kw-ink: light-dark(#172642, #eef3ff);
+  --kw-soft: light-dark(#536583, #aab9d4);
+  --kw-line: light-dark(#dce5f2, #37445b);
+  --kw-blue: light-dark(#1c51c7, #9abaff);
+  --kw-accent: light-dark(#edf3ff, #283657);
+  --kw-active: #2155d4;
+  --kw-good: light-dark(#08664d, #9be8c9);
+  --kw-good-bg: light-dark(#e8f6ef, #213e37);
+  --kw-warn: light-dark(#875117, #ffd19b);
+  --kw-warn-bg: light-dark(#fff2dd, #493625);
+  --kw-red: light-dark(#a8313e, #ffb0b6);
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--kw-bg);
+  color: var(--kw-ink);
+  border: 1px solid var(--kw-line);
+  border-radius: 15px;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  font: 13px/1.55 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+#keeper-workbench *, #keeper-workbench *::before, #keeper-workbench *::after { box-sizing: border-box; }
+#keeper-workbench [hidden] { display: none !important; }
+#keeper-workbench button, #keeper-workbench input, #keeper-workbench select { font: inherit; }
+#keeper-workbench h2, #keeper-workbench h3, #keeper-workbench p { margin: 0; }
+#keeper-workbench .kw-shell { display: flex; flex-direction: column; gap: 28px; padding: 21px 12px 16px; color: #e7eeff; background: #15244e; }
+#keeper-workbench .kw-brand { display: flex; align-items: center; gap: 8px; padding-inline: 5px; font-size: 17px; font-weight: 700; }
+#keeper-workbench .kw-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #edf2ff; color: #183d9e; font-size: 16px; }
+#keeper-workbench .kw-nav { display: grid; gap: 5px; }
+#keeper-workbench .kw-nav span { padding: 8px 9px; border-radius: 7px; color: #c4d1f1; }
+#keeper-workbench .kw-nav [aria-current] { background: #294077; color: #fff; font-weight: 650; }
+#keeper-workbench .kw-who { margin-top: auto; border-top: 1px solid #3b4b70; padding: 12px 5px 0; color: #c4d1f1; }
+#keeper-workbench .kw-main { min-width: 0; padding: 20px; display: grid; align-content: start; gap: 17px; }
+#keeper-workbench .kw-crumb { color: var(--kw-soft); font-size: 12px; margin-bottom: 7px; }
+#keeper-workbench .kw-crumb b { color: var(--kw-ink); font-weight: 600; }
+#keeper-workbench .kw-course { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px; }
+#keeper-workbench .kw-course h2 { font-size: clamp(21px, 2.8vw, 28px); line-height: 1.2; letter-spacing: -.025em; }
+#keeper-workbench .kw-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; color: var(--kw-soft); margin-top: 7px; }
+#keeper-workbench .kw-code { font: 600 11px/1.25 system-ui, sans-serif; letter-spacing: .07em; padding: 3px 6px; color: var(--kw-blue); background: var(--kw-accent); border-radius: 4px; }
+#keeper-workbench .kw-grid { display: grid; grid-template-columns: clamp(146px, 16vw, 224px) minmax(0, 1fr); gap: 13px; }
+#keeper-workbench .kw-classes, #keeper-workbench .kw-sheet { background: var(--kw-paper); border: 1px solid var(--kw-line); border-radius: 12px; min-width: 0; }
+#keeper-workbench .kw-sheet { display: flex; flex-direction: column; }
+#keeper-workbench .kw-classes { align-self: start; padding: 13px 10px 10px; }
+#keeper-workbench .kw-class-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; padding: 0 4px 10px; }
+#keeper-workbench .kw-class-head h3 { font-size: 14px; }
+#keeper-workbench .kw-class-batch { margin: 0 4px 9px; }
+#keeper-workbench .kw-muted { color: var(--kw-soft); }
+#keeper-workbench .kw-small { font-size: 12px; }
+#keeper-workbench .kw-class-list { display: grid; gap: 6px; }
+#keeper-workbench .kw-class {
+  appearance: none; min-width: 0; width: 100%; display: grid; gap: 6px; text-align: start; padding: 9px;
+  color: var(--kw-ink); background: transparent; border: 1px solid transparent; border-radius: 8px;
+}
+#keeper-workbench .kw-class:hover { background: var(--kw-bg); }
+#keeper-workbench .kw-class[aria-pressed="true"] { background: var(--kw-accent); border-color: var(--kw-blue); }
+#keeper-workbench .kw-class strong { font-weight: 660; }
+#keeper-workbench .kw-class-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+#keeper-workbench .kw-chip { display: inline-flex; flex: none; align-items: center; border-radius: 999px; padding: 2px 7px; color: var(--kw-soft); background: var(--kw-bg); font-weight: 600; font-size: 11px; }
+#keeper-workbench .kw-chip[data-tone="good"] { background: var(--kw-good-bg); color: var(--kw-good); }
+#keeper-workbench .kw-chip[data-tone="warn"] { background: var(--kw-warn-bg); color: var(--kw-warn); }
+#keeper-workbench .kw-meter { height: 4px; width: 100%; border-radius: 4px; background: var(--kw-line); overflow: hidden; }
+#keeper-workbench .kw-meter span { display: block; height: 100%; background: var(--kw-active); border-radius: inherit; }
+#keeper-workbench .kw-sheet-head { padding: 15px 15px 10px; }
+#keeper-workbench .kw-sheet-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 9px; align-items: center; }
+#keeper-workbench .kw-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+#keeper-workbench .kw-title-row h3 { font-size: 19px; letter-spacing: -.02em; }
+#keeper-workbench .kw-class-note { margin-top: 4px; }
+#keeper-workbench .kw-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+#keeper-workbench .kw-button {
+  appearance: none; min-height: 34px; padding: 5px 10px; border-radius: 7px; border: 1px solid var(--kw-line);
+  color: var(--kw-ink); background: var(--kw-paper); white-space: nowrap;
+}
+#keeper-workbench .kw-button:hover { background: var(--kw-accent); }
+#keeper-workbench .kw-button.kw-primary { background: var(--kw-active); border-color: var(--kw-active); color: #fff; font-weight: 650; }
+#keeper-workbench .kw-button.kw-primary:hover { background: #1944ac; }
+#keeper-workbench button:disabled { opacity: .55; cursor: not-allowed; }
+#keeper-workbench .kw-button.kw-danger { color: var(--kw-red); }
+#keeper-workbench .kw-switch { display: flex; gap: 16px; padding: 0 15px; border-bottom: 1px solid var(--kw-line); }
+#keeper-workbench .kw-switch button { appearance: none; background: none; color: var(--kw-soft); border: 0; border-bottom: 2px solid transparent; padding: 8px 3px; font-weight: 650; }
+#keeper-workbench .kw-switch [aria-pressed="true"] { color: var(--kw-blue); border-color: var(--kw-blue); }
+#keeper-workbench .kw-tools { padding: 10px 15px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between; }
+#keeper-workbench .kw-search { flex: 1 1 145px; min-width: 0; max-width: 220px; }
+#keeper-workbench .kw-control { min-height: 34px; border: 1px solid var(--kw-line); border-radius: 7px; background: var(--kw-paper); color: var(--kw-ink); padding: 5px 8px; }
+#keeper-workbench .kw-control::placeholder { color: var(--kw-soft); opacity: 1; }
+#keeper-workbench .kw-table { border-collapse: collapse; width: 100%; text-align: left; table-layout: fixed; }
+#keeper-workbench .kw-table th, #keeper-workbench .kw-table td { padding: 8px 9px; border-bottom: 1px solid var(--kw-line); overflow-wrap: anywhere; }
+#keeper-workbench .kw-table th:first-child, #keeper-workbench .kw-table td:first-child { padding-left: 15px; }
+#keeper-workbench .kw-table th:last-child, #keeper-workbench .kw-table td:last-child { padding-right: 15px; }
+#keeper-workbench .kw-table th { background: var(--kw-bg); font-size: 12px; color: var(--kw-soft); font-weight: 650; }
+#keeper-workbench .kw-table tr:hover td { background: color-mix(in srgb, var(--kw-accent) 45%, var(--kw-paper)); }
+#keeper-workbench .kw-table .kw-number { font-variant-numeric: tabular-nums; }
+#keeper-workbench .kw-table .kw-score { min-height: 30px; width: min(100%, 122px); font-variant-numeric: tabular-nums; }
+#keeper-workbench .kw-table .kw-score[aria-invalid] { border-color: var(--kw-red); }
+#keeper-workbench .kw-table .kw-score[readonly] { background: var(--kw-bg); }
+#keeper-workbench .kw-table .kw-empty { text-align: center; padding-block: 26px; color: var(--kw-soft); }
+#keeper-workbench .kw-foot { margin-top: auto; padding: 12px 15px; min-height: 60px; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 8px; }
+#keeper-workbench .kw-footer-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; color: var(--kw-soft); font-size: 12px; }
+#keeper-workbench .kw-missing {
+  appearance: none; border: 0; padding: 0; background: transparent; color: var(--kw-blue);
+  text-decoration: underline; text-underline-offset: 3px; font-weight: 650;
+}
+#keeper-workbench .kw-missing:hover { color: var(--kw-ink); }
+#keeper-workbench .kw-complete { color: var(--kw-good); }
+#keeper-workbench .kw-save-state { color: var(--kw-soft); font-size: 12px; }
+#keeper-workbench .kw-footer-summary + .kw-save-state:not([hidden]) { margin-top: 3px; }
+#keeper-workbench .kw-save-state[data-error="true"] { color: var(--kw-red); }
+#keeper-workbench .kw-overlay { margin: 0; padding: 16px; border-top: 1px solid var(--kw-line); background: var(--kw-bg); }
+#keeper-workbench .kw-overlay h3 { font-size: 15px; }
+#keeper-workbench .kw-overlay p { margin-top: 4px; }
+#keeper-workbench .kw-overlay .kw-actions { margin-top: 10px; }
+#keeper-workbench .kw-overlay ul { margin: 8px 0 0; padding-inline-start: 20px; }
+#keeper-workbench .kw-flag { white-space: nowrap; }
+#keeper-workbench .kw-feedback { color: var(--kw-blue); }
+@media (max-width: 810px) {
+  #keeper-workbench { grid-template-columns: 114px minmax(0, 1fr); }
+  #keeper-workbench .kw-main { padding: 14px; }
+  #keeper-workbench .kw-grid { grid-template-columns: minmax(132px, 147px) minmax(0, 1fr); gap: 9px; }
+}
+@media (max-width: 670px) {
+  #keeper-workbench { grid-template-columns: minmax(0, 1fr); }
+  #keeper-workbench .kw-shell { padding: 8px 13px; }
+  #keeper-workbench .kw-nav, #keeper-workbench .kw-who { display: none; }
+  #keeper-workbench .kw-grid { grid-template-columns: minmax(0, 1fr); }
+  #keeper-workbench .kw-class-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); }
+  #keeper-workbench .kw-class-line { justify-content: start; }
+}
+@media (max-width: 395px) {
+  #keeper-workbench .kw-main { padding: 9px; }
+  #keeper-workbench .kw-class-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #keeper-workbench .kw-table th, #keeper-workbench .kw-table td { padding-inline: 5px; }
+  #keeper-workbench .kw-table th:first-child, #keeper-workbench .kw-table td:first-child { padding-left: 8px; }
+  #keeper-workbench .kw-table th:last-child, #keeper-workbench .kw-table td:last-child { padding-right: 8px; }
+  #keeper-workbench .kw-table .kw-button { padding-inline: 5px; }
+}
+@media (pointer: coarse) {
+  #keeper-workbench .kw-button, #keeper-workbench .kw-switch button, #keeper-workbench .kw-control, #keeper-workbench .kw-missing { min-height: 44px; }
+  #keeper-workbench .kw-control { font-size: 16px; }
+}
+</style>
+<section id="keeper-workbench" aria-label="教师端课程工作台原型">
+  <aside class="kw-shell" aria-label="绩枢教师端">
+    <div class="kw-brand"><span class="kw-mark" aria-hidden="true">绩</span> 绩枢</div>
+    <div class="kw-nav" aria-label="教师端导航">
+      <span>教师看板</span><span>班级目录</span><span>我的课程</span><span aria-current="page">课程工作台</span><span>通知与申请</span><span>账号设置</span>
+    </div>
+    <div class="kw-who">教师端 · 演示</div>
+  </aside>
+  <main class="kw-main">
+    <header>
+      <p class="kw-crumb">我的课程 <span aria-hidden="true">/</span> <b>课程工作台</b></p>
+      <div class="kw-course">
+        <div><h2>JavaWeb 应用开发</h2><div class="kw-meta"><span class="kw-code">JAVA-WEB</span><span>2025–2026 学年第 2 学期</span></div></div>
+        <div class="kw-actions">
+          <button type="button" class="kw-button" data-action="course-analysis">成绩分析</button>
+          <button type="button" class="kw-button" data-action="course-menu">课程工具</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="kw-grid">
+      <aside class="kw-classes" aria-label="教学班">
+        <div class="kw-class-head"><h3>教学班</h3><span class="kw-small kw-muted" id="kw-class-count"></span></div>
+        <button type="button" class="kw-button kw-class-batch cursor-interaction" data-action="add-class">按班批量加入</button>
+        <div class="kw-class-list" id="kw-class-list"></div>
+      </aside>
+
+      <section class="kw-sheet" aria-labelledby="kw-class-name">
+        <header class="kw-sheet-head">
+          <div class="kw-sheet-top">
+            <div class="kw-title-row"><h3 id="kw-class-name"></h3><span class="kw-chip" id="kw-sheet-status"></span></div>
+            <button type="button" class="kw-button" data-action="grade-menu">本班记录</button>
+          </div>
+          <p id="kw-class-note" class="kw-muted kw-small kw-class-note"></p>
+        </header>
+        <div class="kw-switch" role="group" aria-label="班级工作区">
+          <button type="button" data-mode="grades" aria-pressed="true">成绩录入</button>
+          <button type="button" data-mode="members" aria-pressed="false">成员管理</button>
+        </div>
+        <div class="kw-tools">
+          <input type="search" class="kw-control kw-search" id="kw-search" placeholder="搜索姓名或学号" aria-label="搜索姓名或学号">
+          <div class="kw-actions" id="kw-grade-tools">
+            <select class="kw-control" id="kw-filter" aria-label="录入状态">
+              <option value="all">全部学生</option><option value="missing">仅未录入</option>
+            </select>
+            <button type="button" class="kw-button" data-action="import">批量导入</button>
+            <button type="button" class="kw-button" data-action="calculate">分项试算</button>
+          </div>
+          <div class="kw-actions" id="kw-member-tools" hidden>
+            <button type="button" class="kw-button" data-action="add-one">单独加入</button>
+          </div>
+        </div>
+
+        <table class="kw-table" aria-label="当前班级学生">
+          <colgroup><col style="width:29%"><col style="width:22%"><col style="width:30%"><col style="width:19%"></colgroup>
+          <thead id="kw-head"></thead>
+          <tbody id="kw-rows"></tbody>
+        </table>
+
+        <footer class="kw-foot">
+          <div>
+            <div class="kw-footer-summary" id="kw-footer-summary" aria-live="polite">
+              <button type="button" class="kw-missing cursor-interaction" id="kw-missing" data-action="show-missing" hidden></button>
+              <span id="kw-complete" hidden></span><span aria-hidden="true">·</span><span id="kw-dirty"></span>
+            </div>
+            <p class="kw-save-state" id="kw-save-state" aria-live="polite" hidden></p>
+          </div>
+          <div class="kw-actions" id="kw-save-tools">
+            <button type="button" class="kw-button" data-action="save">暂存</button>
+            <button type="button" class="kw-button kw-primary" data-action="publish" id="kw-publish"></button>
+          </div>
+        </footer>
+        <section class="kw-overlay" id="kw-overlay" aria-labelledby="kw-overlay-title" hidden>
+          <h3 id="kw-overlay-title"></h3>
+          <div id="kw-overlay-content"></div>
+          <div class="kw-actions" id="kw-overlay-actions"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+</section>
+<script>
+(function () {
+  'use strict';
+
+  const root = document.getElementById('keeper-workbench');
+  const get = id => root.querySelector('#kw-' + id);
+  const create = (tag, value, className) => {
+    const item = document.createElement(tag);
+    if (value != null) item.textContent = value;
+    if (className) item.className = className;
+    return item;
+  };
+  const states = {
+    correction: { label: '更正中', tone: 'warn', action: '提交更正审批' },
+    published: { label: '已确认', tone: 'good', action: '发起更正' },
+    draft: { label: '录入中', tone: 'neutral', action: '最终确认' },
+    waiting: { label: '待审批', tone: 'warn', action: '查看审批' }
+  };
+  const group = (id, status, entries) => ({
+    id, name: '软工' + id + '班', status, drafts: new Map(),
+    students: entries.map(([name, grade], i) => ({ no: '202601' + id.slice(-2) + String(i + 1).padStart(2, '0'), name, grade }))
+  });
+  const classes = [
+    group('2501', 'correction', [['林星','86'], ['程一','92'], ['许舟','78'], ['周苒',''], ['陈青','95'], ['顾南','0'], ['沈宁','84']]),
+    group('2502', 'published', [['江源','88'], ['宋乔','91'], ['方悦','82'], ['杨河','76'], ['陆清','94'], ['谢遥','89']]),
+    group('2503', 'draft', [['陶秋','83'], ['苏和','']])
+  ];
+  const availableClasses = [
+    group('2504', 'draft', [['章言',''], ['时清',''], ['叶白','']]),
+    group('2505', 'draft', [['沈乔',''], ['许言','']])
+  ];
+  const candidates = [{ no: '2026010191', name: '唐安', grade: '' }, { no: '2026010192', name: '叶然', grade: '' }, { no: '2026010193', name: '白岚', grade: '' }];
+  const enrolled = new Set();
+  let active = classes[0];
+  let mode = 'grades';
+  let notice = '';
+  let error = false;
+
+  const locked = () => active.status === 'published' || active.status === 'waiting';
+  const gradeOf = (item, member) => item.drafts.get(member.no) ?? member.grade;
+  const enteredCount = item => item.students.filter(member => {
+    const value = gradeOf(item, member);
+    return value !== '' && validGrade(value);
+  }).length;
+  const validGrade = value => value === '' || (/^(?:[0-9]{1,2}|100)(?:\.[0-9])?$/.test(value) && Number(value) <= 100);
+  const setStatus = (node, status) => {
+    node.textContent = states[status].label;
+    node.dataset.tone = states[status].tone;
+  };
+
+  function renderClasses() {
+    const list = get('class-list');
+    classes.slice(list.children.length).forEach(item => {
+      const button = create('button', null, 'kw-class cursor-interaction');
+      button.type = 'button';
+      button.dataset.group = item.id;
+      const details = create('div', null, 'kw-class-line');
+      details.append(create('span', null, 'kw-small kw-muted'), create('span', null, 'kw-chip'));
+      const progress = create('div', null, 'kw-meter');
+      progress.setAttribute('aria-hidden', 'true');
+      progress.append(create('span'));
+      button.append(create('strong', item.name), details, progress);
+      list.append(button);
+    });
+    get('class-count').textContent = classes.length + ' 个班 · ' + classes.reduce((sum, item) => sum + item.students.length, 0) + ' 人';
+    classes.forEach((item, index) => {
+      const button = list.children[index];
+      button.setAttribute('aria-pressed', String(item === active));
+      setStatus(button.querySelector('.kw-chip'), item.status);
+      const progress = enteredCount(item);
+      button.querySelector('.kw-muted').textContent = '已录 ' + progress + ' / ' + item.students.length + ' 人';
+      button.querySelector('.kw-meter span').style.width = (item.students.length ? progress / item.students.length * 100 : 0) + '%';
+    });
+  }
+
+  function showNotice() {
+    const gradeMode = mode === 'grades';
+    get('footer-summary').hidden = !gradeMode;
+    const missing = active.students.filter(member => gradeOf(active, member) === '').length;
+    const invalid = active.students.length - missing - enteredCount(active);
+    const missingButton = get('missing');
+    const complete = get('complete');
+    missingButton.hidden = missing === 0;
+    missingButton.textContent = missing ? missing + ' 人未录入' : '';
+    complete.hidden = missing > 0;
+    complete.textContent = invalid ? invalid + ' 人分数有误' : active.students.length ? '已全部录入' : '本班暂无学生';
+    complete.classList.toggle('kw-complete', !invalid && active.students.length > 0);
+    get('dirty').textContent = active.drafts.size ? active.drafts.size + ' 条未暂存修改' : '无未暂存修改';
+
+    const state = get('save-state');
+    state.dataset.error = String(error);
+    state.textContent = notice || (gradeMode ? ''
+      : locked() ? '本班已锁定，暂不可变更成员。' : '有成绩记录的成员不可直接移除。');
+    state.hidden = !state.textContent;
+  }
+
+  function showMissing() {
+    get('search').value = '';
+    get('filter').value = 'missing';
+    renderRows();
+    const firstScore = get('rows').querySelector('.kw-score:not([readonly])');
+    (firstScore || get('filter')).focus();
+  }
+
+  function renderRows() {
+    const head = get('head');
+    const title = create('tr');
+    const grades = mode === 'grades';
+    ['学号', '姓名', grades ? '总评 / 100' : '加入方式', grades ? '录入状态' : '操作'].forEach(label => {
+      const cell = create('th', label);
+      cell.scope = 'col';
+      title.append(cell);
+    });
+    head.replaceChildren(title);
+
+    const text = get('search').value.trim().toLowerCase();
+    const shown = active.students.filter(item =>
+      (item.name.toLowerCase().includes(text) || item.no.includes(text)) &&
+      (!grades || get('filter').value !== 'missing' || gradeOf(active, item) === ''));
+    const rows = get('rows');
+    rows.replaceChildren();
+    shown.forEach(member => {
+      const row = create('tr');
+      const value = gradeOf(active, member);
+      row.append(create('td', member.no, 'kw-number'), create('td', member.name));
+      if (grades) {
+        const scoreCell = create('td');
+        const score = create('input', null, 'kw-control kw-score');
+        score.type = 'text';
+        score.inputMode = 'decimal';
+        score.dataset.score = member.no;
+        score.value = value;
+        score.placeholder = '未录入';
+        score.readOnly = locked();
+        score.setAttribute('aria-label', member.name + '的总评');
+        if (!validGrade(value)) score.setAttribute('aria-invalid', 'true');
+        scoreCell.append(score);
+        const label = locked() ? '已锁定' : value === '' ? '未录入' : '已填写';
+        row.append(scoreCell, create('td', label, 'kw-muted kw-small kw-flag'));
+      } else {
+        row.append(create('td', member.join || '按班加入', 'kw-muted kw-small'));
+        const cell = create('td');
+        if (locked() || member.grade !== '' || value !== '') {
+          cell.append(create('span', locked() ? '已锁定' : '已有成绩', 'kw-muted kw-small kw-flag'));
+        } else {
+          const button = create('button', '移除', 'kw-button kw-danger cursor-interaction');
+          button.type = 'button';
+          button.dataset.remove = member.no;
+          button.setAttribute('aria-label', '移除' + member.name);
+          cell.append(button);
+        }
+        row.append(cell);
+      }
+      rows.append(row);
+    });
+    if (!shown.length) {
+      const row = create('tr');
+      const cell = create('td', active.students.length ? '没有符合条件的学生' : '本班暂无学生，可在成员管理中加入。', 'kw-empty');
+      cell.colSpan = 4;
+      row.append(cell);
+      rows.append(row);
+    }
+  }
+
+  function render() {
+    renderClasses();
+    const grades = mode === 'grades';
+    get('class-name').textContent = active.name;
+    setStatus(get('sheet-status'), active.status);
+    get('class-note').textContent = active.students.length + ' 名学生 · 按加入课程时的班级分组';
+    root.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+    get('grade-tools').hidden = !grades;
+    get('member-tools').hidden = grades;
+    get('save-tools').hidden = !grades;
+    root.querySelectorAll('[data-action="add-one"],[data-action="import"],[data-action="calculate"],[data-action="save"]').forEach(button => { button.disabled = locked(); });
+    get('publish').textContent = states[active.status].action;
+    renderRows();
+    showNotice();
+  }
+
+  function closePanel() { get('overlay').hidden = true; }
+  function panel(title, message, actions = []) {
+    get('overlay-title').textContent = title;
+    get('overlay-content').replaceChildren(create('p', message));
+    const buttons = get('overlay-actions');
+    buttons.replaceChildren();
+    actions.concat([['关闭', closePanel]]).forEach(([label, action, primary]) => {
+      const button = create('button', label, 'kw-button cursor-interaction' + (primary ? ' kw-primary' : ''));
+      button.type = 'button';
+      button.addEventListener('click', action);
+      buttons.append(button);
+    });
+    get('overlay').hidden = false;
+    get('overlay-title').scrollIntoView({ block: 'nearest' });
+    if (buttons.firstElementChild) buttons.firstElementChild.focus({ preventScroll: true });
+  }
+
+  function report(message, isError = false) {
+    notice = message;
+    error = isError;
+    showNotice();
+  }
+
+  function storeGrades(requireAll) {
+    const invalid = active.students.find(member => !validGrade(gradeOf(active, member)));
+    const missing = requireAll && active.students.find(member => gradeOf(active, member) === '');
+    if (invalid || missing) {
+      report(invalid ? invalid.name + '的总评须为 0–100 分，最多一位小数。' : missing.name + '尚未录入成绩。', true);
+      return false;
+    }
+    active.students.forEach(member => { member.grade = gradeOf(active, member); });
+    active.drafts.clear();
+    return true;
+  }
+
+  function save() {
+    if (!storeGrades(false)) return;
+    closePanel();
+    report('演示成绩已暂存。');
+    render();
+  }
+
+  function publish() {
+    if (active.status === 'waiting') {
+      panel('更正审批', '本班的更正已提交，等待教务审核。学生仍看到上一次公布的成绩。');
+      return;
+    }
+    if (active.status === 'published') {
+      panel('发起成绩更正', '本班将进入更正状态。教务审核通过前，学生仍看到上一次公布的成绩。', [
+        ['进入更正', () => { active.status = 'correction'; closePanel(); report('已进入更正状态。'); render(); }, true]
+      ]);
+      return;
+    }
+    const correction = active.status === 'correction';
+    panel(states[active.status].action,
+      correction ? '提交后，本班切换为待审批，学生继续查看上一次公布的成绩。' : '确认后，本班成绩公布并锁定。',
+      [[correction ? '确认提交' : '确认公布', () => {
+        if (!storeGrades(true)) { closePanel(); return; }
+        active.status = correction ? 'waiting' : 'published';
+        closePanel();
+        report(correction ? '已提交教务审批。' : '本班成绩已确认。');
+        render();
+      }, true]]);
+  }
+
+  function addOne() {
+    const member = candidates.find(item => !enrolled.has(item.no));
+    if (!member) {
+      panel('单独加入', '演示名额已全部加入。');
+      return;
+    }
+    panel('单独加入', '将' + member.name + '加入' + active.name + '。', [
+      ['确认加入', () => {
+        active.students.push({ ...member, join: '单独加入' });
+        enrolled.add(member.no);
+        closePanel();
+        report('已加入' + member.name + '。');
+        render();
+      }, true]
+    ]);
+  }
+
+  function addClass() {
+    const choices = availableClasses.filter(item => !classes.includes(item));
+    if (!choices.length) {
+      panel('按班批量加入', '可加入的演示班级已全部加入。');
+      return;
+    }
+    const actions = choices.map(item => [
+      item.name + ' · ' + item.students.length + ' 人',
+      () => panel('确认加入教学班', '将' + item.name + '的 ' + item.students.length + ' 名学生加入本课程。', [
+        ['确认加入', () => {
+          classes.push(item);
+          active = item;
+          mode = 'members';
+          get('search').value = '';
+          get('filter').value = 'all';
+          closePanel();
+          report('已加入' + item.name + '，共 ' + item.students.length + ' 人。');
+          render();
+        }, true]
+      ])
+    ]);
+    panel('按班批量加入', '选择要加入本课程的教学班。', actions);
+  }
+
+  function removePerson(no) {
+    const member = active.students.find(item => item.no === no);
+    if (!member || locked() || member.grade !== '' || gradeOf(active, member) !== '') return;
+    panel('移除课程成员', '从' + active.name + '的课程成员中移除' + member.name + '。', [
+      ['确认移除', () => {
+        active.students = active.students.filter(item => item !== member);
+        active.drafts.delete(no);
+        enrolled.delete(no);
+        closePanel();
+        report('已移除' + member.name + '。');
+        render();
+      }, true]
+    ]);
+  }
+
+  const auxiliary = {
+    import: ['批量导入', '从当前教学班下载模板，导入后核对预览再暂存。'],
+    calculate: ['分项试算', '按课程分项方案试算，在确认带入后更新本班总评。']
+  };
+
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.dataset.group || button.dataset.mode) {
+      if (button.dataset.group) active = classes.find(item => item.id === button.dataset.group);
+      if (button.dataset.mode) mode = button.dataset.mode;
+      get('search').value = '';
+      get('filter').value = 'all';
+      notice = '';
+      error = false;
+      closePanel();
+      render();
+      return;
+    }
+    if (button.dataset.remove) { removePerson(button.dataset.remove); return; }
+    switch (button.dataset.action) {
+      case 'save': save(); break;
+      case 'publish': publish(); break;
+      case 'add-one': addOne(); break;
+      case 'add-class': addClass(); break;
+      case 'show-missing': showMissing(); break;
+      case 'course-analysis': {
+        const confirmed = classes.filter(item => item.status === 'published');
+        panel('成绩分析', confirmed.length ? '可统计班级：' + confirmed.map(item => item.name).join('、') : '暂无已确认成绩的教学班。');
+        break;
+      }
+      case 'course-menu':
+        panel('课程工具', '此处的操作适用于整门课程。', [
+          ['分项设置', () => panel('分项设置', '在此管理课程分项名称及权重。')],
+          ['导出 PDF', () => panel('导出 PDF', '选择本课程内已确认的教学班后预览打印。')]
+        ]);
+        break;
+      case 'grade-menu':
+        panel('本班记录', active.name, ['考试记录', '变更历史', '更正审批', '公布记录', '成绩榜']
+          .map(label => [label, () => panel(label, active.name + ' · 记录入口预览')]));
+        break;
+      default:
+        if (Object.hasOwn(auxiliary, button.dataset.action)) {
+          const [title, description] = auxiliary[button.dataset.action];
+          panel(title, description);
+        }
+    }
+  });
+
+  root.addEventListener('input', event => {
+    const input = event.target;
+    if (input === get('search')) { renderRows(); return; }
+    if (!input.dataset.score || locked()) return;
+    const member = active.students.find(item => item.no === input.dataset.score);
+    const value = input.value.trim();
+    if (value === member.grade) active.drafts.delete(member.no);
+    else active.drafts.set(member.no, value);
+    const okay = validGrade(value);
+    if (okay) input.removeAttribute('aria-invalid');
+    else input.setAttribute('aria-invalid', 'true');
+    input.closest('tr').lastElementChild.textContent = value === '' ? '未录入' : okay ? '已填写' : '分数有误';
+    notice = '';
+    error = false;
+    renderClasses();
+    showNotice();
+  });
+
+  get('filter').addEventListener('change', renderRows);
+  root.addEventListener('keydown', event => { if (event.key === 'Escape') closePanel(); });
+  render();
+})();
+</script>

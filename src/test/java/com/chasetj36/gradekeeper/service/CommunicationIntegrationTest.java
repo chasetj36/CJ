@@ -39,6 +39,10 @@ class CommunicationIntegrationTest {
     CommunicationService.Form form(String text) { var f=new CommunicationService.Form();f.courseId=course;f.message=text;return f; }
     long reviewId() { return ((Number)service.reviews(student).stream().filter(r->((Number)r.get("courseId")).longValue()==course).findFirst().orElseThrow().get("id")).longValue(); }
 
+    Map<?, ?> latestNotice() {
+        return (Map<?, ?>)((List<?>)service.notifications(student).get("items")).get(0);
+    }
+
     @Test void submitReplyAndNotificationsStayScoped() throws Exception {
         service.submit(student,form("Please check question 2"));
         var own=service.reviews(student).stream().filter(r->((Number)r.get("courseId")).longValue()==course).findFirst().orElseThrow();
@@ -49,6 +53,11 @@ class CommunicationIntegrationTest {
         long before=number("SELECT COUNT(*) FROM notification WHERE recipient_id="+student.getAccountId());
         service.reply(teacher,reviewId(),form("Checked; the published mark is correct."));
         assertEquals(before+1,number("SELECT COUNT(*) FROM notification WHERE recipient_id="+student.getAccountId()));
+        assertEquals("reviews", latestNotice().get("targetType"));
+        assertEquals(String.valueOf(reviewId()), latestNotice().get("targetId"));
+        var otherStudent = new SessionUser(999999, "other-student", "Other Student", Role.STUDENT, false);
+        assertTrue(service.reviews(otherStudent).isEmpty());
+        assertEquals(List.of(), service.notifications(otherStudent).get("items"));
         assertEquals("REVIEW_REPLIED",assertThrows(ApiException.class,()->service.reply(teacher,reviewId(),form("Again"))).getCode());
         assertEquals(17,number("SELECT score FROM grade WHERE sheet_id="+sheet));
         assertEquals(80,number("SELECT published_score FROM grade WHERE sheet_id="+sheet));
@@ -66,6 +75,8 @@ class CommunicationIntegrationTest {
     }
     @Test void notificationsCannotBeReadByAnotherAccount() throws Exception {
         CommunicationService.notify(physical,student.getAccountId(),"Test","Message","reviews");
+        assertEquals("reviews", latestNotice().get("destination"));
+        assertFalse(latestNotice().containsKey("targetId"));
         long id=number("SELECT MAX(id) FROM notification WHERE recipient_id="+student.getAccountId());
         assertEquals(404,assertThrows(ApiException.class,()->service.markRead(teacher,id)).getStatus());
         service.markRead(student,id);
@@ -75,6 +86,8 @@ class CommunicationIntegrationTest {
         long before=number("SELECT COUNT(*) FROM notification WHERE recipient_id="+student.getAccountId());
         CommunicationService.notifyPublication(physical,sheet);
         assertEquals(before+1,number("SELECT COUNT(*) FROM notification WHERE recipient_id="+student.getAccountId()));
+        assertEquals("grades", latestNotice().get("targetType"));
+        assertEquals(String.valueOf(course), latestNotice().get("targetId"));
         update("UPDATE grade SET published_score=NULL WHERE sheet_id=?",sheet);
         CommunicationService.notifyPublication(physical,sheet);
         assertEquals(before+1,number("SELECT COUNT(*) FROM notification WHERE recipient_id="+student.getAccountId()));

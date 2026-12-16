@@ -11,9 +11,11 @@ public class StudentExtensionServlet extends BaseServlet{
  private final StudentExtensionService service=new StudentExtensionService();
  @Override protected void doGet(HttpServletRequest req,HttpServletResponse resp)throws IOException{
   SessionUser u=SessionUser.require(req);String tail=req.getPathInfo();Object result;
+  resp.setHeader("Cache-Control", "no-store");
   if("/api/my/publications".equals(req.getServletPath())){
    String id=req.getParameter("courseId");if(id==null)throw ApiException.badRequest("缺少课程编号");
-   result=service.publications(u,parseId(id,"课程编号"));
+   String publication=req.getParameter("publicationId");
+   result=service.publications(u,parseId(id,"课程编号"),publication==null?null:parseId(publication,"公布记录编号"));
   }else if("/options".equals(tail))result=service.options(u);
   else if(tail==null||"/".equals(tail))result=service.requests(u);
   else throw ApiException.notFound("接口不存在");

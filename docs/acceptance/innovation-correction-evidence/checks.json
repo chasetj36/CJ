@@ -1,0 +1,36 @@
+{
+  "browser": "Chromium 131.0.6778.33",
+  "results": [
+    "教师从我的课程进入开课 2，正式公布 72.0，成绩单变为只读",
+    "教师解锁后看到单条差异 72.0 → 88.5，提交说明并进入更正审批中",
+    "审批期间学生重新打开仍为 72.0，历史只有首次公布，未生成本次更正的公布通知",
+    "教务在待审批列表核对同一条差异，批准并公布后可在审批历史查看状态和审批意见",
+    "学生经成绩页查到 88.5，轨迹保留 88.5 和 72.0，展示总评分差与更正说明",
+    "两条同名通知都跳到开课 2 的 2026–2027 学年第 1 学期单科详情，均显示最新 88.5，公布轨迹折叠"
+  ],
+  "snapshots": {
+    "initial": "sheet|confirmed|1|1\r\ngrade|101|72.00|72.00\r\ngrade|102|83.00|83.00\r\npublication|101|1|72.00\r\npublication|102|1|83.00\r\nnotification|1|课程成绩已公布|grades:2",
+    "pending": "sheet|draft|2|1\r\ngrade|101|72.00|72.00\r\ngrade|102|83.00|83.00\r\ncorrection|1|pending|0\r\npublication|101|1|72.00\r\npublication|102|1|83.00\r\nnotification|1|课程成绩已公布|grades:2",
+    "approved": "sheet|confirmed|3|2\r\ngrade|101|88.50|88.50\r\ngrade|102|83.00|83.00\r\ncorrection|1|approved|2\r\npublication|101|1|72.00\r\npublication|101|3|88.50\r\npublication|102|1|83.00\r\npublication|102|3|83.00\r\nnotification|1|课程成绩已公布|grades:2\r\nnotification|4|课程成绩已公布|grades:2"
+  },
+  "notifications": {
+    "original": {
+      "id": 1,
+      "url": "my-grades.html?course=2",
+      "score": 88.5,
+      "historyOpen": false
+    },
+    "recent": {
+      "id": 4,
+      "url": "my-grades.html?course=2",
+      "score": 88.5,
+      "historyOpen": false
+    },
+    "title": "课程成绩已公布",
+    "message": "COR-QA · 高校课程成绩更正验收 的最终成绩已公布，请到我的课程与成绩查看"
+  },
+  "scores": [
+    "88.5",
+    "72.0"
+  ]
+}

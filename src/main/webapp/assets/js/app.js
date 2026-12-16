@@ -32,6 +32,10 @@
   };
 
   var NAV = {
+    registrar: [
+      { key: 'registrar', href: 'registrar.html', label: '教务工作台', icon: 'home' },
+      { key: 'account', href: 'account.html', label: '账号设置', icon: 'gear' }
+    ],
     teacher: [
       { key: 'dashboard', href: 'dashboard.html', label: '教师看板', icon: 'home' },
       { key: 'classes', href: 'classes.html', label: '班级目录', icon: 'folder' },
@@ -207,17 +211,24 @@
   }
 
   function createPager(host, repaint) {
-    var page = 1, size = 20;
+    var page = 1, pages = 1, size = 20;
+    function move(offset) {
+      var next = page + offset;
+      if (next < 1 || next > pages) return false;
+      page = next;
+      repaint();
+      return true;
+    }
     if (host) host.addEventListener('click', function (e) {
       var button = e.target.closest('[data-page]');
       if (!button || button.disabled) return;
-      page += Number(button.dataset.page);
-      repaint();
+      move(Number(button.dataset.page));
     });
     return {
       reset: function () { page = 1; },
+      move: move,
       slice: function (items) {
-        var pages = Math.max(1, Math.ceil(items.length / size));
+        pages = Math.max(1, Math.ceil(items.length / size));
         page = Math.max(1, Math.min(page, pages));
         if (host) host.innerHTML =
           '<button class="btn btn-ghost btn-sm" type="button" data-page="-1"' + (page === 1 ? ' disabled' : '') + '>上一页</button>' +
@@ -258,7 +269,7 @@
           '<div class="side-user">' +
             '<span class="avatar">' + esc(me.name.charAt(0)) + '</span>' +
             '<span><span class="side-user-name">' + esc(me.name) + '</span><br>' +
-            '<span class="side-user-role">' + (role === 'teacher' ? '教师' : role === 'student' ? '学生' : '身份确认中') + '</span></span>' +
+            '<span class="side-user-role">' + (role === 'teacher' ? '教师' : role === 'student' ? '学生' : role === 'registrar' ? '教务' : '身份确认中') + '</span></span>' +
           '</div>' +
           '<a class="side-exit" href="index.html">' + ICON.exit + '<span>退出</span></a>' +
         '</div>' +
@@ -356,20 +367,20 @@
       .then(function (body) {
         if (!body || !body.success || !body.data) return;
         var user = body.data;
-        var actual = user.role === 'TEACHER' ? 'teacher' : 'student';
+        var actual = user.role.toLowerCase();
         var expected = document.body.dataset.role;
 
         // 账号设置页是两种角色共用的（首次登录强制改密会落到这里），
         // 因此不参与角色归属校验，否则教师改密会被弹回看板、又被拦截回来，来回打转。
         if (expected && expected !== actual && !SHARED_PAGES.includes(document.body.dataset.nav)) {
-          window.location.href = actual === 'teacher' ? 'dashboard.html' : 'my-grades.html';
+          window.location.href = NAV[actual][0].href;
           return;
         }
 
         rememberNavRole(actual);
         document.body.dataset.role = actual;
         mountShell(user);
-        if (!user.mustChangePwd) {
+        if (!user.mustChangePwd && actual !== 'registrar') {
           fetch('api/notifications', { headers: { Accept: 'application/json' } })
             .then(function (r) { return r.json(); }).then(function (result) {
               if (!result.success || !result.data.unread) return;
@@ -377,7 +388,7 @@
               if (entry) entry.textContent = '通知与申请 (' + result.data.unread + ')';
             }).catch(function () {});
         }
-        var roleLabel = actual === 'teacher' ? '教师' : '学生';
+        var roleLabel = actual === 'teacher' ? '教师' : actual === 'registrar' ? '教务' : '学生';
         fill('[data-me="name"]', user.displayName);
         fill('[data-me="login"]', user.loginName);
         fill('[data-me="role-line"]', roleLabel + ' · ' + user.loginName);
@@ -418,7 +429,9 @@
     var rows = $('#courseRows');
     var pendingBox = $('#pendingList');
     var greetSub = $('.greet-sub');
-    var dashboardCourses = [];
+    var dashboardData;
+    var termCourses = [];
+    var termFilter = $('#dashboardTermFilter') || document.createElement('select');
     var dashSearch = $('.greet-right .search input');
     var dashFilter = document.createElement('select');
     dashFilter.className = 'input dashboard-filter';
@@ -428,19 +441,54 @@
     dashSearch.setAttribute('aria-label', dashSearch.placeholder);
     dashSearch.closest('.greet-right').insertBefore(dashFilter, $('.greet-user'));
     function filterDashboard() {
+      if (!termCourses.length) return;
       var query = dashSearch.value.trim().toLowerCase();
-      var shown = dashboardCourses.filter(function (c) {
+      var shown = termCourses.filter(function (c) {
         var groups = c.sheets || [];
         var pending = groups.some(function (g) { return g.memberCount > 0 && g.status !== 'confirmed'; });
-        var text = c.code + ' ' + c.name + ' ' + groups.map(function (g) { return g.className; }).join(' ');
+        var text = AcademicTerm.offeringName(c) + ' ' + groups.map(function (g) { return g.className; }).join(' ');
         return (!query || text.toLowerCase().indexOf(query) >= 0) &&
           (dashFilter.value === 'all' || (dashFilter.value === 'pending' ? pending : groups.length > 0 && !pending));
       });
       paintCourses(shown);
-      if (!shown.length && dashboardCourses.length) rows.innerHTML = hintRow('没有符合条件的课程，请调整搜索或筛选');
+      if (!shown.length) rows.innerHTML = hintRow('没有符合条件的课程，请调整搜索或筛选');
     }
     dashSearch.addEventListener('input', filterDashboard);
     dashFilter.addEventListener('change', filterDashboard);
+    termFilter.addEventListener('change', paintTerm);
+
+    function termSummary(courses, pending) {
+      var confirmed = 0, draft = 0;
+      courses.forEach(function (course) {
+        (course.sheets || []).forEach(function (sheet) {
+          if (sheet.status === 'confirmed') confirmed++;
+          else if (sheet.sheetId > 0) draft++;
+        });
+      });
+      return {
+        courseCount: courses.length,
+        pendingCount: pending.length,
+        confirmedSheetCount: confirmed,
+        draftSheetCount: draft
+      };
+    }
+
+    function paintTerm() {
+      var term = termFilter.value;
+      var summary = dashboardData.summary;
+      termCourses = dashboardData.courses || [];
+      if (term !== 'all') {
+        termCourses = termCourses.filter(function (course) { return AcademicTerm.includes(course, term); });
+        var courseIds = new Set(termCourses.map(function (course) { return course.id; }));
+        var pending = (dashboardData.pending || []).filter(function (item) { return courseIds.has(item.courseId); });
+        summary = termSummary(termCourses, pending);
+      }
+      paintGreeting(summary);
+      paintStats(summary);
+      filterDashboard();
+      paintPending(collectTodos(termCourses), summary.courseCount);
+      document.dispatchEvent(new CustomEvent('dashboard:data', { detail: { courses: termCourses } }));
+    }
 
     function hintRow(text, colspan) {
       return '<tr><td colspan="' + (colspan || 5) + '" ' +
@@ -516,7 +564,7 @@
 
       rows.innerHTML = filled(list, function (c) {
         // 代码辅助识别；班级信息集中显示在各班状态列。
-        var subline = c.code;
+        var subline = c.code + ' · ' + AcademicTerm.label(c.termCode);
 
         // 进度满 100 也给同一入口：它可能只是分数录完，还没确认
         var action = c.progress >= 100
@@ -553,7 +601,7 @@
           if (g.memberCount <= 0) return;
           todos.push({
             courseId: c.id,
-            courseName: c.name || c.code,
+            courseName: (c.name || c.code) + ' · ' + AcademicTerm.label(c.termCode),
             classId: g.classId,
             className: g.className || '未记录班级',
             // 0 分是成绩，后端 enteredCount 只数 score 非空的行，这里直接用即可
@@ -603,9 +651,8 @@
       });
     }
 
-    function paintGreeting(data) {
+    function paintGreeting(s) {
       if (!greetSub) return;
-      var s = data.summary;
 
       if (s.courseCount === 0) {
         greetSub.textContent = '从创建第一门课程开始，建立成员和成绩登记范围。';
@@ -633,16 +680,15 @@
     if (rows) rows.innerHTML = hintRow('正在加载看板…');
 
     API.get('dashboard').then(function (data) {
-      document.dispatchEvent(new CustomEvent('dashboard:data', { detail: data }));
-      paintGreeting(data);
+      dashboardData = data;
       if (data.summary.courseCount === 0) {
+        paintGreeting(data.summary);
         showEmptyState();
         return;
       }
-      paintStats(data.summary);
-      dashboardCourses = data.courses || [];
-      filterDashboard();
-      paintPending(collectTodos(data.courses), data.summary.courseCount);
+      AcademicTerm.fillFilter(termFilter, data.courses || []);
+      termFilter.disabled = false;
+      paintTerm();
     }).catch(function (err) {
       document.dispatchEvent(new Event('dashboard:error'));
       if (stats) {
@@ -1315,6 +1361,7 @@
     var sub = $('#courseSub');
     var total = $('#courseTotal');
     var search = $('#courseSearch');
+    var termFilter = $('#courseTermFilter');
 
     var courses = [];
     var keyword = '';
@@ -1342,24 +1389,26 @@
     var coursePager = createPager($(".pager"), paint);
     function paint() {
       var shown = courses.filter(function (c) {
-        if (!keyword) return true;
-        return (c.code + ' ' + c.name).toLowerCase().indexOf(keyword) >= 0;
+        return AcademicTerm.includes(c, termFilter.value) &&
+          (!keyword || (c.code + ' ' + c.name).toLowerCase().includes(keyword));
       });
 
       if (courses.length === 0) {
         rows.innerHTML = hintRow('还没有课程。点右上角「新建课程」建第一门课。');
       } else if (shown.length === 0) {
-        rows.innerHTML = hintRow('没有匹配「' + keyword + '」的课程');
+        rows.innerHTML = hintRow('没有符合条件的课程，请调整学期或搜索');
       } else {
         rows.innerHTML = filled(coursePager.slice(shown), function (c) {
           return '<tr>' +
             '<td><div class="row"><span class="avatar-sq">' + esc(c.code.slice(0, 2)) + '</span>' +
               '<div class="row-main"><div style="font-weight:600">' + esc(c.code) + '</div>' +
-              '<div class="cell-sub">' + esc(c.name) + '</div></div></div></td>' +
+              '<div class="cell-sub">' + esc(c.name) + '</div>' +
+              '<div class="cell-sub">' + esc(AcademicTerm.label(c.termCode)) + '</div></div></div></td>' +
             '<td><span class="pill">' + c.memberCount + ' 人</span></td>' +
             '<td><div class="stack-2">' + sheetChips(c) + '</div></td>' +
             '<td><div class="row course-ops">' +
               '<a class="btn btn-primary btn-sm" href="workspace.html?course=' + c.id + '">进入课程</a>' +
+              '<a class="link-action" href="#" data-renew-course="' + c.id + '" title="在其他学期续开此课程">续开</a>' +
               '<a class="link-action" href="#" data-edit-course="' + c.id + '">编辑</a>' +
               '<a class="link-danger" href="#" data-del-course="' + c.id + '">删除</a>' +
             '</div></td>' +
@@ -1372,9 +1421,8 @@
         sub.textContent = '共 ' + courses.length + ' 门 · 只显示本人创建的课程（BR15）';
       }
       if (total) {
-        total.textContent = keyword
-          ? '共 ' + shown.length + ' / ' + courses.length + ' 条'
-          : '共 ' + courses.length + ' 条';
+        total.textContent = shown.length === courses.length
+          ? '共 ' + courses.length + ' 条' : '显示 ' + shown.length + ' / ' + courses.length + ' 条';
       }
     }
 
@@ -1386,11 +1434,17 @@
       });
     }
 
+    termFilter.addEventListener('change', function () {
+      coursePager.reset();
+      paint();
+    });
+
     rows.innerHTML = hintRow('正在加载课程…');
 
-    function load() {
+    function load(preferredTerm) {
       return API.get('courses').then(function (list) {
         courses = list || [];
+        AcademicTerm.fillFilter(termFilter, courses, preferredTerm);
         paint();
       }).catch(function (err) {
         rows.innerHTML = hintRow('课程加载失败：' + err.message);
@@ -1402,7 +1456,7 @@
     /* ------------------------------------------- 录分设置（原型 S33） */
 
     /*
-       口径三项存在 course 表上，一门课一份，没有独立的全局默认值。
+       新课程使用全局默认值。课程设置各自保存。
        默认编辑所选课程；仅显式选择全部课程并再次确认时执行批量更新。
     */
     var draft = null;
@@ -1446,7 +1500,7 @@
           (notice ? '<div class="m-box m-warn">' + esc(notice) + '</div>' : '') +
           '<div class="field"><label for="setCourse">应用范围</label><select class="input" id="setCourse">' +
             courses.map(function (c) {
-              return '<option value="' + c.id + '"' + (String(c.id) === values.courseId ? ' selected' : '') + '>' + esc(c.code + ' · ' + c.name) + '</option>';
+              return '<option value="' + c.id + '"' + (String(c.id) === values.courseId ? ' selected' : '') + '>' + esc(AcademicTerm.offeringName(c)) + '</option>';
             }).join('') +
             '<option value="all"' + (values.courseId === 'all' ? ' selected' : '') + '>批量修改全部 ' + courses.length + ' 门课程</option></select></div>' +
           (values.courseId === 'all' && values.mixed
@@ -1458,7 +1512,7 @@
           fieldRow('setPass', '及格线', values.pass, '低于该分数计不及格，默认 60；不能超出分数范围') +
           '<div class="m-box m-info">' +
             (values.courseId === 'all' ? '将修改：' + esc(courses.map(function (c) { return c.code; }).join('、')) + '。' : '仅修改所选课程。') +
-            '已录入分数保持原值；后续保存和确认按新规则校验。修改记录可在工作台变更历史查看。</div>' +
+            '已录入分数保持原值；只有新增或修改的分数按新精度校验。修改记录可在工作台变更历史查看。</div>' +
           '</div>',
         buttons: [
           { text: '取消' },
@@ -1554,37 +1608,50 @@
        原型 S12 画的就是代码框红边 + 紧贴其下的红字，
        教师在填第二格时还能看见第一格的冲突原因。
 
-       建课与改名共用同一套表单：字段、校验、错误落格完全一样，
-       只有标题、按钮文字和提交地址不同。分成两份，迟早会改漏一处。
+       新建、编辑和续开共用表单及字段校验。
     */
     function openCourseForm(mode, draft, error, courseId) {
-      var isEdit = mode === 'edit';
+      var isEdit = mode === 'edit', isRenew = mode === 'renew';
+      var hint = isRenew ? '新学期开课从空白名单和成绩单开始。' :
+        isEdit ? '历史课程可补填学期，原有成员和成绩会随课程保留。' :
+        '同一课程代码可在不同学期开课。创建后可在工作台添加学生和录入成绩。';
 
       showModal({
-        title: isEdit ? '编辑课程' : '新建课程',
+        title: isRenew ? '续开课程' : isEdit ? '编辑课程' : '新建课程',
+        sub: isRenew ? '原课程所属学期 · ' + AcademicTerm.label(draft.sourceTerm) : '',
         cls: 'modal-course',
         body:
           '<div class="nc-form">' +
-            formRow('ncCode', '课程代码', draft.code, '', ' maxlength="20" spellcheck="false"',
+            formRow('ncCode', '课程代码', draft.code, '',
+              ' maxlength="20" spellcheck="false"' + (isRenew ? ' readonly' : ''),
               error && error.field === 'code' ? error.text : '') +
             formRow('ncName', '课程名称', draft.name, '请输入课程名称', ' maxlength="100"',
               error && error.field === 'name' ? error.text : '') +
-            '<p class="nc-hint">2–20 位，只能使用大写字母、数字或连字符；' +
-              '名称将显示在课程列表与工作台。</p>' +
+            '<div class="term-fields">' +
+              formRow('ncYear', '学年起始年份', draft.year, '例如 2026', ' inputmode="numeric" maxlength="4"',
+                error && error.field === 'term' ? error.text : '') +
+              '<div class="field"><label for="ncSemester">学期</label><select class="input" id="ncSemester">' +
+                '<option value="1"' + (draft.semester === '1' ? ' selected' : '') + '>第一学期</option>' +
+                '<option value="2"' + (draft.semester === '2' ? ' selected' : '') + '>第二学期</option>' +
+              '</select></div>' +
+            '</div>' +
+            '<p class="nc-hint">' + esc(hint) + '</p>' +
           '</div>',
         buttons: [
           { text: '取消' },
           {
-            text: isEdit ? '保存' : '创建', primary: true,
+            text: isRenew ? '确认续开' : isEdit ? '保存' : '创建', primary: true,
             onClick: function () { submitCourse(mode, draft, courseId); }
           }
         ]
       });
 
-      bindDraft(['ncCode', 'ncName'], draft, ['code', 'name']);
+      bindDraft(['ncCode', 'ncName', 'ncYear'], draft, ['code', 'name', 'year']);
+      $('#ncSemester').addEventListener('change', function () { draft.semester = this.value; });
 
-      var first = document.getElementById('ncCode');
-      if (first) first.focus();
+      var focusField = error ? { code: '#ncCode', name: '#ncName', term: '#ncYear' }[error.field] :
+        isRenew ? '#ncYear' : '#ncCode';
+      $(focusField).focus();
     }
 
     function submitCourse(mode, draft, courseId) {
@@ -1609,19 +1676,35 @@
           { field: 'name', text: '课程名称不能超过 100 个字符' }, courseId);
       }
 
+      var year = draft.year.trim();
+      if ((year || mode !== 'edit' || draft.originalTerm) &&
+          (!/^[1-9][0-9]{3}$/.test(year) || Number(year) === 9999)) {
+        return openCourseForm(mode, draft, { field: 'term', text: '请输入有效的四位学年起始年份' }, courseId);
+      }
+      var termCode = year ? year + '-' + (Number(year) + 1) + '-' + draft.semester : '';
+      if (mode === 'renew' && termCode === draft.sourceTerm) {
+        return openCourseForm(mode, draft, { field: 'term', text: '请选择与原课程不同的学期' }, courseId);
+      }
+      if (mode !== 'edit' || draft.originalTerm !== termCode) data.termCode = termCode;
+
       var request = mode === 'edit'
         ? API.put('courses/' + courseId, data)
         : API.post('courses', data);
 
       request.then(function (saved) {
+        if (mode === 'renew') {
+          window.location.href = 'workspace.html?course=' + saved.id;
+          return;
+        }
         toast(mode === 'edit'
           ? '已保存「' + saved.code + '」'
           : '已创建课程 ' + saved.code);
-        return load();
+        var selected = termFilter.value === 'all' ? 'all' : (saved.termCode || '');
+        coursePager.reset();
+        return load(selected);
       }).catch(function (err) {
         if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
-        // 代码全局唯一（BR03），冲突要写在代码那一格，而不是笼统说一句"保存失败"
-        openCourseForm(mode, draft, { field: 'code', text: err.message }, courseId);
+        openCourseForm(mode, draft, { field: mode === 'renew' ? 'term' : 'code', text: err.message }, courseId);
       });
     }
 
@@ -1635,7 +1718,7 @@
       if (c.memberCount > 0) {
         showModal({
           title: '暂不能删除',
-          sub: c.code + ' · ' + c.name,
+          sub: AcademicTerm.offeringName(c),
           body: '<div class="m-box m-warn">该课程还有 ' + c.memberCount +
             ' 名成员。请先在课程工作台移除全部成员，成员数为 0 后才能删除（S13）。</div>',
           buttons: [{ text: '知道了', primary: true }]
@@ -1645,12 +1728,12 @@
 
       showModal({
         title: '删除课程确认',
-        sub: c.code + ' · ' + c.name + ' · 当前 0 名成员',
+        sub: AcademicTerm.offeringName(c) + ' · 当前 0 名成员',
         // 两段说明都是长句，窄弹窗会挤成二十来字一行，放宽到与解锁确认、历史弹窗一致
         wide: true,
         body:
           '<div class="m-box m-warn">删除后该课程从本人课程列表消失，不可恢复；' +
-            '课程代码随之释放，其他课程可以再次使用。</div>' +
+            '此学期的课程代码随之释放。</div>' +
           '<div class="m-box m-info">变更历史保留，不随课程删除（BR17）。</div>' +
           '<p class="m-foot">这是不可逆操作，请确认课程代码与名称无误。</p>',
         buttons: [
@@ -1675,6 +1758,22 @@
       });
     }
 
+    function renewCourse(course) {
+      var sourceTerm = course.termCode || '';
+      var occupied = new Set(courses.filter(function (item) {
+        return item.code === course.code;
+      }).map(function (item) { return item.termCode; }));
+      var term = AcademicTerm.suggested();
+      if (sourceTerm && term <= sourceTerm) term = AcademicTerm.following(sourceTerm);
+      while (term && occupied.has(term)) term = AcademicTerm.following(term);
+
+      var parts = term.split('-');
+      openCourseForm('renew', {
+        code: course.code, name: course.name, sourceTerm: sourceTerm,
+        year: parts[0], semester: parts[2] || '1'
+      });
+    }
+
     function findCourse(id) {
       for (var i = 0; i < courses.length; i++) {
         if (courses[i].id === id) return courses[i];
@@ -1689,12 +1788,25 @@
     rows.addEventListener('click', function (e) {
       if (!e.target.closest) return;
 
+      var renew = e.target.closest('[data-renew-course]');
+      if (renew) {
+        e.preventDefault();
+        var source = findCourse(Number(renew.dataset.renewCourse));
+        if (source) renewCourse(source);
+        return;
+      }
+
       var edit = e.target.closest('[data-edit-course]');
       if (edit) {
         e.preventDefault();
         var course = findCourse(Number(edit.getAttribute('data-edit-course')));
         if (course) {
-          openCourseForm('edit', { code: course.code, name: course.name }, null, course.id);
+          var termCode = course.termCode || '';
+          var parts = termCode.split('-');
+          openCourseForm('edit', {
+            code: course.code, name: course.name, originalTerm: termCode,
+            year: parts[0], semester: parts[2] || '1'
+          }, null, course.id);
         }
         return;
       }
@@ -1710,7 +1822,9 @@
     var btnNewCourse = $('#btnNewCourse');
     if (btnNewCourse) {
       btnNewCourse.addEventListener('click', function () {
-        openCourseForm('create', { code: '', name: '' }, null, null);
+        var parts = termFilter.value && termFilter.value !== 'all'
+          ? termFilter.value.split('-') : AcademicTerm.suggested().split('-');
+        openCourseForm('create', { code: '', name: '', year: parts[0], semester: parts[2] }, null, null);
       });
     }
 
@@ -1722,10 +1836,19 @@
   function renderWorkspace() {
     var codeTag = $('#courseCode');
     var nameTag = $('#courseName');
+    var termTag = $('#courseTerm');
+    var entryState = $('#courseEntryState');
     var memberList = $('#memberList');
     var groupLabel = $('#groupLabel');
     var sheetTitle = $('#sheetTitle');
     var sheetStatus = $('#sheetStatus');
+    var sheetContext = $('#sheetContext');
+    var classPicker = $('#workspaceClassPicker');
+    var classSelect = $('#workspaceClassSelect');
+    var gradePane = $('#workspaceGrades');
+    var memberPane = $('#workspaceMembers');
+    var showGrades = $('#workspaceShowGrades');
+    var showMembers = $('#workspaceShowMembers');
     var scoreHead = $('#scoreHead');
     var gradeRows = $('#gradeRows');
     var gradeTotal = $('#gradeTotal');
@@ -1733,11 +1856,15 @@
     var gradeSearch = $('#gradeSearch');
     var btnSave = $('#btnSave');
     var btnConfirm = $('#btnConfirm');
+    var btnImport = $('#btnGradeImport');
+    var btnTrial = $('#btnGradeTrial');
     var wsBody = $('#wsBody');
     var wsEmpty = $('#wsEmpty');
     var wsFail = $('#wsFail');
     var wsFailSub = $('#wsFailSub');
     if (!memberList || !gradeRows) return;
+    var addMemberButtons = document.querySelectorAll('[data-workspace-add-member]');
+    var archiveHints = document.querySelectorAll('[data-workspace-archive-hint]');
 
     var params = new URLSearchParams(window.location.search);
     var courseId = params.get('course');
@@ -1748,23 +1875,157 @@
     var currentClassId = null;
     var keyword = '';
 
+    var schemeButton = $('#openGradeScheme');
+    if (schemeButton && window.GradeScheme) {
+      GradeScheme.mount(schemeButton, {
+        current: function () { return course; },
+        canOpen: function () {
+          if (!course || busy) return false;
+          if (course.archivedAt) { toast('课程已归档，请联系教务。'); return false; }
+          if (!isDirty()) return true;
+          toast('请先暂存当前录分，再调整课程分项方案。');
+          return false;
+        }
+      });
+    }
+    var analysisButton = $('#openGradeAnalysis');
+    var analysisDialog = $('#gradeAnalysisDialog');
+    if (analysisButton && analysisDialog && window.GradeAnalysis) {
+      var openAnalysis = GradeAnalysis.bind(analysisDialog);
+      analysisButton.addEventListener('click', function () {
+        if (course && !busy) openAnalysis(course.id, currentClassId);
+      });
+    }
+
+    function setWorkspaceView(members) {
+      gradePane.hidden = members;
+      memberPane.hidden = !members;
+      showGrades.setAttribute('aria-pressed', String(!members));
+      showMembers.setAttribute('aria-pressed', String(members));
+    }
+
+    showGrades.addEventListener('click', function () { setWorkspaceView(false); });
+    showMembers.addEventListener('click', function () { setWorkspaceView(true); });
+
+    function openCourseSwitcher() {
+      if (busy) return;
+      showModal({
+        title: '切换课程',
+        body: '<div class="pick-list" id="workspaceCourseChoices" aria-label="我的课程">' +
+          memberHint('正在读取课程…') + '</div>',
+        buttons: [{ text: '取消' }]
+      });
+      var choices = $('#workspaceCourseChoices');
+      API.get('courses').then(function (list) {
+        if (!choices.isConnected) return;
+        choices.innerHTML = (list || []).map(function (item) {
+          var active = String(item.id) === String(courseId);
+          return '<button type="button" class="pick-row workspace-course-choice" data-course-id="' + esc(item.id) + '"' +
+            (active ? ' disabled' : '') + '><span class="pick-main">' + esc(AcademicTerm.offeringName(item)) +
+            '</span>' + (active ? '<span class="cell-sub">当前课程</span>' : '') + '</button>';
+        }).join('') || memberHint('暂无课程');
+      }).catch(function (err) {
+        if (!choices.isConnected || err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+        choices.innerHTML = memberHint('课程读取失败：' + err.message) +
+          '<button type="button" class="btn btn-ghost btn-sm" data-course-retry>重试</button>';
+      });
+      choices.addEventListener('click', function (event) {
+        var button = event.target.closest('button');
+        if (!button) return;
+        if (button.hasAttribute('data-course-retry')) { openCourseSwitcher(); return; }
+        guardChanges(function () {
+          window.location.href = 'workspace.html?course=' + encodeURIComponent(button.dataset.courseId);
+        });
+      });
+    }
+
+    $('#workspaceCourseSwitch').addEventListener('click', openCourseSwitcher);
+    var openPublications = window.SheetPublications && SheetPublications.bind($('#sheetPublicationsDialog'));
+    var exportButton = $('#openClassReport');
+    var exportDialog = $('#classReportPicker');
+
+    if (exportButton && exportDialog) {
+      var exportList = $('#classReportGroups');
+      var exportAll = $('#classReportSelectAll');
+      var exportCount = $('#classReportSelection');
+      var exportPreview = $('#classReportPreview');
+
+      function exportChoices() {
+        return Array.from(exportList.querySelectorAll('input:not(:disabled)'));
+      }
+
+      function updateExportSelection() {
+        var choices = exportChoices();
+        var checked = choices.filter(function (input) { return input.checked; });
+        exportAll.disabled = !choices.length;
+        exportAll.checked = choices.length > 0 && checked.length === choices.length;
+        exportAll.indeterminate = checked.length > 0 && checked.length < choices.length;
+        exportPreview.disabled = !checked.length;
+        exportCount.textContent = choices.length
+          ? '已选 ' + checked.length + ' 个班级'
+          : '本课程暂无已确认的班级成绩单。';
+        choices.forEach(function (input) {
+          input.closest('.pick-row').classList.toggle('is-on', input.checked);
+        });
+      }
+
+      exportButton.addEventListener('click', function () {
+        if (!course || busy) return;
+        exportList.innerHTML = filled(groups, function (group) {
+          var canExport = group.sheetId > 0 && group.status === 'confirmed';
+          return '<label class="pick-row' + (canExport ? '' : ' is-unavailable') + '">' +
+            '<input type="checkbox" value="' + esc(group.classId) + '"' +
+            (canExport ? (group.classId === currentClassId ? ' checked' : '') : ' disabled') + '>' +
+            '<span class="pick-main"><span class="pick-name">' + esc(group.className) +
+            '</span><span class="pick-sub">' + esc(group.memberCount) + ' 人' +
+            (canExport ? '' : ' · 最终确认后可导出') + '</span></span>' +
+            chip(group.status, sheetLabel(group)) + '</label>';
+        });
+        updateExportSelection();
+        exportDialog.showModal();
+      });
+
+      exportAll.addEventListener('change', function () {
+        exportChoices().forEach(function (input) { input.checked = exportAll.checked; });
+        updateExportSelection();
+      });
+      exportList.addEventListener('change', updateExportSelection);
+      $('#classReportCancel').addEventListener('click', function () { exportDialog.close(); });
+
+      exportPreview.addEventListener('click', function () {
+        var selected = exportChoices().filter(function (input) { return input.checked; });
+        if (!selected.length) return;
+        var reportParams = new URLSearchParams({ course: course.id });
+        if (currentClassId) reportParams.set('returnGroup', currentClassId);
+        selected.forEach(function (input) { reportParams.append('group', input.value); });
+        window.open('class-grade-report.html?' + reportParams.toString(), '_blank', 'noopener');
+        exportDialog.close();
+      });
+    }
+
     /* ------------------------------------------- 三种整页形态（S27） */
 
     // 有成员：正常的左右两栏；无成员：原型 S27 的空态；读不出来：失败态 + 重试。
     // 后两种都整页替掉两栏，不能只在成员表里写一行字——那样看着像"加载了一半"。
     function showBody() {
+      if (analysisButton) analysisButton.hidden = !course || !openAnalysis;
+      if (exportButton) exportButton.hidden = !course;
       if (wsBody) wsBody.hidden = false;
       if (wsEmpty) wsEmpty.hidden = true;
       if (wsFail) wsFail.hidden = true;
     }
 
     function showEmpty() {
+      if (analysisButton) analysisButton.hidden = !course || !openAnalysis;
+      if (exportButton) exportButton.hidden = !course;
       if (wsBody) wsBody.hidden = true;
       if (wsEmpty) wsEmpty.hidden = false;
       if (wsFail) wsFail.hidden = true;
     }
 
     function showFail(err) {
+      if (analysisButton) analysisButton.hidden = true;
+      if (exportButton) exportButton.hidden = true;
       if (wsBody) wsBody.hidden = true;
       if (wsEmpty) wsEmpty.hidden = true;
       if (wsFail) wsFail.hidden = false;
@@ -1775,6 +2036,7 @@
       // 课程名都读不到，就别把页面里写死的示例课程名当成真课程
       if (codeTag) { codeTag.textContent = ''; codeTag.hidden = true; }
       if (nameTag) nameTag.textContent = '课程信息读取失败';
+      termTag.hidden = true;
     }
 
     function memberHint(text) {
@@ -1782,39 +2044,24 @@
     }
 
     function rowHint(text) {
-      return '<tr><td colspan="3" style="padding:30px 8px;text-align:center;color:var(--muted)">' +
+      return '<tr><td colspan="4" style="padding:30px 8px;text-align:center;color:var(--muted)">' +
         esc(text) + '</td></tr>';
     }
 
     /* --------------------------------------------------------- 成员区 */
 
     function paintMembers() {
-      if (groups.length === 0) {
-        groupLabel.textContent = '还没有成员';
-        memberList.innerHTML = memberHint('这门课还没有成员。点右上角「按班批量加入」把整个班加进来。');
-        return;
-      }
-
-      var totalMembers = groups.reduce(function (n, g) { return n + g.memberCount; }, 0);
-      groupLabel.textContent = groups.length + ' 个分组 · 共 ' + totalMembers + ' 人';
-
-      // 每个分组都列出来，而不是只显示当前选中那个：
-      // 成员区回答的是"这门课有哪些人、各属于哪个班"，切分组只影响右边的成绩单。
-      memberList.innerHTML = filled(groups, function (g) {
-        var head = '<p class="group-label" style="margin-top:14px">' + esc(g.className) +
-          ' · ' + g.memberCount + ' 人' +
-          (g.status === 'confirmed' ? ' · 已确认' : '') + '</p>';
-        var rows = filled(g.rows || [], function (m) {
-          return '<div class="member-row">' +
-            '<span class="m-no mono">' + esc(m.studentNo) + '</span>' +
-            '<span class="m-name">' + esc(m.displayName) + '</span>' +
-            (g.status === 'confirmed'
-              ? '<span class="cell-sub" title="需先解锁成绩单才能调整成员">已锁定</span>'
-              : '<a class="link-danger" href="#" data-remove-member="' + m.studentId + '">移除</a>') +
-            '</div>';
-        });
-        return head + rows;
-      });
+      var g = currentGroup();
+      var rows = g?.rows || [];
+      memberList.innerHTML = filled(rows, function (member) {
+        return '<div class="member-row">' +
+          '<span class="m-no mono">' + esc(member.studentNo) + '</span>' +
+          '<span class="m-name">' + esc(member.displayName) + '</span>' +
+          (g.status === 'confirmed'
+            ? '<span class="cell-sub" title="需先解锁成绩单才能调整成员">已锁定</span>'
+            : '<a class="link-danger" href="#" data-remove-member="' + esc(member.studentId) + '">移除</a>') +
+          '</div>';
+      }) || memberHint('本班暂无成员');
     }
 
     /* ------------------------------------------------ 移出成员（S17） */
@@ -1917,7 +2164,7 @@
     var classesCache = null;
 
     function openBatchJoin() {
-      if (!course) return;
+      if (!course || course.archivedAt) return;
 
       picked = {};
       showModal({
@@ -2079,7 +2326,7 @@
     }
 
     function openOneJoin() {
-      if (!course) return;
+      if (!course || course.archivedAt) return;
 
       oneHits = [];
       onePicked = null;
@@ -2279,24 +2526,36 @@
     }
 
     function paintTabs() {
-      if (!groupTabs) return;
-      if (groups.length < 2) {
-        groupTabs.hidden = true;
-        groupTabs.innerHTML = '';
-        return;
-      }
-      groupTabs.hidden = false;
+      var total = groups.reduce(function (sum, group) { return sum + Number(group.memberCount); }, 0);
+      groupLabel.textContent = groups.length + ' 个班 · ' + total + ' 人';
+      groupTabs.hidden = !groups.length;
+      classPicker.hidden = !groups.length;
       groupTabs.innerHTML = filled(groups, function (g) {
+        var active = g.classId === currentClassId;
         var state = sheetLabel(g);
-        return '<button type="button" class="group-tab' + (g.classId === currentClassId ? ' is-active' : '') +
-          '" data-class-id="' + g.classId + '">' + esc(g.className) +
-          '<span class="gt-status">' + state + '</span></button>';
+        var entered = Number(g.enteredCount) || 0;
+        var members = Number(g.memberCount) || 0;
+        return '<button type="button" class="group-tab' + (active ? ' is-active' : '') +
+          '" data-class-id="' + esc(g.classId) + '" aria-pressed="' + active + '">' +
+          '<span class="workspace-class-name">' + esc(g.className) + '</span>' +
+          '<span class="workspace-class-progress">已录 ' + entered + ' / ' + members + ' 人</span>' +
+          '<span class="gt-status">' + (g.sheetId ? chip(g.status, state) : '<span class="chip chip-plain">未建单</span>') + '</span>' +
+          '<progress aria-hidden="true" value="' + entered + '" max="' + (members || 1) + '"></progress></button>';
       });
+      classSelect.replaceChildren();
+      groups.forEach(function (g) {
+        classSelect.add(new Option(g.className + ' · ' + sheetLabel(g) + ' · 已录 ' +
+          (g.enteredCount || 0) + ' / ' + g.memberCount + ' 人', g.classId));
+      });
+      classSelect.value = currentClassId == null ? '' : String(currentClassId);
     }
 
     function paintSheet() {
+      stagedComponents.clear();
+      stagedWeight = null;
       gradePager.reset();
       var g = currentGroup();
+      paintConflictInputs(g);
 
       if (!g) {
         if (sheetTitle) sheetTitle.textContent = '成绩单';
@@ -2311,31 +2570,44 @@
       var decimals = course.decimalPlaces;
       var max = Number(course.maxScore);
 
-      if (sheetTitle) sheetTitle.textContent = g.className + ' 成绩单';
+      if (sheetTitle) sheetTitle.textContent = g.className;
+      sheetContext.textContent = g.memberCount + ' 名学生 · 按加入时的班级分组';
       if (sheetStatus) {
         // 已确认的单写"只读"两个字，是因为这时输入框还能点但改不了，
         // 不写清楚会让人以为是页面卡住了。
         var state = g.status === 'confirmed' ? '已确认 · 只读' : sheetLabel(g);
-        var tools = '';
+        var tools = '', records = '';
+        var hasPublication = g.sheetId > 0 && (g.confirmedAt || g.status === 'confirmed');
         // 没建单就没有历史可查，按钮只会打开一个空弹窗
         if (g.sheetId !== 0) {
-          tools += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="history">变更历史</button>';
+          if (course.registrarId && window.ExamAssessments) tools += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="exams">考试记录</button>';
+          records += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="history">变更历史</button>';
         }
-        if (g.sheetId !== 0 && g.status === 'confirmed') {
+        if (g.sheetId !== 0 && g.status === 'confirmed' && !course.archivedAt) {
           tools += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="unlock">解锁改分</button>';
+        }
+        if (hasPublication) {
+          if (course.registrarId) records += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="corrections">更正审批进度</button>';
+          if (openPublications) {
+            records += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="publications" aria-haspopup="dialog">公布记录</button>';
+          }
+          tools += '<button type="button" class="btn btn-ghost btn-sm" data-sheet-act="leaderboard">' +
+            leaderboardButtonText(g) + '</button>';
         }
         // 还没建单的分组原先整块只有只读，没有任何出口，教师只能干看着
         if (g.sheetId === 0) {
           tools += '<button type="button" class="btn btn-primary btn-sm" data-sheet-act="create">建立成绩单</button>';
         }
-        sheetStatus.innerHTML = tools + chip(g.status, state) +
-          '<span class="cell-sub" style="margin-left:8px">已录 ' + g.enteredCount +
-          ' / ' + g.memberCount + '</span>';
+        if (hasPublication && records) {
+          records = '<details class="workspace-records"><summary class="btn btn-ghost btn-sm">公布与更正记录</summary>' +
+            '<div class="workspace-record-options">' + records + '</div></details>';
+        }
+        sheetStatus.innerHTML = '<span class="workspace-sheet-state">' + chip(g.status, state) + '</span>' + tools + records;
       }
       if (scoreHead) {
-        // 中文与数字之间留一个空格，避免"最多1 位小数"这种半截断句
-        scoreHead.textContent = '分数（0—' + max + '，' +
-          (decimals === 0 ? '只能填整数' : '最多 ' + decimals + ' 位小数') + '）';
+        scoreHead.textContent = '总评 / ' + max;
+        scoreHead.parentElement.title = '可录入 0—' + max + ' 分，' +
+          (decimals === 0 ? '只能填整数' : '最多 ' + decimals + ' 位小数');
       }
 
       var rows = g.rows || [];
@@ -2346,89 +2618,160 @@
         var readOnly = g.status === 'confirmed' || g.sheetId === 0;
         gradeRows.innerHTML = filled(rows, function (r) {
           var has = r.score !== null && r.score !== undefined;
-          return '<tr data-no="' + esc(r.studentNo) + '" data-name="' + esc(r.displayName) + '">' +
+          return '<tr data-no="' + esc(r.studentNo) + '" data-name="' + esc(r.displayName) +
+            '" data-exam-source="' + esc(r.examSource || '') + '">' +
             '<td class="mono">' + esc(r.studentNo) + '</td>' +
             '<td style="font-weight:600">' + esc(r.displayName) + '</td>' +
             '<td><input class="input" value="' + (has ? esc(fmtScore(r.score)) : '') + '"' +
-            ' placeholder="未录入" data-student-id="' + r.studentId + '" maxlength="6"' +
-            (readOnly ? ' readonly' : '') + ' style="max-width:150px"></td>' +
+            ' placeholder="未录入" aria-label="' + esc(r.displayName + ' 的总评') +
+            '" data-student-id="' + esc(r.studentId) + '" inputmode="decimal" maxlength="7"' +
+            (readOnly ? ' readonly' : '') + '>' +
+            (r.examSource ? '<div class="cell-sub">教务确认 ' + esc(ExamAssessments.display(r.examScore,r.examSource)) + '</div>' : '') +
+            '</td><td class="workspace-row-status"></td>' +
             '</tr>';
         });
       }
 
       // 未建单的分组（刚加入成员还没进过工作台）按草稿呈现，但不能当成已有成绩单来编辑
       setEditable(g.sheetId !== 0 && g.status !== 'confirmed');
+      if (course.registrarId && g.confirmedAt && g.status !== 'confirmed' && !g.correctionsLoaded) {
+        API.get('sheets/' + g.sheetId + '/correction-requests').then(function (items) {
+          updateCorrectionStatus(g, items);
+        }).catch(function () { /* 审批状态可从更正审批入口重试。 */ });
+      }
       applyFilter();
-      updateSaveStatus();
     }
 
     function setEditable(enabled) {
+      var g = currentGroup();
+      var deadlinePassed = course?.entryDeadline && !g?.confirmedAt &&
+        Date.now() >= Date.parse(course.entryDeadline.replace(' ', 'T') + '+08:00');
+      enabled = enabled && !busy && !g?.correctionPending && !course?.archivedAt && !deadlinePassed;
+      gradeEditable = Boolean(enabled);
+      gradePane.classList.toggle('is-editable', gradeEditable);
+      if (btnConfirm) btnConfirm.textContent = g?.correctionPending ? '更正审批中' :
+        (course?.registrarId && g?.confirmedAt && g.status !== 'confirmed' ? '提交更正审批' : '最终确认');
+      if (btnImport) btnImport.disabled = !enabled || !window.GradeImport;
+      if (btnTrial) {
+        var group = currentGroup();
+        var hasDetails = group && group.status === 'confirmed' && (group.rows || []).some(function (row) { return row.components; });
+        btnTrial.textContent = hasDetails ? '分项明细' : '分项试算';
+        btnTrial.disabled = busy || (!enabled && !hasDetails) || !window.GradeTrial;
+      }
       if (btnSave) {
         btnSave.disabled = !enabled;
         btnSave.title = enabled ? '暂存：保存已填内容，允许还有未录入项' : '已确认的成绩单需先解锁才能修改';
-      }
-      if (btnConfirm) {
-        btnConfirm.disabled = !enabled;
-        btnConfirm.title = enabled ? '最终确认：全部成员成绩齐备后锁定本班并公布' : '已确认的成绩单无需重复确认';
       }
       if (gradeSearch) gradeSearch.disabled = false;
       Array.prototype.forEach.call(gradeRows.querySelectorAll('input[data-student-id]'), function (input) {
         input.readOnly = !enabled;
       });
+      updateSaveStatus();
     }
 
-    var gradeMode = document.createElement('select');
-    gradeMode.className = 'input grade-mode';
-    gradeMode.setAttribute('aria-label', '成绩筛选');
-    gradeMode.innerHTML = '<option value="all">全部学生</option><option value="missing">未录入</option><option value="failed">低于及格线</option>';
-    var requestedFilter = new URLSearchParams(window.location.search).get('filter');
+    var gradeMode = $('#workspaceGradeFilter');
+    var requestedFilter = params.get('filter');
     if (requestedFilter === 'missing' || requestedFilter === 'failed') gradeMode.value = requestedFilter;
-    $('.grade-toolbar').appendChild(gradeMode);
     var gradePagerHost = document.createElement('div');
     gradePagerHost.className = 'pager';
     gradeTotal.parentNode.appendChild(gradePagerHost);
-    var gradePager = createPager(gradePagerHost, applyFilter);
-    gradeMode.addEventListener('change', function () { gradePager.reset(); applyFilter(); });
-    gradeRows.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input[data-student-id]') || e.target.readOnly) return;
-      e.preventDefault();
-      var visible = Array.prototype.filter.call(gradeRows.querySelectorAll('input[data-student-id]'), function (input) {
+    // Keep the filtered order while paging through edits so completed rows do not shift the next page.
+    var gradePager = createPager(gradePagerHost, showGradePage);
+    var filteredGradeRows = [];
+    gradeMode.addEventListener('change', function () {
+      gradePager.reset();
+      applyFilter();
+      updateSaveStatus();
+    });
+    function visibleEditableScores() {
+      return Array.from(gradeRows.querySelectorAll('input[data-student-id]:not([readonly]):enabled')).filter(function (input) {
         return input.closest('tr').style.display !== 'none';
       });
-      var index = visible.indexOf(e.target) + (e.shiftKey ? -1 : 1);
-      if (visible[index]) { visible[index].focus(); visible[index].select(); }
+    }
+
+    gradeRows.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 ||
+          !e.target.matches('input[data-student-id]:not([readonly]):enabled')) return;
+      e.preventDefault();
+      var direction = e.shiftKey ? -1 : 1;
+      var visible = visibleEditableScores();
+      var next = visible[visible.indexOf(e.target) + direction];
+      if (!next) {
+        if (!gradePager.move(direction)) return;
+        visible = visibleEditableScores();
+        next = visible[direction > 0 ? 0 : visible.length - 1];
+        if (!next) {
+          gradePager.move(-direction);
+          e.target.focus();
+          return;
+        }
+      }
+      next.focus();
+      next.select();
+    });
+
+    var gradeSortKey = 'no', gradeSortDirection = 1;
+    var gradeSortButtons = gradeRows.closest('table').querySelectorAll('[data-grade-sort]');
+    var studentNumberOrder = new Intl.Collator('zh-CN', { numeric: true });
+    var studentNameOrder = new Intl.Collator('zh-CN');
+    gradeSortButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var key = button.dataset.gradeSort;
+        gradeSortDirection = key === gradeSortKey ? -gradeSortDirection : (key === 'score' ? -1 : 1);
+        gradeSortKey = key;
+        gradeSortButtons.forEach(function (control) {
+          var heading = control.closest('th');
+          if (control === button) heading.setAttribute('aria-sort', gradeSortDirection > 0 ? 'ascending' : 'descending');
+          else heading.removeAttribute('aria-sort');
+        });
+        gradePager.reset();
+        applyFilter();
+      });
     });
 
     function applyFilter() {
       var trs = gradeRows.querySelectorAll('tr[data-no]');
-      var matched = [];
-      var shown = 0;
-      for (var i = 0; i < trs.length; i++) {
-        var no = (trs[i].getAttribute('data-no') || '').toLowerCase();
-        var name = (trs[i].getAttribute('data-name') || '').toLowerCase();
-        var hit = !keyword || no.indexOf(keyword) >= 0 || name.indexOf(keyword) >= 0;
-        var value = $('input', trs[i]).value.trim();
-        if (gradeMode.value === 'missing') hit = hit && value === '';
-        if (gradeMode.value === 'failed') hit = hit && value !== '' && isFinite(Number(value)) && Number(value) < Number(course.passScore);
-        trs[i].style.display = 'none';
-        if (hit) { shown++; matched.push(trs[i]); }
+      var entries = Array.from(trs, function (row) {
+        var value = $('input', row).value.trim();
+        var numeric = Number(value);
+        return {
+          row: row,
+          no: row.dataset.no,
+          name: row.dataset.name,
+          examSource: row.dataset.examSource,
+          value: value,
+          score: value && Number.isFinite(numeric) ? numeric : null
+        };
+      });
+
+      entries.sort(function (a, b) {
+        var byNumber = studentNumberOrder.compare(a.no, b.no) || (a.no < b.no ? -1 : Number(a.no > b.no));
+        if (gradeSortKey === 'no') return byNumber * gradeSortDirection;
+        if (gradeSortKey === 'name') {
+          return studentNameOrder.compare(a.name, b.name) * gradeSortDirection || byNumber;
+        }
+        if (a.score === null || b.score === null) {
+          // Keep missing scores below recorded scores in both directions; zero is a recorded score.
+          return Number(a.score === null) - Number(b.score === null) || byNumber;
+        }
+        return (a.score - b.score) * gradeSortDirection || byNumber;
+      });
+
+      if (entries.some(function (entry, i) { return entry.row !== trs[i]; })) {
+        var sorted = document.createDocumentFragment();
+        entries.forEach(function (entry) { sorted.appendChild(entry.row); });
+        gradeRows.appendChild(sorted);
       }
 
-      gradePager.slice(matched).forEach(function (row) { row.style.display = ''; });
-      // 一条都不匹配时给一句空结果。否则表体被整排 display:none 掉，
-      // 屏幕上只剩表头和"共 0 / 7 条"，看着像表格没渲染出来（S18 验收第 3 条）
-      var noHit = document.getElementById('gradeNoHit');
-      if (shown === 0 && (keyword || gradeMode.value !== 'all')) {
-        if (!noHit) {
-          noHit = document.createElement('tr');
-          noHit.id = 'gradeNoHit';
-          noHit.innerHTML = '<td colspan="3" style="padding:30px 8px;text-align:center;' +
-            'color:var(--muted)">没有符合条件的学生，请调整搜索或筛选</td>';
-          gradeRows.appendChild(noHit);
-        }
-      } else if (noHit) {
-        gradeRows.removeChild(noHit);
-      }
+      filteredGradeRows = entries.filter(function (entry) {
+        var hit = !keyword || entry.no.toLowerCase().includes(keyword) || entry.name.toLowerCase().includes(keyword);
+        if (gradeMode.value === 'missing') return hit && isMissingScore(entry);
+        if (gradeMode.value === 'failed') return hit && entry.score !== null && entry.score < Number(course.passScore);
+        return hit;
+      }).map(function (entry) { return entry.row; });
+      var shown = filteredGradeRows.length;
+      showGradePage();
+      renderGradeFilterResult(entries, shown);
 
       if (gradeTotal) {
         gradeTotal.textContent = keyword || gradeMode.value !== 'all'
@@ -2437,29 +2780,138 @@
       }
     }
 
+    function showGradePage() {
+      gradeRows.querySelectorAll('tr[data-no]').forEach(function (row) { row.style.display = 'none'; });
+      gradePager.slice(filteredGradeRows).forEach(function (row) { row.style.display = ''; });
+    }
+
+    function renderGradeFilterResult(entries, shown) {
+      var noHit = $('#gradeNoHit');
+      if (!entries.length || shown || (!keyword && gradeMode.value === 'all')) {
+        if (noHit) noHit.remove();
+        return;
+      }
+
+      var message = '没有符合条件的学生，请调整搜索或筛选';
+      var complete = false;
+      if (!keyword && gradeMode.value === 'missing') {
+        if (isDirty()) {
+          message = '还有修改未暂存';
+        } else {
+          var group = currentGroup();
+          var saved = group?.rows || [];
+          complete = !!group?.sheetId && saved.length === Number(group.memberCount) &&
+            saved.length === entries.length && !saved.some(function (row) {
+              return isMissingScore({ value: fmtScore(row.score), examSource: row.examSource });
+            });
+          if (complete) message = '本班已全部录入';
+        }
+      }
+
+      if (!noHit) {
+        noHit = document.createElement('tr');
+        noHit.id = 'gradeNoHit';
+        gradeRows.appendChild(noHit);
+      }
+      noHit.innerHTML = '<td class="workspace-filter-result" colspan="4"><div role="status">' + esc(message) + '</div>' +
+        (complete ? '<button class="btn btn-ghost btn-sm" type="button" data-show-all-grades>查看全部学生</button>' : '') + '</td>';
+    }
+
+    gradeRows.addEventListener('click', function (event) {
+      if (!event.target.closest('[data-show-all-grades]')) return;
+      gradeSearch.value = '';
+      keyword = '';
+      gradeMode.value = 'all';
+      gradeMode.dispatchEvent(new Event('change'));
+      gradeMode.focus();
+    });
+
     /* --------------------------------------------- 录入：暂存与最终确认 */
 
     var busy = false;
+    var stagedComponents = new Map();
+    var stagedWeight = null;
     var lastSaved = '';
-    var saveStatus = document.createElement('p');
-    saveStatus.className = 'save-status';
-    saveStatus.setAttribute('role', 'status');
-    gradeRows.closest('table').insertAdjacentElement('beforebegin', saveStatus);
+    var gradeEditable = false;
+    var saveStatus = $('#workspaceSaveStatus');
+    var conflictInputsBySheet = new Map();
+    var conflictPanel = $('#workspaceConflictInputs');
+    var conflictTable = $('#workspaceConflictTable');
+    var conflictTitle = $('#workspaceConflictTitle');
+    var dismissConflict = $('#dismissWorkspaceConflict');
+    dismissConflict.addEventListener('click', function () {
+      conflictInputsBySheet.delete(currentGroup()?.sheetId);
+      paintConflictInputs(currentGroup());
+      gradeSearch.focus();
+    });
+    var missingLink = $('#workspaceMissing');
+    var confirmHint = $('#workspaceConfirmHint');
 
-    function isDirty() {
+    function isMissingScore(row) {
+      return row.value === '' && !row.examSource;
+    }
+
+    function isDirty(rows) {
       var g = currentGroup();
       if (!g || !g.sheetId || g.status === 'confirmed') return false;
+      if (stagedComponents.size) return true;
       var saved = {};
       (g.rows || []).forEach(function (r) { saved[r.studentId] = fmtScore(r.score); });
-      return collectRows().some(function (r) { return r.value !== saved[r.studentId]; });
+      return (rows || collectRows()).some(function (r) { return r.value !== saved[r.studentId]; });
+    }
+
+    function updateGradeProgress(rows, g) {
+      var saved = new Map((g?.rows || []).map(function (row) { return [row.studentId, fmtScore(row.score)]; }));
+      var errors = new Map(gradeEditable ? localErrors(rows).map(function (error) { return [error.no, error.reason]; }) : []);
+      var missing = rows.filter(isMissingScore).length;
+      var tableRows = gradeRows.querySelectorAll('tr[data-no]');
+      rows.forEach(function (row, index) {
+        var tr = tableRows[index];
+        var input = $('input', tr);
+        var status = $('.workspace-row-status', tr);
+        var error = errors.get(row.no);
+        var state = error ? 'invalid' : isMissingScore(row) ? 'missing' :
+          (row.value !== saved.get(row.studentId) || stagedComponents.has(row.studentId)) ? 'pending' :
+          row.examSource ? 'exam' : 'entered';
+        tr.dataset.entryState = state;
+        status.textContent = ({invalid:'格式错误', missing:'未录入', pending:'待暂存', exam:'教务已核定', entered:'已填写'})[state];
+        status.title = error || '';
+        if (error) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+      });
+      missingLink.hidden = !g?.sheetId || !missing;
+      missingLink.textContent = missing + ' 人未录入';
+      missingLink.disabled = busy;
+      confirmHint.hidden = !gradeEditable || !missing;
+      btnConfirm.disabled = !gradeEditable || !!missing;
+      btnConfirm.title = !confirmHint.hidden ? confirmHint.textContent : '';
     }
 
     function updateSaveStatus() {
       var g = currentGroup();
+      var rows = collectRows();
+      var dirty = isDirty(rows);
+      var completionPending = gradeMode.value === 'missing' && !rows.some(isMissingScore);
       saveStatus.textContent = busy ? '正在保存，请稍候…' :
-        (isDirty() ? '有未保存的修改' : g && g.status === 'confirmed' ? '已公布 · 只读' : (lastSaved ? '已保存于 ' + lastSaved : '当前没有未保存的修改'));
-      saveStatus.classList.toggle('is-dirty', isDirty());
+        (dirty ? (completionPending ? '还有修改未暂存' : '有未保存的修改') :
+          g?.status === 'confirmed' ? '已公布 · 只读' :
+          lastSaved ? '已保存于 ' + lastSaved : '无未保存修改');
+      saveStatus.classList.toggle('is-dirty', dirty);
+      updateGradeProgress(rows, g);
     }
+
+    missingLink.addEventListener('click', function () {
+      setWorkspaceView(false);
+      gradeSearch.value = '';
+      keyword = '';
+      gradeMode.value = 'missing';
+      gradePager.reset();
+      applyFilter();
+      var first = Array.from(gradeRows.querySelectorAll('tr[data-entry-state="missing"]')).find(function (row) {
+        return row.style.display !== 'none';
+      });
+      if (first) $('input', first).focus();
+    });
 
     function guardChanges(next) {
       if (busy) { toast('正在保存，请稍候'); return; }
@@ -2479,7 +2931,17 @@
       });
     }
 
-    gradeRows.addEventListener('input', updateSaveStatus);
+    gradeRows.addEventListener('input', function (event) {
+      var id = Number(event.target.dataset.studentId);
+      var pending = stagedComponents.get(id);
+      if (pending && event.target.value.trim() !== pending.value) {
+        stagedComponents.delete(id);
+        if (!Array.from(stagedComponents.values()).some(function (row) { return row.components.usualWeight === stagedWeight; })) {
+          stagedWeight = null;
+        }
+      }
+      updateSaveStatus();
+    });
     window.addEventListener('beforeunload', function (e) {
       if (isDirty() || busy) { e.preventDefault(); e.returnValue = ''; }
     });
@@ -2502,6 +2964,7 @@
           studentId: Number(el.getAttribute('data-student-id')),
           no: tr ? (tr.getAttribute('data-no') || '') : '',
           name: tr ? (tr.getAttribute('data-name') || '') : '',
+          examSource: tr?.dataset.examSource,
           value: el.value.trim()
         });
       }
@@ -2516,6 +2979,10 @@
       var max = Number(course.maxScore);
       var decimals = course.decimalPlaces;
       var errors = [];
+      var group = currentGroup();
+      var stored = new Map((group && group.rows || []).map(function (row) {
+        return [row.studentId, row.score];
+      }));
 
       rows.forEach(function (r) {
         if (r.value === '') return;   // 未录入是合法状态，暂存允许
@@ -2537,7 +3004,9 @@
         }
         var dot = text.indexOf('.');
         var scale = dot < 0 ? 0 : text.length - dot - 1;
-        if (scale > decimals) {
+        var oldScore = stored.get(r.studentId);
+        var unchanged = oldScore != null && text.replace(/^0+(?=\d)/, '') === fmtScore(oldScore);
+        if (!unchanged && scale > decimals) {
           errors.push({
             name: r.name, no: r.no, value: r.value,
             reason: decimals === 0 ? '只能填整数' : '最多保留 ' + decimals + ' 位小数'
@@ -2559,6 +3028,55 @@
       }).join('');
     }
 
+    function unsavedConflictInputs(group, rows, submitted) {
+      var saved = new Map((group.rows || []).map(function (row) {
+        return [row.studentId, fmtScore(row.score)];
+      }));
+      var pendingParts = new Map(submitted.map(function (row) { return [row.studentId, row.components]; }));
+      var changes = [];
+      rows.forEach(function (row) {
+        var previous = saved.get(row.studentId) ?? '';
+        var components = pendingParts.get(row.studentId);
+        var changed = row.value !== previous &&
+          (row.value === '' || previous === '' || Number(row.value) !== Number(previous));
+        if (changed || components) {
+          changes.push({ studentId: row.studentId, no: row.no, name: row.name, value: row.value, components: components });
+        }
+      });
+      return changes;
+    }
+
+    function renderConflictTable(rows, currentRows) {
+      var latest = currentRows && new Map(currentRows.map(function (row) {
+        return [row.studentId, fmtScore(row.score)];
+      }));
+      function componentText(components) {
+        if (!components) return '';
+        var parts = components.parts || [
+          { name: '平时成绩', score: components.usualScore, weight: components.usualWeight },
+          { name: '期末成绩', score: components.examScore, weight: 100 - components.usualWeight }
+        ];
+        return '<div class="cell-sub">' + parts.map(function (part) {
+          return esc(part.name + ' ' + (part.score ?? '未录入') + '（' + part.weight + '%）');
+        }).join(' · ') + '</div>';
+      }
+      return '<div class="table-scroll conflict-input-table" role="region" aria-label="未保存的成绩" tabindex="0">' +
+        '<table class="table"><thead><tr><th scope="col">学生</th><th scope="col">未保存的输入</th>' +
+        (latest ? '<th scope="col">最新已保存成绩</th>' : '') + '</tr></thead><tbody>' +
+        rows.map(function (row) {
+          var current = latest?.get(row.studentId);
+          return '<tr><td>' + esc(row.name) + '<div class="cell-sub">' + esc(row.no) + '</div></td><td>' +
+            esc(row.value === '' ? '清空成绩' : row.value) + componentText(row.components) + '</td>' +
+            (latest ? '<td>' + esc(current === undefined ? '已不在本班' : current || '未录入') + '</td>' : '') + '</tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+
+    function paintConflictInputs(group) {
+      var rows = conflictInputsBySheet.get(group?.sheetId);
+      conflictTable.innerHTML = rows ? renderConflictTable(rows, group.rows || []) : '';
+      conflictPanel.hidden = !rows;
+    }
+
     /** 用服务端返回的最新值重绘，输入框里的内容以库里为准 */
     function applyState(g, state) {
       g.status = state.status;
@@ -2566,41 +3084,56 @@
       g.memberCount = state.memberCount;
       g.enteredCount = state.enteredCount;
       if (Object.prototype.hasOwnProperty.call(state, 'confirmedAt')) g.confirmedAt = state.confirmedAt;
+      if (state.usualWeight != null) course.usualWeight = state.usualWeight;
       if (state.rows && state.rows.length) {
-        var byId = {};
-        state.rows.forEach(function (r) { byId[r.studentId] = r.score; });
-        (g.rows || []).forEach(function (r) {
-          if (Object.prototype.hasOwnProperty.call(byId, r.studentId)) {
-            r.score = byId[r.studentId];
+        var byId = new Map(state.rows.map(function (row) { return [row.studentId, row]; }));
+        (g.rows || []).forEach(function (row) {
+          var saved = byId.get(row.studentId);
+          if (saved) {
+            row.score = saved.score;
+            row.components = saved.components;
           }
         });
       }
-      // 左边的成员分组也带状态（"软工2501班 · 5 人 · 已确认"），
-      // 不一起重绘的话，解锁后右边写着草稿、左边还挂着已确认，两处对不上
+      // 教学班进度显示服务端返回的已保存人数。
       paintMembers();
       paintTabs();
       paintSheet();
     }
 
-    function reloadGroup(keepClassId) {
+    function reloadGroup(keepClassId, conflict) {
       if (isDirty()) {
         showModal({
           title: '重新读取将覆盖未保存的修改',
-          sub: '可取消并先复制当前输入，或放弃修改后读取最新成绩。',
+          sub: conflict ? '输入框将显示最新成绩，暂存冲突前的输入会留在清单中供核对。' :
+            '可取消并先复制当前输入，或放弃修改后读取最新成绩。',
           buttons: [
             { text: '取消' },
-            { text: '放弃修改并刷新', primary: true, onClick: function () { paintSheet(); fetchGroup(keepClassId); } }
+            { text: '放弃修改并刷新', primary: true, onClick: function () {
+              if (!conflict) paintSheet();
+              fetchGroup(keepClassId, conflict);
+            } }
           ]
         });
         return;
       }
-      fetchGroup(keepClassId);
+      fetchGroup(keepClassId, conflict);
     }
 
-    function fetchGroup(keepClassId) {
+    function fetchGroup(keepClassId, conflict) {
+      if (conflict) {
+        busy = true;
+        setEditable(false);
+        saveStatus.textContent = '正在读取最新成绩…';
+      }
       API.get('courses/' + course.id).then(function (data) {
+        if (conflict) {
+          busy = false;
+          conflictInputsBySheet.set(conflict.sheetId, conflict.rows);
+        }
         course = data || {};
         groups = course.sheets || [];
+        paintCourseAvailability();
 
         // 移出最后一名成员后，后端会连空分组一起清掉；这时要退回无成员空态，
         // 否则两栏会停在一个没有分组、也没有成绩单的界面上
@@ -2619,8 +3152,25 @@
         paintMembers();
         paintTabs();
         paintSheet();
-      }).catch(function () {
-        window.location.reload();
+        if (conflict && found?.sheetId === conflict.sheetId) conflictTitle.focus();
+      }).catch(function (err) {
+        if (!conflict) {
+          window.location.reload();
+          return;
+        }
+        busy = false;
+        var group = currentGroup();
+        setEditable(!!group && group.sheetId !== 0 && group.status !== 'confirmed');
+        if (err.code !== 'UNAUTHORIZED' && err.code !== 'PWD_CHANGE_REQUIRED') {
+          showModal({
+            title: '读取最新成绩失败',
+            sub: '当前输入已保留，可以重试读取。',
+            buttons: [
+              { text: '返回录入' },
+              { text: '重试读取', primary: true, onClick: function () { fetchGroup(keepClassId, conflict); } }
+            ]
+          });
+        }
       });
     }
 
@@ -2645,7 +3195,7 @@
       }
 
       if (action === 'confirm') {
-        var missing = rows.filter(function (r) { return r.value === ''; });
+        var missing = rows.filter(isMissingScore);
         if (missing.length) {
           showModal({
             title: '无法确认成绩单',
@@ -2659,7 +3209,8 @@
           });
           return;
         }
-        showConfirmDialog(g, rows);
+        if (course.registrarId && g.confirmedAt) showCorrectionPreview(g, rows);
+        else showConfirmDialog(g, rows);
         return;
       }
 
@@ -2692,22 +3243,29 @@
       $('#publicationNote').addEventListener('input', function () { publicationNote = this.value; g.publicationNote = this.value; });
     }
 
+    function gradePayload(g, rows) {
+      var payload = rows.map(function (row) {
+        var item = { studentId: row.studentId, score: row.value };
+        var pending = stagedComponents.get(row.studentId);
+        if (pending && pending.value === row.value) item.components = pending.components;
+        return item;
+      });
+      var body = { version: g.version, rows: payload };
+      if (stagedWeight !== null && payload.some(function (row) {
+        return row.components && row.components.usualWeight === stagedWeight;
+      })) body.usualWeight = stagedWeight;
+
+      return body;
+    }
+
     function sendWrite(action, g, rows, afterSave, publicationNote) {
       busy = true;
       updateSaveStatus();
       setEditable(false);
-
-      // 提交体只带后端认识的字段。本地收集时多带了学号与姓名（弹窗要显示），
-      // 这两个字段服务端会忽略，但分数必须叫 score——名字对不上会被当成"未录入"，
-      // 结果是版本号加了、分数一个没写。
-      var payload = rows.map(function (r) {
-        return { studentId: r.studentId, score: r.value };
-      });
-
+      var body = gradePayload(g, rows);
       var path = 'sheets/' + g.sheetId;
-      var req = action === 'confirm'
-        ? API.post(path + '/confirm', { version: g.version, rows: payload, publicationNote: publicationNote || '' })
-        : API.put(path, { version: g.version, rows: payload });
+      if (action === 'confirm') body.publicationNote = publicationNote || '';
+      var req = action === 'confirm' ? API.post(path + '/confirm', body) : API.put(path, body);
 
       var succeeded = false;
       return req.then(function (state) {
@@ -2720,7 +3278,9 @@
           : '已暂存 · ' + state.enteredCount + ' / ' + state.memberCount + ' 人');
       }).catch(function (err) {
         if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
-        handleWriteError(err, action, g);
+        var unsaved = action === 'save' && err.code === 'VERSION_CONFLICT' ?
+          unsavedConflictInputs(g, rows, body.rows) : [];
+        handleWriteError(err, action, g, unsaved);
       }).then(function () {
         busy = false;
         var cur = currentGroup();
@@ -2730,7 +3290,81 @@
       });
     }
 
-    function handleWriteError(err, action, g) {
+    function updateCorrectionStatus(g, items) {
+      g.correctionsLoaded = true;
+      g.correctionPending = items.some(function (item) { return item.status === 'pending'; });
+      if (currentGroup() === g && !busy) setEditable(g.sheetId !== 0 && g.status !== 'confirmed');
+    }
+
+    function openCorrections(g) {
+      API.get('sheets/' + g.sheetId + '/correction-requests').then(function (items) {
+        updateCorrectionStatus(g, items);
+        var labels = {pending:'待审批', approved:'已批准并公布', rejected:'已驳回'};
+        showModal({
+          title: '更正审批进度',
+          sub: g.className,
+          body: items.map(function (item) {
+            return '<div class="m-box"><strong>' + esc(labels[item.status]) + '</strong> · ' + esc(item.submittedAt) +
+              '<p>' + esc(item.reason) + '</p>' + (item.reviewNote ? '<p>审批意见：' + esc(item.reviewNote) + '</p>' : '') +
+              '</div>';
+          }).join('') || '<p class="m-foot">本班暂无更正申请。</p>',
+          buttons: [{text:'关闭',primary:true}]
+        });
+      }).catch(function (err) { toast(err.message); });
+    }
+
+    function showCorrectionPreview(g, rows) {
+      var body = gradePayload(g, rows);
+      var path = 'sheets/' + g.sheetId;
+      busy = true;
+      setEditable(false);
+      API.post(path + '/correction-preview', body).then(function (changes) {
+        if (!changes.length) { toast('与上次公布的成绩及分项一致。'); return; }
+        var note = g.publicationNote || '';
+        showModal({
+          title: '提交成绩更正审批',
+          sub: g.className + ' · ' + changes.length + ' 条更正',
+          body: '<div class="registrar-comparison"><table class="table"><thead><tr><th scope="col">学生</th>' +
+            '<th scope="col">已公布</th><th scope="col">更正后</th></tr></thead><tbody>' +
+            changes.map(function (item) {
+              return '<tr><td>' + esc(item.name || item.studentNo || '—') + '</td><td>' + esc(item.before ?? '—') +
+                '<div class="cell-sub">' + esc(item.beforeParts) + '</div></td><td>' + esc(item.after ?? '—') +
+                '<div class="cell-sub">' + esc(item.afterParts) + '</div></td></tr>';
+            }).join('') + '</tbody></table></div><label class="publication-note-field" for="correctionNote">更正原因与公布说明</label>' +
+            '<textarea class="input" id="correctionNote" maxlength="500" rows="3">' + esc(note) + '</textarea>' +
+            '<p class="m-foot">教务批准后公布本次更正，学生会收到更新通知。</p>',
+          buttons: [
+            {text:'取消'},
+            {text:'提交教务审批',primary:true,onClick:function () {
+              body.publicationNote = note.trim();
+              if (!body.publicationNote) {
+                showModal({title:'请填写更正原因',buttons:[{text:'返回',onClick:function () { showCorrectionPreview(g, rows); }}]});
+                return;
+              }
+              busy = true;
+              setEditable(false);
+              API.post(path + '/correction-requests', body).then(function () {
+                g.correctionsLoaded = true;
+                g.correctionPending = true;
+                g.publicationNote = '';
+                busy = false;
+                paintSheet();
+                toast('已提交教务审批，可查看更正审批进度。');
+              }).catch(function (err) { handleWriteError(err, 'confirm', g); }).then(function () {
+                busy = false;
+                setEditable(g.sheetId !== 0 && g.status !== 'confirmed');
+              });
+            }}
+          ]
+        });
+        $('#correctionNote').addEventListener('input', function () { note = this.value; g.publicationNote = note; });
+      }).catch(function (err) { handleWriteError(err, 'confirm', g); }).then(function () {
+        busy = false;
+        setEditable(g.sheetId !== 0 && g.status !== 'confirmed');
+      });
+    }
+
+    function handleWriteError(err, action, g, unsaved) {
       var verb = action === 'confirm' ? '确认' : '暂存';
 
       if (err.code === 'INVALID_SCORES') {
@@ -2762,17 +3396,21 @@
       }
 
       if (err.code === 'VERSION_CONFLICT') {
+        var conflict = unsaved?.length ? { sheetId: g.sheetId, rows: unsaved } : null;
         showModal({
           title: '保存未成功：数据已有更新',
+          wide: !!conflict,
           body:
             '<div class="m-box m-warn">本成绩单已被其他窗口更新，为避免覆盖他人已保存的结果，' +
               '本次按旧版本的' + verb + '被拒绝，没有保存任何内容。' +
               '您刚填的内容保留在输入框内，不会被清除。</div>' +
-            '<p class="m-foot">可查看最新值，核对后自行决定是否重新' + verb + '；' +
-              '不自动合并，也不自动覆盖。若该成绩单已被其他窗口最终确认，再次暂存或确认均会被拒绝。</p>',
+            (conflict ? renderConflictTable(conflict.rows) +
+              '<p class="m-foot">读取最新成绩后，清单会留在本班成绩单上供核对。</p>' :
+              '<p class="m-foot">可查看最新值，核对后自行决定是否重新' + verb + '；' +
+              '不自动合并，也不自动覆盖。若该成绩单已被其他窗口最终确认，再次暂存或确认均会被拒绝。</p>'),
           buttons: [
             { text: '知道了' },
-            { text: '查看最新值', primary: true, onClick: function () { reloadGroup(g.classId); } }
+            { text: '查看最新值', primary: true, onClick: function () { reloadGroup(g.classId, conflict); } }
           ]
         });
         return;
@@ -2807,12 +3445,13 @@
 
     /** 整单级动作比的是状态，学生级动作比的是分数——两者都要显示成"旧 → 新" */
     function isStateAction(action) {
-      return action === 'confirm' || action === 'unlock' || action === 'setting';
+      return action === 'confirm' || action === 'unlock';
     }
 
     function changeText(e) {
       if (e.action === 'unlock') return '已确认 → 更正中';
       if (e.action === 'confirm') return '待确认 → 已确认';
+      if (e.action === 'setting') return (e.oldValue || '—') + ' → ' + (e.newValue || '—');
       if (isStateAction(e.action)) {
         return (STATE_LABEL[e.oldValue] || e.oldValue || '—') + ' → ' +
           (STATE_LABEL[e.newValue] || e.newValue || '—');
@@ -2824,7 +3463,7 @@
     }
 
     var HISTORY_NOTE =
-      '<div class="m-box m-info">录分、修改、清空、解锁改分与最终确认均记录操作人、时间、动作、旧值新值；' +
+      '<div class="m-box m-info">录分、修改、清空、解锁改分、最终确认与改口径均记录操作人、时间、动作、旧值新值；' +
       '历史全量保留，本期不做清理；学生与其他教师不可见（BR17、BR18）。</div>' +
       '<p class="m-foot">按时间倒序排列，最新变更在最上方。</p>';
 
@@ -2837,39 +3476,53 @@
         buttons: [{ text: '关闭', primary: true }]
       });
 
-      API.get('sheets/' + g.sheetId + '/history').then(function (list) {
-        var box = document.querySelector('#historyBody');
-        // 弹窗可能已经被关掉，迟到的响应直接丢弃，不要往一个不存在的容器里塞
-        if (!box) return;
+      var box = document.querySelector('#historyBody');
+      var pages = [];
 
-        var entries = list || [];
-        if (entries.length === 0) {
-          box.innerHTML = memberHint('这张成绩单还没有变更记录。') + HISTORY_NOTE;
-          return;
-        }
-
-        var body = '<table class="h-table"><thead><tr>' +
+      function renderPage(index) {
+        var page = pages[index];
+        var entries = page.items;
+        var table = entries.length ? '<div class="table-scroll"><table class="h-table"><thead><tr>' +
           '<th>时间</th><th>操作人</th><th>动作</th><th>变更（旧值 → 新值）</th>' +
-          '</tr></thead><tbody>' +
-          entries.map(function (e) {
-            return '<tr>' +
-              '<td class="h-time mono">' + esc(e.createdAt) + '</td>' +
+          '</tr></thead><tbody>' + entries.map(function (e) {
+            return '<tr><td class="h-time mono">' + esc(e.createdAt) + '</td>' +
               '<td>' + esc(e.operatorName) + '</td>' +
               '<td><span class="h-act">' + esc(ACTION_LABEL[e.action] || e.action) + '</span></td>' +
-              '<td>' + esc(changeText(e)) + '</td>' +
-              '</tr>';
-          }).join('') +
-          '</tbody></table>' + HISTORY_NOTE;
+              '<td>' + esc(changeText(e)) +
+                (e.reason ? '<div class="cell-sub">' + esc(e.reason) + '</div>' : '') + '</td></tr>';
+          }).join('') + '</tbody></table></div>' : memberHint('这张成绩单还没有变更记录。');
 
-        // 服务端只回最近 200 条，说清楚这是"截断"而不是"就这么多"
-        if (entries.length >= 200) {
-          body += '<p class="m-foot">仅显示最近 200 条；更早的记录仍完整保留在库里。</p>';
-        }
-        box.innerHTML = body;
-      }).catch(function (err) {
-        var box = document.querySelector('#historyBody');
-        if (box) box.innerHTML = memberHint('变更历史读取失败：' + err.message);
+        box.innerHTML = table + (entries.length ? '<div class="t-foot">' +
+          '<span role="status">第 ' + (index + 1) + ' 页 · 本页 ' + entries.length + ' 条</span>' +
+          '<div class="pager">' + pageButton(index - 1, '上一页', index === 0) +
+          pageButton(index + 1, '下一页', !page.nextBefore) + '</div></div>' : '') + HISTORY_NOTE;
+      }
+
+      function pageButton(index, label, disabled) {
+        return '<button type="button" class="btn btn-ghost btn-sm" data-history-page="' + index +
+          '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
+      }
+
+      function loadPage(index) {
+        if (pages[index]) { renderPage(index); return; }
+        box.innerHTML = memberHint('正在读取变更记录…');
+        var before = index ? pages[index - 1].nextBefore : null;
+        API.get('sheets/' + g.sheetId + '/history', { limit: 25, before: before }).then(function (page) {
+          if (!box.isConnected) return;
+          pages[index] = page;
+          renderPage(index);
+        }).catch(function (err) {
+          if (!box.isConnected || err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
+          box.innerHTML = memberHint('变更历史读取失败：' + err.message) + '<div class="pager">' +
+            (index ? pageButton(index - 1, '上一页', false) : '') + pageButton(index, '重试', false) + '</div>';
+        });
+      }
+
+      box.addEventListener('click', function (e) {
+        var button = e.target.closest('[data-history-page]');
+        if (button) loadPage(Number(button.dataset.historyPage));
       });
+      loadPage(0);
     }
 
     function openCreate(g) {
@@ -2967,6 +3620,39 @@
         });
     }
 
+    var leaderboardBusy = false;
+
+    function leaderboardButtonText(group) {
+      return group.leaderboardVisible ? '成绩榜 · 已开放' : '成绩榜 · 已关闭';
+    }
+
+    function openLeaderboardSetting(group) {
+      if (leaderboardBusy) return;
+      var opening = !group.leaderboardVisible;
+      showModal({
+        title: opening ? '开放班级实名成绩榜' : '关闭班级实名成绩榜',
+        sub: group.className + ' · ' + course.name,
+        body: '<div class="m-box m-info">' + (opening
+          ? '本班已公布成绩的选课学生可看到榜上的姓名、成绩和名次。开放前请先向本班学生说明。'
+          : '关闭后本班学生只能查看自己的名次。') + '</div>',
+        buttons: [
+          { text: '取消' },
+          { text: opening ? '确认开放' : '确认关闭', primary: true, onClick: function () {
+            leaderboardBusy = true;
+            API.put('sheets/' + group.sheetId + '/leaderboard', { visible: opening }).then(function (state) {
+              var latest = groups.find(function (item) { return item.sheetId === group.sheetId; });
+              if (latest) latest.leaderboardVisible = state.visible;
+              var button = sheetStatus.querySelector('[data-sheet-act="leaderboard"]');
+              if (button && latest && latest === currentGroup()) button.textContent = leaderboardButtonText(latest);
+              toast(state.visible ? '已开放本班成绩榜' : '已关闭本班成绩榜');
+            }).catch(function (err) {
+              if (err.code !== 'UNAUTHORIZED' && err.code !== 'PWD_CHANGE_REQUIRED') toast(err.message);
+            }).finally(function () { leaderboardBusy = false; });
+          } }
+        ]
+      });
+    }
+
     if (sheetStatus) {
       // 状态区每次重绘都会换掉里面的按钮，所以用委托绑定一次，
       // 不必在每次 paintSheet 之后重新挂监听（那样很容易漏掉某条路径）
@@ -2976,17 +3662,20 @@
         var g = currentGroup();
         if (!g || busy) return;
         var act = btn.getAttribute('data-sheet-act');
+        var records = btn.closest('.workspace-records');
+        if (records) records.open = false;
         // 建单是唯一一个"还没有成绩单"时也要能点的动作，所以不能先挡 sheetId === 0
         if (act === 'create') {
           openCreate(g);
           return;
         }
         if (g.sheetId === 0) return;
-        if (act === 'history') {
-          openHistory(g);
-        } else {
-          openUnlock(g);
-        }
+        if (act === 'history') openHistory(g);
+        if (act === 'corrections') openCorrections(g);
+        if (act === 'exams') ExamAssessments.open({sheetId:g.sheetId,title:g.className + ' · 考试记录',office:false});
+        if (act === 'publications' && openPublications) openPublications(g);
+        if (act === 'leaderboard') openLeaderboardSetting(g);
+        if (act === 'unlock') openUnlock(g);
       });
     }
 
@@ -3021,6 +3710,7 @@
     function switchGroup(classId) {
       currentClassId = classId;
       lastSaved = '';
+      paintMembers();
       paintTabs();
       paintSheet();
 
@@ -3041,6 +3731,12 @@
       });
     }
 
+    classSelect.addEventListener('change', function () {
+      var id = Number(classSelect.value);
+      classSelect.value = String(currentClassId);
+      if (id && id !== currentClassId) selectGroup(id);
+    });
+
     if (gradeSearch) {
       gradeSearch.addEventListener('input', function () {
         keyword = this.value.trim().toLowerCase();
@@ -3055,17 +3751,30 @@
       if (sheetTitle) sheetTitle.textContent = '未选择课程';
       if (codeTag) { codeTag.textContent = ''; codeTag.hidden = true; }
       if (nameTag) nameTag.textContent = '未选择课程';
-      memberList.innerHTML = '<div style="padding:16px 4px;color:var(--muted);font-size:12px">' +
+      gradeRows.innerHTML = '<tr><td colspan="4" class="list-hint">' +
         '当前教师还没有课程，请到「我的课程」新建课程。' +
         '<a class="btn btn-primary btn-sm" style="margin-left:10px" href="courses.html">去我的课程</a>' +
-        '</div>';
-      gradeRows.innerHTML = rowHint('没有指定课程，无法显示成绩单');
+        '</td></tr>';
       if (groupLabel) groupLabel.textContent = '';
       if (gradeTotal) gradeTotal.textContent = '—';
       setEditable(false);
       // 这里不再自动跳转。用户点了菜单却被页面自己送走，比停在空态更让人困惑；
       // 空态里给了明确出口，由用户决定下一步。
       return;
+    }
+
+    function paintCourseAvailability() {
+      var archived = Boolean(course.archivedAt);
+      addMemberButtons.forEach(function (button) { button.disabled = archived; });
+      archiveHints.forEach(function (hint) {
+        hint.textContent = archived ? '课程已归档，教务解除归档后可调整成员。' : '';
+        hint.hidden = !archived;
+      });
+      if (entryState) {
+        entryState.textContent = archived ? '已归档' :
+          (course.entryDeadline ? '录分截止 ' + course.entryDeadline : '');
+        entryState.hidden = !entryState.textContent;
+      }
     }
 
     function loadCourse() {
@@ -3075,6 +3784,7 @@
       API.get('courses/' + courseId).then(function (data) {
         course = data || {};
         groups = course.sheets || [];
+        paintCourseAvailability();
 
         // 记下这门课，侧栏「课程工作台」下次直接回到这里。
         // 放在请求成功之后写，避免把不存在或无权限的 id 记下来，越点越错。
@@ -3082,6 +3792,9 @@
 
         if (codeTag) { codeTag.textContent = course.code || ''; codeTag.hidden = !course.code; }
         if (nameTag) nameTag.textContent = course.name || '';
+        termTag.textContent = AcademicTerm.label(course.termCode);
+        termTag.hidden = false;
+        if (schemeButton && window.GradeScheme) schemeButton.hidden = false;
 
         // 一门课刚建好、还没加人时走原型 S27 的整页空态：
         // 此时成员区与成绩区都是空的，留着只会让人以为界面没加载完
@@ -3134,6 +3847,81 @@
       });
     }
 
+    if (btnTrial && window.GradeTrial) {
+      GradeTrial.mount({
+        button: btnTrial,
+        course: function () { return course; },
+        currentGroup: currentGroup,
+        rows: function (group) {
+          var saved = new Map(group.rows.map(function (row) { return [row.studentId, row]; }));
+          return collectRows().map(function (row) {
+            var pending = stagedComponents.get(row.studentId), original = saved.get(row.studentId);
+            if (pending && row.value === pending.value) row.components = pending.components;
+            else if (original && row.value === fmtScore(original.score)) row.components = original.components;
+            return row;
+          });
+        },
+        weight: function () { return stagedWeight ?? course.usualWeight ?? 40; },
+        canStart: function (group) { return !busy && group && group.sheetId > 0; },
+        apply: function (group, version, changes, weight) {
+          if (busy || currentGroup() !== group || group.version !== version || group.status === 'confirmed') {
+            return '本班的成绩单状态已变化，请关闭后重新试算。';
+          }
+          var inputs = new Map(Array.from(gradeRows.querySelectorAll('input[data-student-id]'), function (input) {
+            return [Number(input.dataset.studentId), input];
+          }));
+          if (changes.some(function (row) {
+            var input = inputs.get(row.studentId);
+            return !input || input.readOnly || input.value.trim() !== row.before;
+          })) {
+            return '录分框的内容已变化，请关闭后重新试算。';
+          }
+          var errors = localErrors(changes);
+          if (errors.length) return errors[0].reason;
+          changes.forEach(function (row) {
+            inputs.get(row.studentId).value = row.value;
+            stagedComponents.set(row.studentId, row);
+          });
+          if (weight !== null) stagedWeight = weight;
+          applyFilter();
+          updateSaveStatus();
+          toast('已带入 ' + changes.length + ' 项总评，请核对后暂存');
+          return '';
+        }
+      });
+    }
+
+    if (btnImport && window.GradeImport) {
+      GradeImport.mount({
+        button: btnImport,
+        course: function () { return course; },
+        currentGroup: currentGroup,
+        canStart: function (group) {
+          if (busy || !group.sheetId || group.status === 'confirmed') return false;
+          if (!isDirty()) return true;
+          toast('请先暂存本班已填写的成绩，再导入文件。');
+          return false;
+        },
+        validate: localErrors,
+        canSave: function (group, version) {
+          return !busy && currentGroup() === group && group.version === version &&
+            group.status !== 'confirmed' && !isDirty();
+        },
+        save: function (group, changes) {
+          var changedScores = new Map(changes.map(function (row) {
+            if (row.components) stagedComponents.set(row.studentId, row);
+            return [String(row.studentId), row.value];
+          }));
+          gradeRows.querySelectorAll('input[data-student-id]').forEach(function (input) {
+            var id = input.getAttribute('data-student-id');
+            if (changedScores.has(id)) input.value = changedScores.get(id);
+          });
+          applyFilter();
+          sendWrite('save', group, changes);
+        }
+      });
+    }
+
     function openWorkspace() {
       if (courseId) {
         // 地址栏显式指定的课程仍由服务端校验；无权限时明确显示错误。
@@ -3163,7 +3951,7 @@
    *   有课且有公布（S23）、有课但一门都没公布（S24）、一门课都没有（S23 无课程）。
    *
    * 分数与公布状态全部来自接口，前端不再有任何演示数字：
-   * 接口只下发 published_score，教师解锁改分但没重新确认时，这里显示的仍是上次公布的分数。
+   * 总评和分项都来自正式公布，解锁更正期间继续显示上次确认的结果。
    */
   function renderMyGrades() {
     var card = $('#resultCard'), summary = $('#summaryText'), list = $('#courseList');
@@ -3175,9 +3963,15 @@
       '<button type="button" class="btn btn-primary" data-grade-view="overview" aria-pressed="true">全部科目成绩</button>' +
       '<button type="button" class="btn btn-ghost" data-grade-view="detail" aria-pressed="false">单科详情</button></div>' +
       '<input class="input" id="myCourseSearch" placeholder="搜索课程代码或名称" aria-label="搜索课程">' +
+      '<select class="input" id="myTermFilter" aria-label="按学期筛选"><option value="all">全部学期</option></select>' +
       '<select class="input" id="myCourseState" aria-label="公布状态"><option value="all">全部课程</option><option value="published">已公布</option><option value="pending">未公布</option></select>' +
       '<button type="button" class="btn btn-ghost" id="myGradeRefresh">刷新成绩</button>';
     courseCard.insertBefore(controls, list);
+    var termFilter = $('#myTermFilter'), reportLink = $('#gradeReportLink');
+    var gradeParams = new URLSearchParams(window.location.search);
+    var requestedTerm = gradeParams.get('term'), requestedCourse = gradeParams.get('course');
+    var requestedPublication = gradeParams.get('publication');
+    var targetNotice = $('#myGradeTargetNotice');
     card.hidden = true;
 
     function hint(text) { return '<div class="list-hint">' + esc(text) + '</div>'; }
@@ -3186,27 +3980,102 @@
         '<div class="empty-title">' + esc(title) + '</div><div class="empty-sub">' + esc(sub) + '</div></div>';
     }
 
+    function classRankLabel(c) {
+      var rank = c.classRank;
+      return rank ? (rank.tied ? '班内并列第 ' : '班内第 ') + rank.position + ' 名 · 共 ' + rank.participants + ' 人' : '';
+    }
+
+    function leaderboardButton(c) {
+      return c.classRank && c.classRank.leaderboardAvailable ? '<button type="button" ' +
+        'class="btn btn-ghost btn-sm" data-course-leaderboard="' + esc(c.courseId) + '">查看成绩榜</button>' : '';
+    }
+
+    var leaderboard = $('#studentLeaderboard');
+    var leaderboardRequest = 0;
+    function showClassLeaderboard(id) {
+      if (!leaderboard || leaderboard.open) return;
+      var request = ++leaderboardRequest;
+      var caption = $('#studentLeaderboardCaption');
+      var content = $('#studentLeaderboardBody');
+      caption.textContent = '';
+      content.innerHTML = hint('正在读取班级成绩榜…');
+      leaderboard.showModal();
+      API.get('my/leaderboard', { courseId: id }).then(function (board) {
+        if (request !== leaderboardRequest || !leaderboard.open) return;
+        caption.textContent = board.courseName + ' · ' + board.className;
+        content.innerHTML = '<div class="table-scroll"><table class="h-table"><thead><tr>' +
+          '<th scope="col">名次</th><th scope="col">姓名</th><th scope="col">已公布成绩</th>' +
+          '</tr></thead><tbody>' + board.rows.map(function (row) {
+            return '<tr' + (row.ownResult ? ' class="leaderboard-own"' : '') + '><td>' +
+              (row.tied ? '并列第 ' : '第 ') + esc(row.position) + ' 名</td><td>' +
+              esc(row.studentName) + (row.ownResult ? '（本人）' : '') + '</td><td>' +
+              esc(row.score) + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }).catch(function (err) {
+        if (request === leaderboardRequest && leaderboard.open) content.innerHTML = hint(err.message);
+      });
+    }
+    if (leaderboard) {
+      $('#closeStudentLeaderboard').addEventListener('click', function () { leaderboard.close(); });
+      leaderboard.addEventListener('close', function () {
+        leaderboardRequest++;
+        $('#studentLeaderboardCaption').textContent = '';
+        $('#studentLeaderboardBody').replaceChildren();
+      });
+    }
+
+    function publishedComponents(parts) {
+      if (!parts) return '';
+      function item(label, score, weight) {
+        return '<div><dt>' + label + '</dt><dd><strong>' + esc(score ?? '—') +
+          '</strong><span>权重 ' + esc(weight) + '%</span></dd></div>';
+      }
+      var rows = parts.parts ? parts.parts.map(function (part) {
+        return item(esc(part.name), part.score, part.weight);
+      }).join('') : item('平时成绩', parts.usualScore, parts.usualWeight) +
+        item('期末成绩', parts.examScore, 100 - parts.usualWeight);
+      return '<dl class="result-components" aria-label="已公布分项成绩">' + rows + '</dl>';
+    }
+
     function resultCard(c) {
       return '<div class="result-card" id="result-course-' + c.courseId + '">' +
         '<span class="avatar-sq">' + esc(c.code.slice(0, 2)) + '</span>' +
         '<div class="row-main">' +
           '<div class="result-head"><span class="result-code">' + esc(c.code) + '</span>' +
           '<span class="result-name">' + esc(c.name) + '</span></div>' +
+          (c.examSource ? '<span class="cell-sub">教务确认 · ' + esc(ExamAssessments.label(c.examSource)) + '</span>' :
           '<a class="review-entry" href="affairs.html?tab=reviews&course=' + c.courseId + '">' +
-            (c.reviewStatus === 'pending' ? '查看复核进度' : c.reviewStatus === 'replied' ? '查看复核答复' : '申请成绩复核') + '</a>' +
+            (c.reviewStatus === 'pending' ? '查看复核进度' : c.reviewStatus === 'replied' ? '查看复核答复' : '申请成绩复核') + '</a>') +
           (c.reviewStatus ? '<span class="chip ' + (c.reviewStatus === 'pending' ? 'chip-draft' : 'chip-blue') + ' review-status-chip">' +
             (c.reviewStatus === 'pending' ? '复核处理中' : '复核已答复') + '</span>' : '') +
-          '<div class="result-meta">任课教师：' + esc(c.teacher) + ' · 公布时间：' + esc(c.publishedAt) + '</div>' +
+          '<div class="result-meta">' + esc(AcademicTerm.label(c.termCode)) +
+            ' · 任课教师：' + esc(c.teacher) + ' · 公布时间：' + esc(c.publishedAt) + '</div>' +
           '<span class="chip chip-done">已公布</span>' +
-          '<span class="result-own">仅本人可见</span>' +
+          '<span class="result-own">' + (c.classRank && c.classRank.leaderboardAvailable ?
+            '班级成绩榜已开放' : '仅本人可见') + '</span>' +
         '</div>' +
-        '<div class="result-score"><b>' + esc(c.score) + '</b><span>本人最终成绩</span></div>' +
+        '<div class="result-score"><b>' + esc(c.score ?? ExamAssessments.label(c.examSource)) + '</b><span>本人最终成绩</span>' +
+          (c.classRank ? '<span class="student-rank">' + esc(classRankLabel(c)) + '</span>' +
+            '<span>按本课程加入时的班级分组</span>' : '') + leaderboardButton(c) + '</div>' +
+        publishedComponents(c.components) +
         '</div>' +
-        '<details class="publication-history" data-course-id="' + c.courseId + '"><summary>查看正式公布轨迹</summary>' +
+        '<details class="publication-history" data-course-id="' + c.courseId + '"><summary>' +
+          (c.examSource ? '查看常规成绩公布轨迹' : '查看正式公布轨迹') + '</summary>' +
         '<p class="insight-note">只展示正式公布结果。启用前仅保留最近结果，更早版本无法还原。</p><div class="publication-list"></div></details>';
     }
 
+    function showPublicationFallback() {
+      targetNotice.textContent = '该正式公布记录已失效或无权查看，可继续查看本人的成绩。';
+      targetNotice.hidden = false;
+      gradeParams.delete('publication');
+      var query = gradeParams.toString();
+      window.history.replaceState(null, '', 'my-grades.html' + (query ? '?' + query : ''));
+    }
+
+    card.addEventListener('publication-unavailable', showPublicationFallback);
+
     function openDetail(id) {
+      targetNotice.hidden = true;
       selectedId = String(id);
       mode = 'detail';
       paint();
@@ -3223,19 +4092,32 @@
       var button = e.target.closest('[data-course-detail]');
       if (button) openDetail(button.dataset.courseDetail);
     });
+    courseCard.addEventListener('click', onLeaderboardLink);
+    card.addEventListener('click', onLeaderboardLink);
+    function onLeaderboardLink(e) {
+      var button = e.target.closest('[data-course-leaderboard]');
+      if (button) showClassLeaderboard(button.dataset.courseLeaderboard);
+    }
     $('#myCourseSearch').addEventListener('input', paint);
     $('#myCourseState').addEventListener('change', paint);
+    termFilter.addEventListener('change', function () {
+      selectedId = null;
+      paint();
+    });
     $('#myGradeRefresh').addEventListener('click', loadGrades);
 
     function paint() {
       var query = $('#myCourseSearch').value.trim().toLowerCase(), state = $('#myCourseState').value;
-      var shown = studentCourses.filter(function (c) {
+      var term = termFilter.value;
+      var termCourses = studentCourses.filter(function (c) { return AcademicTerm.includes(c, term); });
+      reportLink.href = 'grade-report.html' + (term === 'all' ? '' : '?' + new URLSearchParams({ term: term }));
+      var shown = termCourses.filter(function (c) {
         return (!query || (c.code + ' ' + c.name).toLowerCase().indexOf(query) >= 0) &&
           (state === 'all' || (state === 'published' ? c.published : !c.published));
       });
-      var publishedCount = studentCourses.filter(function (c) { return c.published; }).length;
-      summary.textContent = '共 ' + studentCourses.length + ' 门课程 · 已公布 ' + publishedCount + ' 门 · 未公布 ' + (studentCourses.length - publishedCount) + ' 门';
-      total.textContent = shown.length === studentCourses.length ? '共 ' + studentCourses.length + ' 门' : '显示 ' + shown.length + ' / ' + studentCourses.length + ' 门';
+      var publishedCount = termCourses.filter(function (c) { return c.published; }).length;
+      summary.textContent = '共 ' + termCourses.length + ' 门课程 · 已公布 ' + publishedCount + ' 门 · 未公布 ' + (termCourses.length - publishedCount) + ' 门';
+      total.textContent = shown.length === termCourses.length ? '共 ' + termCourses.length + ' 门' : '显示 ' + shown.length + ' / ' + termCourses.length + ' 门';
       courseCard.querySelector('.card-title').textContent = mode === 'overview' ? '全部科目成绩' : '选择课程查看详情';
       controls.querySelectorAll('[data-grade-view]').forEach(function (b) {
         var active = b.dataset.gradeView === mode;
@@ -3256,11 +4138,13 @@
       list.innerHTML = '<div class="table-scroll grade-overview-scroll" tabindex="0" role="region" aria-label="各科成绩，可横向滚动">' +
         '<table class="table grade-overview-table"><thead><tr><th scope="col">课程</th><th scope="col">任课教师</th><th scope="col">最终成绩</th><th scope="col">公布状态</th><th scope="col">公布时间</th><th scope="col">操作</th></tr></thead><tbody>' +
         shown.map(function (c) {
-          return '<tr data-grade-course="' + c.courseId + '"><td><strong>' + esc(c.name) + '</strong><div class="cell-sub">' + esc(c.code) + '</div></td>' +
-            '<td>' + esc(c.teacher) + '</td><td>' + (c.published ? '<strong class="overview-score">' + esc(c.score) + '</strong>' : '<span class="overview-pending">未公布</span>') + '</td>' +
+          return '<tr data-grade-course="' + c.courseId + '"><td><strong>' + esc(c.name) + '</strong><div class="cell-sub">' + esc(c.code + ' · ' + AcademicTerm.label(c.termCode)) + '</div></td>' +
+            '<td>' + esc(c.teacher) + '</td><td>' + (c.published ? '<strong class="overview-score">' + esc(c.score ?? ExamAssessments.label(c.examSource)) + '</strong>' +
+              (c.examSource && c.score != null ? '<span class="cell-sub exam-source-label">' + esc(ExamAssessments.label(c.examSource)) + '</span>' : '') +
+              (c.classRank ? '<span class="student-rank">' + esc(classRankLabel(c)) + '</span>' : '') : '<span class="overview-pending">未公布</span>') + '</td>' +
             '<td><span class="chip ' + (c.published ? 'chip-done' : 'chip-plain') + '">' + (c.published ? '已公布' : '未公布') + '</span></td>' +
             '<td>' + (c.published ? esc(c.publishedAt) : '—') + '</td><td>' +
-            (c.published ? '<button type="button" class="btn btn-ghost btn-sm" data-course-detail="' + c.courseId + '">查看详情</button>' : '<span class="cell-sub">待教师公布</span>') + '</td></tr>';
+            (c.published ? '<button type="button" class="btn btn-ghost btn-sm" data-course-detail="' + c.courseId + '">查看详情</button>' + leaderboardButton(c) : '<span class="cell-sub">待教师公布</span>') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
       if (mode === 'detail') {
         var published = shown.filter(function (c) { return c.published; });
@@ -3276,7 +4160,32 @@
       if (!studentCourses.length) list.innerHTML = hint('正在加载课程与成绩…');
       API.get('my/grades').then(function (rows) {
         studentCourses = rows || [];
-        paint();
+        var target = studentCourses.find(function (course) {
+          return course.published && String(course.courseId) === requestedCourse;
+        });
+        AcademicTerm.fillFilter(termFilter, studentCourses, target ? (target.termCode || '') : requestedTerm);
+        requestedTerm = null;
+        if (requestedCourse !== null && !target) {
+          targetNotice.textContent = '该课程成绩已失效或无权查看，已返回课程成绩列表。';
+          targetNotice.hidden = false;
+          gradeParams.delete('course');
+          var query = gradeParams.toString();
+          window.history.replaceState(null, '', 'my-grades.html' + (query ? '?' + query : ''));
+        }
+        requestedCourse = null;
+        if (target) openDetail(target.courseId);
+        else paint();
+
+        if (requestedPublication !== null) {
+          var history = card.querySelector('.publication-history');
+          if (target && history && /^[1-9][0-9]{0,18}$/.test(requestedPublication)) {
+            history.dataset.targetPublication = requestedPublication;
+            history.open = true;
+          } else {
+            showPublicationFallback();
+          }
+          requestedPublication = null;
+        }
       }).catch(function (err) {
         if (err.code === 'UNAUTHORIZED' || err.code === 'PWD_CHANGE_REQUIRED') return;
         card.hidden = true;
@@ -3310,7 +4219,7 @@
       var savedRole = '';
       try { savedRole = window.sessionStorage.getItem(NAV_ROLE_KEY); } catch (e) {}
       // 首次直达且身份未知时保留中性外壳，避免先显示学生菜单。
-      document.body.dataset.role = savedRole === 'teacher' || savedRole === 'student' ? savedRole : '';
+      document.body.dataset.role = Object.hasOwn(NAV, savedRole) ? savedRole : '';
     }
     mountShell();
     syncSession();

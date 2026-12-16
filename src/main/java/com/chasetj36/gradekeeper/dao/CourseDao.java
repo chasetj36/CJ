@@ -1,10 +1,12 @@
 package com.chasetj36.gradekeeper.dao;
 
+import com.chasetj36.gradekeeper.common.JsonUtil;
 import com.chasetj36.gradekeeper.db.DBUtil;
 import com.chasetj36.gradekeeper.model.Course;
 import com.chasetj36.gradekeeper.model.CourseSheet;
 import com.chasetj36.gradekeeper.model.DashboardRow;
 import com.chasetj36.gradekeeper.model.GradeRow;
+import com.chasetj36.gradekeeper.model.GradeComponents;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -47,18 +49,16 @@ public class CourseDao {
      * 口径变更留痕。
      *
      * <p>sheet_id 留空：改的是课程级参数，不属于某一张成绩单。
-     * class_id 不能留空——表上是 NOT NULL，而变更历史又是按"课程 × 班级"查的，
-     * 所以一门课带了几个班就写几条，共用同一个 batch_id 表示这是同一次操作。
+     * 有班级分组时按班级留痕，同次修改共用批次编号。无分组时用 class_id = 0
+     * 表示课程级记录，建单后也能看见这次修改。
      */
     private static final String SQL_INSERT_SETTING_LOG =
             "INSERT INTO change_log (course_id, class_id, sheet_id, batch_id, operator_id, action,"
                     + " target_student_id, old_value, new_value, reason) "
                     + "VALUES (?, ?, NULL, ?, ?, 'setting', NULL, ?, ?, NULL)";
 
-    /** 事务内取本人课程的口径，只要四项，不连成绩单 */
     private static final String SQL_SETTINGS_OF_TEACHER =
-            "SELECT id, code, max_score, decimal_places, pass_score "
-                    + "FROM course WHERE teacher_id = ? ORDER BY id ASC";
+            "SELECT id, code, max_score, decimal_places, pass_score FROM course WHERE teacher_id = ?";
 
     /**
      * 教师自己的课程 + 各自成员数。
@@ -67,12 +67,12 @@ public class CourseDao {
      * 用内连接会被过滤掉，教师会以为自己刚建的课不见了。
      */
     private static final String SQL_LIST_BY_TEACHER =
-            "SELECT c.id, c.code, c.name, c.teacher_id, c.max_score, c.decimal_places, c.pass_score, "
+            "SELECT c.id, c.code, c.name, c.term_code, c.teacher_id, c.max_score, c.decimal_places, c.pass_score, c.usual_weight, "
                     + "       COUNT(cm.id) AS member_count "
                     + "FROM course c "
                     + "LEFT JOIN course_member cm ON cm.course_id = c.id "
                     + "WHERE c.teacher_id = ? "
-                    + "GROUP BY c.id, c.code, c.name, c.teacher_id, c.max_score, c.decimal_places, c.pass_score "
+                    + "GROUP BY c.id, c.code, c.name, c.term_code, c.teacher_id, c.max_score, c.decimal_places, c.pass_score, c.usual_weight "
                     + "ORDER BY c.id ASC";
 
     /**
@@ -102,6 +102,7 @@ public class CourseDao {
                     + "LEFT JOIN grade_sheet gs "
                     + "       ON gs.course_id = cm.course_id AND gs.class_id = cm.class_snapshot_id "
                     + "LEFT JOIN grade g ON g.sheet_id = gs.id AND g.student_id = cm.student_id "
+                    + "LEFT JOIN grade_effective effective ON effective.sheet_id = g.sheet_id AND effective.student_id = g.student_id AND effective.decision_id IS NOT NULL "
                     + "WHERE c.teacher_id = ? "
                     + "GROUP BY cm.course_id, cm.class_snapshot_id, cl.class_no, cl.name, "
                     + "         gs.id, gs.status, gs.version "
@@ -118,7 +119,7 @@ public class CourseDao {
      * 一个成员会因为 join 而在结果里出现多行，直接 COUNT(*) 会翻倍。
      */
     private static final String SQL_DASHBOARD_ROWS =
-            "SELECT c.id AS course_id, c.code, c.name, c.pass_score, "
+            "SELECT c.id AS course_id, c.code, c.name, c.term_code, c.pass_score, "
                     + "       COALESCE(cm.class_snapshot_id, 0) AS class_id, cl.name AS class_name, "
                     + "       cl.class_no, "
                     + "       COALESCE(gs.id, 0) AS sheet_id, "
@@ -143,25 +144,21 @@ public class CourseDao {
     private static final String SQL_DASHBOARD_ROWS_ONE_COURSE = "AND c.id = ? ";
 
     private static final String SQL_DASHBOARD_ROWS_TAIL =
-            "GROUP BY c.id, c.code, c.name, c.pass_score, cm.class_snapshot_id, "
+            "GROUP BY c.id, c.code, c.name, c.term_code, c.pass_score, cm.class_snapshot_id, "
                     + "         cl.name, cl.class_no, gs.id, gs.status "
                     + "ORDER BY c.id ASC, cl.class_no ASC";
 
     /** 人数用标量子查询带上，这样 mapCourse 对所有查询都能同一套取值，不必分叉 */
     private static final String SQL_FIND_BY_ID =
-            "SELECT c.id, c.code, c.name, c.teacher_id, c.max_score, c.decimal_places, c.pass_score, "
+            "SELECT c.id, c.code, c.name, c.term_code, c.teacher_id, c.max_score, c.decimal_places, c.pass_score, c.usual_weight, c.component_scheme, c.registrar_id, c.entry_deadline, c.archived_at, "
                     + "       (SELECT COUNT(*) FROM course_member cm WHERE cm.course_id = c.id) AS member_count "
                     + "FROM course c WHERE c.id = ?";
 
     /* --------------------------------------------------- 改名与删除 */
 
-    /** 改代码或名称；teacher_id 带在 WHERE 里，别人的课程在 SQL 层就改不到（BR15） */
     private static final String SQL_UPDATE_COURSE =
-            "UPDATE course SET code = ?, name = ? WHERE id = ? AND teacher_id = ?";
-
-    /** 代码全局唯一（BR03），查重时必须把自己排除，否则改名称会被自己拦住 */
-    private static final String SQL_CODE_TAKEN_BY_OTHER =
-            "SELECT COUNT(*) AS n FROM course WHERE code = ? AND id <> ?";
+            "UPDATE course SET code = ?, name = ?, term_code = COALESCE(?, term_code) "
+                    + "WHERE id = ? AND teacher_id = ?";
 
     private static final String SQL_COUNT_MEMBERS =
             "SELECT COUNT(*) AS n FROM course_member WHERE course_id = ?";
@@ -266,7 +263,7 @@ public class CourseDao {
             "SELECT cm.class_snapshot_id AS class_id, cl.name AS class_name, cl.class_no, "
                     + "       gs.id AS sheet_id, gs.status, gs.version, "
                     + "       DATE_FORMAT(gs.confirmed_at, '%Y-%m-%d') AS confirmed_at, "
-                    + "       cm.student_id, s.student_no, a.display_name, g.score "
+                    + "       gs.leaderboard_visible, cm.student_id, s.student_no, a.display_name, g.score, g.usual_score, g.exam_score, g.usual_weight, g.component_detail, effective.exam_source, effective.score AS exam_final_score "
                     + "FROM course_member cm "
                     + "JOIN clazz cl ON cl.id = cm.class_snapshot_id "
                     + "JOIN student s ON s.account_id = cm.student_id "
@@ -274,6 +271,7 @@ public class CourseDao {
                     + "LEFT JOIN grade_sheet gs "
                     + "       ON gs.course_id = cm.course_id AND gs.class_id = cm.class_snapshot_id "
                     + "LEFT JOIN grade g ON g.sheet_id = gs.id AND g.student_id = cm.student_id "
+                    + "LEFT JOIN grade_effective effective ON effective.sheet_id = g.sheet_id AND effective.student_id = g.student_id AND effective.decision_id IS NOT NULL "
                     + "WHERE cm.course_id = ? "
                     + "ORDER BY cl.class_no ASC, cm.class_snapshot_id ASC, s.student_no ASC";
 
@@ -342,6 +340,7 @@ public class CourseDao {
                     row.setCourseId(rs.getLong("course_id"));
                     row.setCode(rs.getString("code"));
                     row.setName(rs.getString("name"));
+                    row.setTermCode(rs.getString("term_code"));
                     row.setPassScore(rs.getBigDecimal("pass_score"));
                     row.setClassId(rs.getLong("class_id"));
                     row.setClassName(rs.getString("class_name"));
@@ -383,7 +382,13 @@ public class CourseDao {
         try (PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
             ps.setLong(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapCourse(rs) : null;
+                if (!rs.next()) return null;
+                Course course = mapCourse(rs);
+                course.setComponentScheme(readComponentScheme(rs));
+                course.setRegistrarId(rs.getObject("registrar_id", Long.class));
+                course.setEntryDeadline(rs.getObject("entry_deadline", java.time.LocalDateTime.class));
+                course.setArchivedAt(rs.getObject("archived_at", java.time.LocalDateTime.class));
+                return course;
             }
         } catch (SQLException e) {
             throw new IllegalStateException("按主键查询课程失败：" + id, e);
@@ -422,6 +427,7 @@ public class CourseDao {
                         group.setStatus(hasSheet ? rs.getString("status") : "draft");
                         group.setVersion(hasSheet ? rs.getInt("version") : 0);
                         group.setConfirmedAt(hasSheet ? rs.getString("confirmed_at") : null);
+                        group.setLeaderboardVisible(hasSheet && rs.getBoolean("leaderboard_visible"));
                         group.setRows(new ArrayList<>());
                         group.setMemberCount(0);
                         group.setEnteredCount(0);
@@ -432,6 +438,9 @@ public class CourseDao {
                     row.setStudentNo(rs.getString("student_no"));
                     row.setDisplayName(rs.getString("display_name"));
                     row.setScore(rs.getBigDecimal("score"));
+                    row.setComponents(GradeSheetDao.readComponents(rs));
+                    row.setExamSource(rs.getString("exam_source"));
+                    row.setExamScore(rs.getBigDecimal("exam_final_score"));
                     group.getRows().add(row);
                     if (row.getScore() != null) {
                         group.setEnteredCount(group.getEnteredCount() + 1);
@@ -453,11 +462,16 @@ public class CourseDao {
 
     /* ------------------------------------------------------- 录分口径 */
 
-    /** 事务内取本人全部课程的口径，用于批量设置前逐门比对旧值与已录最高分 */
-    public List<Course> settingsOfTeacher(Connection conn, long teacherId) {
+    /** 与录分事务串行校验课程口径，避免检查最高分后又有新成绩写入。 */
+    public List<Course> settingsOfTeacher(Connection conn, long teacherId, Long courseId) {
         List<Course> list = new ArrayList<>();
-        try (PreparedStatement ps = conn.prepareStatement(SQL_SETTINGS_OF_TEACHER)) {
+        String sql = SQL_SETTINGS_OF_TEACHER + (courseId == null ? "" : " AND id = ?")
+                + " ORDER BY id ASC FOR UPDATE";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, teacherId);
+            if (courseId != null) {
+                ps.setLong(2, courseId);
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Course c = new Course();
@@ -495,6 +509,27 @@ public class CourseDao {
     }
 
     /** 改口径。带回 teacher_id 条件，别人的课程在 SQL 层就更新不到（BR15） */
+    static List<GradeComponents.Weight> readComponentScheme(ResultSet rs) throws SQLException {
+        String json = rs.getString("component_scheme");
+        return json == null ? null : List.of(JsonUtil.fromJson(json, GradeComponents.Weight[].class));
+    }
+
+    public int updateComponentScheme(Connection conn, long courseId, long teacherId,
+            List<GradeComponents.Weight> before, List<GradeComponents.Weight> next) {
+        try (PreparedStatement ps = conn.prepareStatement("""
+                UPDATE course SET component_scheme = ?
+                WHERE id = ? AND teacher_id = ? AND component_scheme <=> CAST(? AS JSON)
+                """)) {
+            ps.setString(1, next == null ? null : JsonUtil.toJson(next));
+            ps.setLong(2, courseId);
+            ps.setLong(3, teacherId);
+            ps.setString(4, before == null ? null : JsonUtil.toJson(before));
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("保存课程分项方案失败：" + courseId, e);
+        }
+    }
+
     public int updateSettings(Connection conn, long courseId, long teacherId,
                               BigDecimal maxScore, int decimalPlaces, BigDecimal passScore) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_SETTINGS)) {
@@ -542,70 +577,21 @@ public class CourseDao {
 
     /* --------------------------------------------------------- 建课程 */
 
-    /** 课程代码全局唯一，不分教师：BR03 说的是全局，不是"本人名下不重复" */
-    private static final String SQL_CODE_TAKEN =
-            "SELECT COUNT(*) AS n FROM course WHERE code = ?";
-
-    /**
-     * 本人最近建的那门课的口径。
-     *
-     * <p>建课弹窗只有代码与名称两项，录分口径得有个来源。
-     * 取最近一门而不是写死 100/1/60：教师调过口径之后新建课程再回到默认值，
-     * 列表页的「录分设置」就会显示"各门课程不一致"，等于每次建课都埋一个坑。
-     */
-    private static final String SQL_LATEST_SETTINGS =
-            "SELECT max_score, decimal_places, pass_score FROM course "
-                    + "WHERE teacher_id = ? ORDER BY id DESC LIMIT 1";
-
+    // 课程代码由 (code, term_code) 唯一索引约束。
+    /** 录分口径沿用 course 的数据库默认值。 */
     private static final String SQL_INSERT_COURSE =
-            "INSERT INTO course (code, name, teacher_id, max_score, decimal_places, pass_score) "
-                    + "VALUES (?, ?, ?, ?, ?, ?)";
-
-    public boolean codeTaken(Connection conn, String code) {
-        try (PreparedStatement ps = conn.prepareStatement(SQL_CODE_TAKEN)) {
-            ps.setString(1, code);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() && rs.getInt("n") > 0;
-            }
-        } catch (SQLException e) {
-            throw new IllegalStateException("查询课程代码是否占用失败：" + code, e);
-        }
-    }
-
-    /**
-     * @return 该教师还没有任何课程时返回 null，调用方用库默认值
-     */
-    public Course latestSettingsOf(Connection conn, long teacherId) {
-        try (PreparedStatement ps = conn.prepareStatement(SQL_LATEST_SETTINGS)) {
-            ps.setLong(1, teacherId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    return null;
-                }
-                Course c = new Course();
-                c.setMaxScore(rs.getBigDecimal("max_score"));
-                c.setDecimalPlaces(rs.getInt("decimal_places"));
-                c.setPassScore(rs.getBigDecimal("pass_score"));
-                return c;
-            }
-        } catch (SQLException e) {
-            throw new IllegalStateException("查询教师最近课程口径失败：" + teacherId, e);
-        }
-    }
+            "INSERT INTO course (code, name, term_code, teacher_id) VALUES (?, ?, ?, ?)";
 
     /**
      * @return 新课程的自增 id
      */
-    public long insertCourse(Connection conn, String code, String name, long teacherId,
-                             BigDecimal max, int decimals, BigDecimal pass) {
+    public long insertCourse(Connection conn, String code, String name, String termCode, long teacherId) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_COURSE,
                 Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, code);
             ps.setString(2, name);
-            ps.setLong(3, teacherId);
-            ps.setBigDecimal(4, max);
-            ps.setInt(5, decimals);
-            ps.setBigDecimal(6, pass);
+            ps.setString(3, termCode);
+            ps.setLong(4, teacherId);
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 return keys.next() ? keys.getLong(1) : 0L;
@@ -617,25 +603,13 @@ public class CourseDao {
 
     /* --------------------------------------------------- 改名与删除 */
 
-    /** 该代码是否被别的课程占用；改自己名称时传自己的 id，不会误判 */
-    public boolean codeTakenByOther(Connection conn, String code, long exceptId) {
-        try (PreparedStatement ps = conn.prepareStatement(SQL_CODE_TAKEN_BY_OTHER)) {
-            ps.setString(1, code);
-            ps.setLong(2, exceptId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() && rs.getInt("n") > 0;
-            }
-        } catch (SQLException e) {
-            throw new IllegalStateException("查询课程代码是否占用失败：" + code, e);
-        }
-    }
-
-    public int updateCourse(Connection conn, long courseId, long teacherId, String code, String name) {
+    public int updateCourse(Connection conn, long courseId, long teacherId, String code, String name, String termCode) {
         try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_COURSE)) {
             ps.setString(1, code);
             ps.setString(2, name);
-            ps.setLong(3, courseId);
-            ps.setLong(4, teacherId);
+            ps.setString(3, termCode);
+            ps.setLong(4, courseId);
+            ps.setLong(5, teacherId);
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("修改课程失败：" + courseId, e);
@@ -837,10 +811,13 @@ public class CourseDao {
         }
     }
 
-    private Course mapCourse(ResultSet rs) throws SQLException {        Course c = new Course();
+    private Course mapCourse(ResultSet rs) throws SQLException {
+        Course c = new Course();
         c.setId(rs.getLong("id"));
         c.setCode(rs.getString("code"));
         c.setName(rs.getString("name"));
+        c.setTermCode(rs.getString("term_code"));
+        c.setUsualWeight(rs.getInt("usual_weight"));
         c.setTeacherId(rs.getLong("teacher_id"));
         c.setMaxScore(rs.getBigDecimal("max_score"));
         c.setDecimalPlaces(rs.getInt("decimal_places"));

@@ -1,8 +1,11 @@
 package com.chasetj36.gradekeeper.service;
 
 import com.chasetj36.gradekeeper.common.ApiException;
+import com.chasetj36.gradekeeper.dao.MyDao;
 import com.chasetj36.gradekeeper.db.DBUtil;
+import com.chasetj36.gradekeeper.model.Role;
 import com.chasetj36.gradekeeper.model.SessionUser;
+import com.chasetj36.gradekeeper.model.StudentPublication;
 import java.sql.*;
 import java.util.*;
 import static com.chasetj36.gradekeeper.service.CommunicationService.query;
@@ -118,18 +121,24 @@ public class StudentExtensionService {
             }
             String status="approve".equals(f.decision)?"approved":"rejected";
             execute(c,"UPDATE profile_request SET status=?,reply=?,processed_at=NOW() WHERE id=?",status,reply,id);
-            CommunicationService.notify(c,studentId,"资料纠错申请已处理",FIELDS.get(field)+"纠错申请已"+("approved".equals(status)?"批准":"驳回")+"，请查看处理说明","profile");
+            CommunicationService.notify(c,studentId,"资料纠错申请已处理",FIELDS.get(field)+"纠错申请已"+("approved".equals(status)?"批准":"驳回")+"，请查看处理说明","profile",id);
             return Map.of("status",status);
         });
     }
-    public List<Map<String,Object>> publications(SessionUser u,long courseId) {
-        student(u);
-        return tx(c->{
-            if(query(c,"SELECT id FROM course_member WHERE student_id=? AND course_id=?",u.getAccountId(),courseId).isEmpty())
-                throw ApiException.forbidden("只能查看本人已加入课程的公布记录");
-            return query(c,"SELECT id,score,decimal_places AS decimalPlaces,note,source,teacher_name AS teacherName,"
-                + "DATE_FORMAT(published_at,'%Y-%m-%d %H:%i:%s') AS publishedAt "
-                + "FROM grade_publication WHERE student_id=? AND course_id=? ORDER BY id DESC",u.getAccountId(),courseId);
+    public List<StudentPublication> publications(SessionUser u, long courseId) {
+        return publications(u, courseId, null);
+    }
+
+    public List<StudentPublication> publications(SessionUser u, long courseId, Long publicationId) {
+        if (u.getRole() != Role.STUDENT) {
+            throw ApiException.forbidden("仅学生可使用此功能");
+        }
+        return tx(c -> {
+            var history = MyDao.listPublications(c, u.getAccountId(), courseId);
+            if (publicationId != null && history.stream().noneMatch(record -> record.id() == publicationId)) {
+                throw ApiException.notFound("该公布记录已失效或无权查看");
+            }
+            return history;
         });
     }
     public static void recordPublication(Connection c,long sheetId,String rawNote) throws SQLException {
@@ -139,8 +148,8 @@ public class StudentExtensionService {
         if(((Number)changed.get(0).get("count")).longValue()>0&&note.isEmpty())
             throw ApiException.badRequest("重新公布涉及改分，请填写面向学生的更正说明");
         execute(c,"INSERT INTO grade_publication(sheet_id,course_id,student_id,sheet_version,course_label,teacher_name,"
-            + "score,decimal_places,note,source,published_at) "
-            + "SELECT gs.id,c.id,g.student_id,gs.version,CONCAT(c.code,' · ',c.name),a.display_name,g.score,"
+            + "score,usual_score,exam_score,usual_weight,component_detail,decimal_places,note,source,published_at) "
+            + "SELECT gs.id,c.id,g.student_id,gs.version,CONCAT(c.code,' · ',c.name),a.display_name,g.score,g.usual_score,g.exam_score,g.usual_weight,g.component_detail,"
             + "GREATEST(c.decimal_places,CASE WHEN MOD(g.score,1)=0 THEN 0 WHEN MOD(g.score*10,1)=0 THEN 1 ELSE 2 END),"
             + "?,'confirmed',gs.confirmed_at FROM grade g JOIN grade_sheet gs ON gs.id=g.sheet_id "
             + "JOIN course c ON c.id=gs.course_id JOIN account a ON a.id=c.teacher_id WHERE gs.id=? AND g.score IS NOT NULL",note,sheetId);

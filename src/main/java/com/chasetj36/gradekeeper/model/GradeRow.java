@@ -19,6 +19,17 @@ public class GradeRow {
 
     /** 分数，null 表示未录入 */
     private BigDecimal score;
+    private GradeComponents components;
+    private String examSource;
+    private BigDecimal examScore;
+
+    public String getExamSource() { return examSource; }
+    public void setExamSource(String value) { examSource = value; }
+    public BigDecimal getExamScore() { return examScore; }
+    public void setExamScore(BigDecimal value) { examScore = value; }
+
+    public GradeComponents getComponents() { return components; }
+    public void setComponents(GradeComponents components) { this.components = components; }
 
     public long getStudentId() {
         return studentId;

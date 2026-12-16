@@ -11,6 +11,7 @@ import com.chasetj36.gradekeeper.model.CourseCreate;
 import com.chasetj36.gradekeeper.model.CourseMembersForm;
 import com.chasetj36.gradekeeper.model.CourseSettings;
 import com.chasetj36.gradekeeper.model.DashboardRow;
+import com.chasetj36.gradekeeper.model.GradeComponents;
 import com.chasetj36.gradekeeper.model.MemberJoinResult;
 import com.chasetj36.gradekeeper.model.StudentBrief;
 import com.chasetj36.gradekeeper.model.StudentSearchHit;
@@ -24,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -62,6 +64,7 @@ public class CourseService {
     private final StudentDao studentDao = new StudentDao();
 
     /** 课程代码规则：2-20 位大写字母、数字或连字符（BR03） */
+    private static final Pattern TERM_PATTERN = Pattern.compile("([1-9][0-9]{3})-([1-9][0-9]{3})-[12]");
     private static final Pattern CODE_PATTERN = Pattern.compile("^[A-Z0-9-]{2,20}$");
 
     /** 表里 name 是 VARCHAR(100)，超长会被 MySQL 拒掉并抛一个看不懂的异常 */
@@ -75,16 +78,10 @@ public class CourseService {
      */
     private static final int SEARCH_LIMIT = 20;
 
-    /** 教师名下还没有任何课程时，新建课程用的口径，与库默认值一致 */
-    private static final BigDecimal DEFAULT_MAX = new BigDecimal("100.00");
-    private static final int DEFAULT_DECIMALS = 1;
-    private static final BigDecimal DEFAULT_PASS = new BigDecimal("60.00");
-
     /**
      * 新建课程（原型 S12）。
      *
-     * <p>只收代码与名称两项：归属教师取自登录态，录分口径沿用本人最近一门课，
-     * 这样建完课列表页的「录分设置」仍然是一致的，不会一建课就冒出"各门不一致"。
+     * <p>课程代码在同一学期内唯一；归属教师取自登录态，录分口径使用全局默认值。
      *
      * <p>代码不做大小写自动转换。转成大写看着省事，但用户填的是 java-web、
      * 存进去变成 JAVA-WEB，之后按原来的记忆去搜就搜不到——宁可退回一步让他改。
@@ -96,41 +93,20 @@ public class CourseService {
 
         String code = checkCode(form.getCode());
         String name = checkName(form.getName());
+        String termCode = form.getTermCode() == null ? "" : checkTermCode(form.getTermCode());
 
         try (Connection conn = connections.open()) {
-            if (dao.codeTaken(conn, code)) {
-                throw ApiException.conflict("COURSE_CODE_TAKEN",
-                        "该课程代码已被占用，请更换一个（BR03）");
-            }
-
-            Course last = dao.latestSettingsOf(conn, teacherId);
-            BigDecimal max = last == null ? DEFAULT_MAX : last.getMaxScore();
-            int decimals = last == null ? DEFAULT_DECIMALS : last.getDecimalPlaces();
-            BigDecimal pass = last == null ? DEFAULT_PASS : last.getPassScore();
-
-            long id;
-            try {
-                id = dao.insertCourse(conn, code, name, teacherId, max, decimals, pass);
-            } catch (IllegalStateException e) {
-                // 上面的检查与写入之间有个窗口：两个人同时建同一个代码时，
-                // 谁先查都查不到，最后靠 uk_course_code 兜底，这里把它翻成人话
-                if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
-                    throw ApiException.conflict("COURSE_CODE_TAKEN",
-                            "该课程代码已被占用，请更换一个（BR03）");
-                }
-                throw e;
-            }
-            return dao.findById(id);
+            long id = dao.insertCourse(conn, code, name, termCode, teacherId);
+            return dao.findById(conn, id);
+        } catch (IllegalStateException e) {
+            throw courseWriteError(e);
         } catch (SQLException e) {
             throw new IllegalStateException("新建课程失败：" + code, e);
         }
     }
 
     /**
-     * 修正课程代码或名称（S14）。
-     *
-     * <p>只有代码与名称两项可改：归属教师在建课时定死，口径由「录分设置」统一管，
-     * 三者各有自己的入口，不挤在同一个弹窗里。
+     * 修正课程代码、名称或学期（S14）。
      *
      * <p>已有成员与已确认的成绩单都不受改名影响——成绩单里存的是 course_id，
      * 代码和名称只是课程自己的标签，改标签不会动到任何一条成绩。
@@ -142,6 +118,7 @@ public class CourseService {
 
         String code = checkCode(form.getCode());
         String name = checkName(form.getName());
+        String termCode = form.getTermCode() == null ? null : checkTermCode(form.getTermCode());
 
         try (Connection conn = connections.open()) {
             Course existing = dao.findById(conn, courseId);
@@ -151,24 +128,12 @@ public class CourseService {
             if (existing.getTeacherId() != teacherId) {
                 throw ApiException.forbidden("无权修改该课程");
             }
+            requireCourseOpen(existing);
 
-            // 代码没动就不必查重：否则改名称时，自己的旧代码会把自己拦下来
-            if (!code.equals(existing.getCode()) && dao.codeTakenByOther(conn, code, courseId)) {
-                throw ApiException.conflict("COURSE_CODE_TAKEN",
-                        "该课程代码已被占用，请更换一个（BR03）");
-            }
-
-            try {
-                dao.updateCourse(conn, courseId, teacherId, code, name);
-            } catch (IllegalStateException e) {
-                if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
-                    // 查重与写入之间被人抢注同一个代码，靠 uk_course_code 兜底
-                    throw ApiException.conflict("COURSE_CODE_TAKEN",
-                            "该课程代码已被占用，请更换一个（BR03）");
-                }
-                throw e;
-            }
+            dao.updateCourse(conn, courseId, teacherId, code, name, termCode);
             return dao.findById(conn, courseId);
+        } catch (IllegalStateException e) {
+            throw courseWriteError(e);
         } catch (SQLException e) {
             throw new IllegalStateException("修改课程失败：" + courseId, e);
         }
@@ -192,6 +157,7 @@ public class CourseService {
             if (existing.getTeacherId() != teacherId) {
                 throw ApiException.forbidden("无权删除该课程");
             }
+            requireCourseOpen(existing);
 
             int members = dao.countMembers(conn, courseId);
             if (members > 0) {
@@ -278,6 +244,7 @@ public class CourseService {
             if (course.getTeacherId() != teacherId) {
                 throw ApiException.forbidden("无权修改该课程");
             }
+            requireCourseOpen(course);
 
             Set<Long> existing = dao.memberStudentIds(conn, courseId);
             List<MemberJoinResult> results = new ArrayList<>();
@@ -375,6 +342,7 @@ public class CourseService {
             if (course.getTeacherId() != teacherId) {
                 throw ApiException.forbidden("无权修改该课程");
             }
+            requireCourseOpen(course);
 
             StudentBrief student = studentDao.findBriefById(conn, studentId);
             if (student == null) {
@@ -445,6 +413,7 @@ public class CourseService {
             if (course.getTeacherId() != teacherId) {
                 throw ApiException.forbidden("无权修改该课程");
             }
+            requireCourseOpen(course);
 
             Long snapshot = dao.memberSnapshot(conn, courseId, studentId);
             if (snapshot == null) {
@@ -559,6 +528,7 @@ public class CourseService {
                 item.put("id", row.getCourseId());
                 item.put("code", row.getCode());
                 item.put("name", row.getName());
+                item.put("termCode", row.getTermCode());
                 item.put("memberCount", 0);
                 item.put("enteredCount", 0);
                 item.put("failedCount", 0);
@@ -655,6 +625,25 @@ public class CourseService {
         return code;
     }
 
+    private static RuntimeException courseWriteError(IllegalStateException error) {
+        if (error.getCause() instanceof SQLIntegrityConstraintViolationException sql && sql.getErrorCode() == 1062) {
+            return ApiException.conflict("COURSE_CODE_TAKEN", "该学期已有相同课程代码，请核对课程代码或学期");
+        }
+        return error;
+    }
+
+    private static String checkTermCode(String raw) {
+        String code = raw.trim();
+        if (code.isEmpty()) {
+            return "";
+        }
+        var match = TERM_PATTERN.matcher(code);
+        if (!match.matches() || Integer.parseInt(match.group(2)) != Integer.parseInt(match.group(1)) + 1) {
+            throw ApiException.badRequest("请填写有效学期，例如 2026-2027-1");
+        }
+        return code;
+    }
+
     private static String checkName(String raw) {
         String name = raw == null ? "" : raw.trim();
         if (name.isEmpty()) {
@@ -716,14 +705,11 @@ public class CourseService {
         }
 
         return inTransaction(conn -> {
-            List<Course> mine = dao.settingsOfTeacher(conn, teacherId);
-            if (courseId != null) {
-                mine.removeIf(c -> c.getId() != courseId.longValue());
-                if (mine.isEmpty()) {
+            List<Course> mine = dao.settingsOfTeacher(conn, teacherId, courseId);
+            if (mine.isEmpty()) {
+                if (courseId != null) {
                     throw ApiException.notFound("课程不存在或不属于当前教师");
                 }
-            }
-            if (mine.isEmpty()) {
                 throw ApiException.badRequest("您还没有课程，没有可设置的录分口径");
             }
 
@@ -747,7 +733,8 @@ public class CourseService {
                     continue;
                 }
                 updated += dao.updateSettings(conn, c.getId(), teacherId, max, decimals, pass);
-                for (Long classId : dao.classIdsOf(conn, c.getId())) {
+                List<Long> groups = dao.classIdsOf(conn, c.getId());
+                for (Long classId : groups.isEmpty() ? List.of(0L) : groups) {
                     dao.logSetting(conn, c.getId(), classId, batchId, teacherId, oldValue, newValue);
                 }
             }
@@ -760,6 +747,50 @@ public class CourseService {
             result.put("batchId", batchId);
             return result;
         });
+    }
+
+    public List<GradeComponents.Weight> setComponentScheme(long teacherId, long courseId, GradeComponents.SchemeChange change) {
+        if (change == null || change.parts() == null) throw ApiException.badRequest("请选择分项方案");
+        var scheme = normalizeScheme(change.parts());
+        return inTransaction(conn -> {
+            Course course = dao.findById(conn, courseId);
+            if (course == null) throw ApiException.notFound("课程不存在");
+            if (course.getTeacherId() != teacherId) throw ApiException.forbidden("无权修改该课程的分项方案");
+            requireCourseOpen(course);
+            if (!Objects.equals(course.getComponentScheme(), change.before())) {
+                throw ApiException.conflict("SCHEME_CONFLICT", "课程分项方案已更新，请刷新后再编辑。");
+            }
+            if (!Objects.equals(course.getComponentScheme(), scheme)
+                    && dao.updateComponentScheme(conn, courseId, teacherId, change.before(), scheme) == 0) {
+                throw ApiException.conflict("SCHEME_CONFLICT", "课程分项方案已更新，请刷新后再编辑。");
+            }
+            return scheme;
+        });
+    }
+
+    private void requireCourseOpen(Course course) {
+        if (course.getArchivedAt() != null) throw ApiException.conflict("COURSE_ARCHIVED", "课程已归档，请联系教务");
+    }
+
+    private static List<GradeComponents.Weight> normalizeScheme(List<GradeComponents.Weight> parts) {
+        if (parts.isEmpty()) return null;
+        if (parts.size() < 2 || parts.size() > 8) throw ApiException.badRequest("请设置 2 到 8 个分项");
+        List<GradeComponents.Weight> result = new ArrayList<>();
+        Set<String> names = new LinkedHashSet<>();
+        int total = 0;
+        for (GradeComponents.Weight part : parts) {
+            String name = part == null || part.name() == null ? "" : part.name().strip();
+            if (name.isEmpty() || name.length() > 20 || name.chars().anyMatch(Character::isISOControl)
+                    || !names.add(name)) {
+                throw ApiException.badRequest("分项名称须为 1 到 20 个字符，同一方案不可重名");
+            }
+            Integer weight = part.weight();
+            if (weight == null || weight < 0 || weight > 100) throw ApiException.badRequest("权重须为 0 到 100 的整数");
+            total += weight;
+            result.add(new GradeComponents.Weight(name, weight));
+        }
+        if (total != 100) throw ApiException.badRequest("各分项权重之和须为 100%");
+        return List.copyOf(result);
     }
 
     /** 留痕用的可读串，如「上限100·小数1位·及格60」；字段是 VARCHAR(50)，够放 */

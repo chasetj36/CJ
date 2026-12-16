@@ -1,0 +1,166 @@
+{
+  "browser": "Chromium 131.0.6778.33",
+  "warSha256": "586beb394efe3586bb20e6bbf94c7af85dd3a8effccd0937d9f9a31f41dc42c8",
+  "tomcat": "Apache Tomcat/9.0.123",
+  "java": "openjdk 17.0.20.1 2026-08-18",
+  "checks": [
+    "同一任课教师的两个独立会话打开同一成绩单。A 将学生甲从 72 改为 86.5，暂存 HTTP 200",
+    "B 暂存返回 HTTP 409 VERSION_CONFLICT。页面保留乙的 91.5，数据库的成绩、版本、变更日志和正式公布记录均与 A 暂存成功后相同",
+    "B 从冲突提示读取最新版，核对保留 A 的成绩后重新输入乙的 91.5。暂存 HTTP 200，刷新后两条分数均在",
+    "恢复后首次公布成功，成绩单锁定，数据库仅有一次确认操作和两条本人公布记录",
+    "两位学生退出重登，各自看到 86.5 或 91.5 和唯一一条正式公布记录，冲突拒绝的提交没有生成额外版本"
+  ],
+  "snapshots": {
+    "empty": "mysql|8.4.9\r\ncounts|0|0|0|0|0",
+    "before": "mysql|8.4.9\r\ncounts|1|2|1|2|0\r\ncourse|1|COMP-QA-CONFLICT|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nsheet|1|1|11|draft|1|0\r\ngrade|1|101|72.00|NULL\r\ngrade|1|102|65.00|NULL\r\nlog|1|stage|101|NULL|72.00\r\nlog|2|stage|102|NULL|65.00",
+    "afterA": "mysql|8.4.9\r\ncounts|1|2|1|2|0\r\ncourse|1|COMP-QA-CONFLICT|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nsheet|1|1|11|draft|2|0\r\ngrade|1|101|86.50|NULL\r\ngrade|1|102|65.00|NULL\r\nlog|1|stage|101|NULL|72.00\r\nlog|2|stage|102|NULL|65.00\r\nlog|3|update|101|72.00|86.50",
+    "afterReject": "mysql|8.4.9\r\ncounts|1|2|1|2|0\r\ncourse|1|COMP-QA-CONFLICT|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nsheet|1|1|11|draft|2|0\r\ngrade|1|101|86.50|NULL\r\ngrade|1|102|65.00|NULL\r\nlog|1|stage|101|NULL|72.00\r\nlog|2|stage|102|NULL|65.00\r\nlog|3|update|101|72.00|86.50",
+    "afterRecovery": "mysql|8.4.9\r\ncounts|1|2|1|2|0\r\ncourse|1|COMP-QA-CONFLICT|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nsheet|1|1|11|draft|3|0\r\ngrade|1|101|86.50|NULL\r\ngrade|1|102|91.50|NULL\r\nlog|1|stage|101|NULL|72.00\r\nlog|2|stage|102|NULL|65.00\r\nlog|3|update|101|72.00|86.50\r\nlog|4|update|102|65.00|91.50",
+    "published": "mysql|8.4.9\r\ncounts|1|2|1|2|2\r\ncourse|1|COMP-QA-CONFLICT|2026-2027-1|1\r\nmember|1|101|11\r\nmember|1|102|11\r\nsheet|1|1|11|confirmed|4|1\r\ngrade|1|101|86.50|86.50\r\ngrade|1|102|91.50|91.50\r\npublication|1|101|1|86.50|暂存冲突恢复后的首次公布验收\r\npublication|1|102|2|91.50|暂存冲突恢复后的首次公布验收\r\nlog|1|stage|101|NULL|72.00\r\nlog|2|stage|102|NULL|65.00\r\nlog|3|update|101|72.00|86.50\r\nlog|4|update|102|65.00|91.50\r\nlog|5|confirm|0|draft|confirmed"
+  },
+  "requests": {
+    "a": {
+      "status": 200,
+      "request": {
+        "version": 1,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "86.5"
+          },
+          {
+            "studentId": 102,
+            "score": "65"
+          }
+        ]
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": {
+          "sheetId": 1,
+          "status": "draft",
+          "confirmedAt": null,
+          "version": 2,
+          "memberCount": 2,
+          "enteredCount": 2,
+          "rows": [
+            {
+              "studentId": 101,
+              "studentNo": "QA101",
+              "displayName": "验收学生甲",
+              "score": 86.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            },
+            {
+              "studentId": 102,
+              "studentNo": "QA102",
+              "displayName": "验收学生乙",
+              "score": 65,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            }
+          ],
+          "usualWeight": 40
+        }
+      }
+    },
+    "bRejected": {
+      "status": 409,
+      "request": {
+        "version": 1,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "72"
+          },
+          {
+            "studentId": 102,
+            "score": "91.5"
+          }
+        ]
+      },
+      "response": {
+        "success": false,
+        "code": "VERSION_CONFLICT",
+        "message": "本成绩单已被其他窗口更新，为避免覆盖他人已保存的结果，本次操作被拒绝",
+        "data": null
+      }
+    },
+    "bRecovered": {
+      "status": 200,
+      "request": {
+        "version": 2,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "86.5"
+          },
+          {
+            "studentId": 102,
+            "score": "91.5"
+          }
+        ]
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": {
+          "sheetId": 1,
+          "status": "draft",
+          "confirmedAt": null,
+          "version": 3,
+          "memberCount": 2,
+          "enteredCount": 2,
+          "rows": [
+            {
+              "studentId": 101,
+              "studentNo": "QA101",
+              "displayName": "验收学生甲",
+              "score": 86.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            },
+            {
+              "studentId": 102,
+              "studentNo": "QA102",
+              "displayName": "验收学生乙",
+              "score": 91.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            }
+          ],
+          "usualWeight": 40
+        }
+      }
+    }
+  },
+  "verified": [
+    {
+      "studentId": 101,
+      "score": "86.5",
+      "publication": 1
+    },
+    {
+      "studentId": 102,
+      "score": "91.5",
+      "publication": 2
+    }
+  ],
+  "courseId": "1",
+  "sheetId": 1,
+  "mysql": "8.4.9",
+  "versions": {
+    "before": 1,
+    "savedA": 2,
+    "recovered": 3,
+    "confirmed": 4
+  }
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教务工作台 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-role="registrar" data-nav="registrar">
+<div class="shell">
+  <div class="main">
+    <header class="page-head">
+      <div><h1 class="page-title">教务工作台</h1><p class="page-sub">查看管理范围内的成绩提交进度和更正申请</p></div>
+      <button type="button" class="btn btn-ghost" id="registrarRefresh">刷新</button>
+    </header>
+    <section class="card">
+      <div class="card-head">
+        <div class="card-actions" id="registrarViews" aria-label="教务事项">
+          <button type="button" class="btn btn-primary btn-sm" data-view="courses" aria-pressed="true">课程进度</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-view="corrections" aria-pressed="false">待审批更正</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-view="history" aria-pressed="false">审批历史</button>
+        </div>
+        <select class="input" id="registrarTerm" aria-label="学期"><option value="all">全部学期</option></select>
+      </div>
+      <p role="status" class="save-status" id="registrarStatus"></p>
+      <div id="registrarContent"></div>
+    </section>
+  </div>
+</div>
+<dialog class="modal grade-trial-dialog" id="registrarDialog" aria-labelledby="registrarDialogTitle">
+  <h2 class="modal-title" id="registrarDialogTitle"></h2>
+  <div id="registrarDialogBody"></div>
+  <p role="status" class="save-status" id="registrarDialogStatus"></p>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" id="registrarDialogCancel" type="button">取消</button>
+    <button class="btn btn-ghost" id="registrarDialogReject" type="button" hidden>驳回</button>
+    <button class="btn btn-primary" id="registrarDialogSave" type="button">保存</button>
+  </div>
+</dialog>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/academic-term.js"></script>
+<script src="assets/js/grade-exams.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/registrar.js"></script>
+</body>
+</html>

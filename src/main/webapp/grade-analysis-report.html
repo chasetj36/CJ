@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程成绩分析报告 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/grade-report.css">
+<link rel="stylesheet" href="assets/css/grade-analysis-report.css">
+<script defer src="assets/js/api.js"></script>
+<script defer src="assets/js/academic-term.js"></script>
+<script defer src="assets/js/grade-analysis.js"></script>
+<script defer src="assets/js/grade-analysis-report.js"></script>
+</head>
+<body>
+<main class="report analysis-report">
+  <nav class="report-actions" aria-label="报告操作">
+    <a id="backToWorkspace" href="courses.html">返回课程工作台</a>
+    <button id="printReport" type="button" hidden>打印 / 保存为 PDF</button>
+  </nav>
+  <header class="report-header">
+    <p>绩枢 · 教师端</p>
+    <h1>课程成绩分析报告</h1>
+  </header>
+  <p id="reportStatus" role="status">正在读取已确认成绩…</p>
+  <button id="retryReport" type="button" hidden>重新读取</button>
+  <div id="reportContent" hidden>
+    <dl class="report-identity">
+      <div><dt>课程</dt><dd id="reportCourse"></dd></div>
+      <div><dt>学期</dt><dd id="reportTerm"></dd></div>
+      <div><dt>任课教师</dt><dd id="reportTeacher"></dd></div>
+      <div><dt>统计范围</dt><dd id="reportScope"></dd></div>
+    </dl>
+    <p class="report-note" id="reportPolicy"></p>
+    <p class="report-note" id="reportNotice" hidden></p>
+    <dl class="report-metrics" id="reportMetrics" aria-label="统计结果"></dl>
+    <table class="analysis-report-table">
+      <caption>分数分布（按占满分的比例）</caption>
+      <thead><tr><th scope="col">分数段</th><th scope="col">人数</th><th scope="col">占比</th></tr></thead>
+      <tbody id="reportBands"></tbody>
+    </table>
+    <table class="analysis-report-table report-class-table" id="reportClasses" hidden>
+      <caption>班级对比</caption>
+      <thead><tr>
+        <th scope="col">班级</th><th scope="col">统计人数</th><th scope="col">平均分</th>
+        <th scope="col">及格人数</th><th scope="col">及格率</th>
+      </tr></thead>
+      <tbody id="reportClassRows"></tbody>
+      <tfoot id="reportClassTotal"></tfoot>
+    </table>
+    <footer class="report-footer"><span id="reportTime"></span></footer>
+  </div>
+</main>
+</body>
+</html>

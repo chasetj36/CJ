@@ -5,6 +5,9 @@ import com.zaxxer.hikari.HikariDataSource;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -71,6 +74,15 @@ public final class DBUtil {
             props.load(in);
         } catch (IOException e) {
             throw new IllegalStateException("读取 db.properties 失败", e);
+        }
+
+        Path localConfig = Path.of(System.getProperty("user.home"), ".gradekeeper", "db.properties");
+        try (InputStream in = Files.newInputStream(localConfig)) {
+            props.load(in);
+        } catch (NoSuchFileException ignored) {
+            // The bundled defaults are enough for environments without an override.
+        } catch (IOException e) {
+            throw new IllegalStateException("读取本机数据库配置失败：" + localConfig, e);
         }
 
         HikariConfig config = new HikariConfig();

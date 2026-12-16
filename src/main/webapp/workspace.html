@@ -14,83 +14,111 @@
     <div class="course-bar">
       <span class="code-tag" id="courseCode"></span>
       <span class="course-bar-name" id="courseName">正在读取…</span>
-      <a class="course-switch" href="courses.html" title="回到课程列表再选另一门课">
-        切换课程
-        <svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
-      </a>
-      <span class="course-bar-right"><a href="courses.html">返回我的课程</a></span>
+      <span class="code-tag" id="courseTerm" hidden></span>
+      <span class="code-tag" id="courseEntryState" hidden></span>
+      <button class="btn btn-ghost btn-sm workspace-course-switch" id="workspaceCourseSwitch" type="button" aria-haspopup="dialog">
+        切换课程 <span aria-hidden="true">▾</span>
+      </button>
+      <span class="course-bar-right course-report-actions">
+        <button class="btn btn-ghost btn-sm" id="openGradeScheme" type="button" aria-haspopup="dialog" hidden>分项设置</button>
+        <button class="btn btn-ghost btn-sm" id="openGradeAnalysis" type="button" aria-haspopup="dialog" hidden>成绩分析</button>
+        <button class="btn btn-ghost btn-sm" id="openClassReport" type="button" aria-haspopup="dialog" hidden>导出 PDF</button>
+        <a href="courses.html">返回我的课程</a>
+      </span>
     </div>
 
-    <div class="cols" id="wsBody">
+    <div class="cols workspace-layout" id="wsBody">
 
-      <section class="card">
+      <section class="card workspace-classes" aria-labelledby="workspaceClassTitle">
         <div class="card-head">
-          <div>
-            <h2 class="card-title">课程成员</h2>
-            <p class="card-sub">按加入课程时的班级分组</p>
-          </div>
-          <div class="card-actions">
-            <button class="btn btn-ghost btn-sm" id="btnAddOne" type="button">单独加入</button>
-            <button class="btn btn-primary btn-sm" id="btnAddBatch" type="button">按班批量加入</button>
-          </div>
+          <h2 class="card-title" id="workspaceClassTitle">教学班</h2>
+          <span class="card-sub" id="groupLabel"></span>
         </div>
-
-        <p class="group-label" id="groupLabel"></p>
-        <div id="memberList"></div>
-        <div class="hint-box" style="margin-top:16px">
-          学生后来转到其他班级，仍留在加入时的分组，不随当前班级移动；<br>
-          批量加入之后该班又新增的学生，不会自动进入本课程。
-        </div>
-
-        <div class="note">
-          移除成员需先解除成绩关联；向已确认分组加入成员会被拒绝。
+        <button class="btn btn-ghost btn-sm workspace-batch" id="btnAddBatch" type="button" data-workspace-add-member aria-describedby="workspaceBatchArchiveHint" disabled>按班批量加入</button>
+        <p class="card-sub workspace-archive-hint" id="workspaceBatchArchiveHint" data-workspace-archive-hint hidden></p>
+        <div class="group-tabs workspace-class-list" id="groupTabs" role="group" aria-label="选择教学班"></div>
+        <div class="workspace-class-picker" id="workspaceClassPicker" hidden>
+          <select class="input" id="workspaceClassSelect" aria-label="选择教学班"></select>
         </div>
       </section>
 
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title"><span id="sheetTitle">软工2501班 成绩单</span></h2>
-            <p class="card-sub">按加入时的班级分组；确认只锁本班，不影响其他班</p>
+      <section class="card workspace-detail" aria-labelledby="sheetTitle">
+        <header class="workspace-sheet-head">
+          <div class="workspace-sheet-heading">
+            <h2 class="card-title" id="sheetTitle">成绩单</h2>
+            <div class="card-actions" id="sheetStatus"></div>
           </div>
-          <div class="card-actions" id="sheetStatus"></div>
+          <p class="card-sub" id="sheetContext"></p>
+        </header>
+
+        <div class="workspace-views" role="group" aria-label="工作台视图">
+          <button class="workspace-view" id="workspaceShowGrades" type="button" aria-pressed="true" aria-controls="workspaceGrades">成绩录入</button>
+          <button class="workspace-view" id="workspaceShowMembers" type="button" aria-pressed="false" aria-controls="workspaceMembers">成员管理</button>
         </div>
 
-        <div class="group-tabs" id="groupTabs" hidden></div>
-
-        <div class="grade-toolbar">
-          <div class="search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-            <input id="gradeSearch" placeholder="搜索学号或姓名">
+        <div class="workspace-grade-pane" id="workspaceGrades">
+          <section class="m-box m-info workspace-conflict-inputs" id="workspaceConflictInputs" aria-labelledby="workspaceConflictTitle" hidden>
+            <div class="card-head">
+              <h3 class="card-title" id="workspaceConflictTitle" tabindex="-1">暂存冲突前的输入</h3>
+              <button class="btn btn-ghost btn-sm" id="dismissWorkspaceConflict" type="button">关闭清单</button>
+            </div>
+            <p>核对最新成绩后，可将需要保留的分数手动补录到下方成绩单。</p>
+            <div id="workspaceConflictTable"></div>
+          </section>
+          <div class="grade-toolbar">
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
+              <input id="gradeSearch" placeholder="搜索姓名或学号" aria-label="搜索姓名或学号">
+            </div>
+            <select class="input grade-mode" id="workspaceGradeFilter" aria-label="成绩筛选">
+              <option value="all">全部学生</option>
+              <option value="missing">未录入</option>
+              <option value="failed">低于及格线</option>
+            </select>
+            <button class="btn btn-ghost" id="btnGradeImport" type="button" aria-haspopup="dialog" disabled>批量导入</button>
+            <button class="btn btn-ghost" id="btnGradeTrial" type="button" aria-haspopup="dialog" disabled>分项试算</button>
           </div>
-          <button class="btn btn-ghost" id="btnSave" type="button">暂存</button>
-          <button class="btn btn-primary" id="btnConfirm" type="button">最终确认</button>
+
+          <table class="table grade-table">
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="ascending"><button class="grade-sort" type="button" data-grade-sort="no">学号</button></th>
+                <th scope="col"><button class="grade-sort" type="button" data-grade-sort="name">姓名</button></th>
+                <th scope="col"><button class="grade-sort" type="button" data-grade-sort="score"><span id="scoreHead">总评</span></button></th>
+                <th scope="col">录入状态</th>
+              </tr>
+            </thead>
+            <tbody id="gradeRows"></tbody>
+          </table>
+
+          <div class="t-foot">
+            <span id="gradeTotal"></span>
+          </div>
+
+          <footer class="workspace-save-bar">
+            <div class="workspace-save-feedback">
+              <button class="workspace-missing-link" id="workspaceMissing" type="button" hidden></button>
+              <p class="save-status" id="workspaceSaveStatus" role="status"></p>
+            </div>
+            <div class="workspace-save-actions">
+              <span class="workspace-confirm-hint" id="workspaceConfirmHint" hidden>补齐必填成绩后可提交</span>
+              <button class="btn btn-ghost" id="btnSave" type="button" disabled>暂存</button>
+              <button class="btn btn-primary" id="btnConfirm" type="button" aria-describedby="workspaceConfirmHint" disabled>最终确认</button>
+            </div>
+          </footer>
         </div>
 
-        <table class="table grade-table">
-          <thead>
-            <tr>
-              <th style="width:30%">学号</th>
-              <th style="width:24%">姓名</th>
-              <th id="scoreHead">分数（0—100，最多一位小数）</th>
-            </tr>
-          </thead>
-          <tbody id="gradeRows"></tbody>
-        </table>
-
-        <div class="t-foot">
-          <span id="gradeTotal"></span>
-
-        </div>
-
-        <div class="hint-box" style="margin-top:12px">
-          未录入显示文字「未录入」，不是空白也不是 0；已保存的 0 分显示 0。<br>
-          暂存按成绩单整笔保存；本次填写全部合法才保存，任一条不合法，<br>
-          整笔拒绝并指明是哪名学生、什么原因，不保存其中任何一部分。
-        </div>
-
-        <div class="note">
-          学生后来转了班，仍留在加入时的班级分组里；成绩单未锁定时可继续编辑。
+        <div class="workspace-member-pane" id="workspaceMembers" hidden>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">本班成员</h3>
+              <p class="card-sub">按加入课程时的班级分组</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnAddOne" type="button" data-workspace-add-member aria-describedby="workspaceOneArchiveHint" disabled>单独加入</button>
+          </div>
+          <p class="card-sub" id="workspaceOneArchiveHint" data-workspace-archive-hint hidden></p>
+          <div id="memberList"></div>
+          <p class="note">移除成员需先解除成绩关联；成绩单确认后，需先解锁才能调整本班成员。</p>
         </div>
       </section>
 
@@ -108,9 +136,10 @@
       <h2 class="we-title">本课程还没有学生</h2>
       <p class="we-sub">加入学生后，将按加入时的班级分组成绩单，开始登记与公布成绩。</p>
       <div class="we-actions">
-        <button class="btn btn-primary" type="button" data-empty-add="batch">按班批量加入</button>
-        <button class="btn btn-ghost" type="button" data-empty-add="one">单独加入</button>
+        <button class="btn btn-primary" type="button" data-empty-add="batch" data-workspace-add-member aria-describedby="workspaceEmptyArchiveHint" disabled>按班批量加入</button>
+        <button class="btn btn-ghost" type="button" data-empty-add="one" data-workspace-add-member aria-describedby="workspaceEmptyArchiveHint" disabled>单独加入</button>
       </div>
+      <p class="we-note" id="workspaceEmptyArchiveHint" data-workspace-archive-hint hidden></p>
       <p class="we-note">批量加入之后该班又新增的学生，不会自动进入本课程。</p>
     </section>
 
@@ -135,8 +164,204 @@
   </div>
 </div>
 
+<dialog class="modal sheet-publications" id="sheetPublicationsDialog" aria-labelledby="sheetPublicationsTitle">
+  <h2 class="modal-title" id="sheetPublicationsTitle">成绩公布记录</h2>
+  <p class="modal-sub" id="sheetPublicationsGroup"></p>
+  <div id="sheetPublicationControls" class="publication-controls" hidden>
+    <label for="sheetPublicationVersion">公布版本</label>
+    <select class="input" id="sheetPublicationVersion"></select>
+    <div class="pager">
+      <button class="btn btn-ghost btn-sm" id="sheetPublicationNewer" type="button" disabled>较新版本</button>
+      <button class="btn btn-ghost btn-sm" id="sheetPublicationOlder" type="button" disabled>较早版本</button>
+    </div>
+  </div>
+  <p id="sheetPublicationStatus" role="status"></p>
+  <div id="sheetPublicationContent" hidden>
+    <p id="sheetPublicationMeta" class="cell-sub"></p>
+    <p id="sheetPublicationNote" class="sheet-publication-note" hidden></p>
+    <div class="publication-controls publication-compare-actions" id="sheetCompareActions" hidden>
+      <button class="btn btn-ghost btn-sm" type="button" id="sheetComparePick">选作对比版本</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="sheetCompareClear" hidden>退出对比</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="sheetCompareExport" hidden>导出差异 CSV</button>
+      <span class="cell-sub" id="sheetCompareHint" role="status"></span>
+    </div>
+    <div class="table-scroll sheet-publication-scroll" role="region" id="sheetSnapshotTable" aria-label="公布成绩快照" tabindex="0">
+      <table class="table">
+        <thead><tr>
+          <th scope="col">学号</th><th scope="col">姓名</th><th scope="col">总评</th>
+          <th scope="col">平时</th><th scope="col">期末</th><th scope="col">平时 / 期末权重</th>
+          <th scope="col" id="sheetSnapshotCustomColumn" hidden>自定义分项</th>
+        </tr></thead>
+        <tbody id="sheetPublicationRows"></tbody>
+      </table>
+    </div>
+    <section id="sheetComparePanel" hidden aria-label="版本差异">
+      <p id="sheetCompareSummary" class="cell-sub" role="status"></p>
+      <div class="table-scroll sheet-publication-scroll sheet-compare-scroll" id="sheetCompareTable"
+           role="region" aria-label="成绩公布版本差异，可横向滚动" tabindex="0">
+        <table class="table">
+          <thead><tr>
+            <th scope="col">学号</th><th scope="col">姓名</th><th scope="col">变化</th><th scope="col">总评</th>
+            <th scope="col">平时</th><th scope="col">期末</th><th scope="col">平时 / 期末权重</th>
+            <th scope="col" id="sheetCompareCustomColumn" hidden>自定义分项</th>
+          </tr></thead>
+          <tbody id="sheetCompareRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" id="sheetPublicationRetry" type="button" hidden>重新读取</button>
+    <button class="btn btn-primary" id="sheetPublicationClose" type="button" autofocus>关闭</button>
+  </div>
+</dialog>
+
+<dialog class="modal grade-analysis" id="gradeAnalysisDialog" aria-labelledby="gradeAnalysisTitle">
+  <h2 class="modal-title" id="gradeAnalysisTitle">成绩分析</h2>
+  <p class="modal-sub" id="analysisCourse"></p>
+  <p class="analysis-status" id="analysisStatus" role="status"></p>
+  <div id="analysisBody" hidden>
+    <div class="analysis-views" id="analysisViews" role="group" aria-label="成绩分析视图" hidden>
+      <button class="btn btn-primary btn-sm" id="analysisShowOverview" type="button" aria-controls="analysisOverview" aria-pressed="true">成绩概览</button>
+      <button class="btn btn-ghost btn-sm" id="analysisShowComparison" type="button" aria-controls="analysisComparison" aria-pressed="false">班级对比</button>
+    </div>
+    <p class="cell-sub" id="analysisPolicy"></p>
+    <div id="analysisOverview">
+      <div class="analysis-controls">
+        <label for="analysisScope">统计范围</label>
+        <select class="input" id="analysisScope"></select>
+        <span class="cell-sub" id="analysisCoverage"></span>
+      </div>
+      <dl class="analysis-metrics" id="analysisMetrics"></dl>
+      <h3 class="card-title" id="analysisDistributionTitle">分数分布</h3>
+      <p class="cell-sub">按分数占满分的比例分段</p>
+      <ul class="analysis-bands" id="analysisBands" aria-labelledby="analysisDistributionTitle"></ul>
+    </div>
+    <div id="analysisComparison" hidden>
+      <p class="analysis-status" id="analysisComparisonEmpty" hidden>至少有两个成绩齐全的已确认班级时，可以查看对比。</p>
+      <div class="table-scroll analysis-comparison-table" id="analysisComparisonTable" tabindex="0" role="region" aria-label="已确认班级成绩对比">
+        <table class="table" aria-label="各班人数和成绩指标">
+          <thead><tr>
+            <th scope="col">班级</th>
+            <th scope="col">统计人数</th>
+            <th scope="col">平均分</th>
+            <th scope="col">及格人数</th>
+            <th scope="col">及格率</th>
+          </tr></thead>
+          <tbody id="analysisComparisonRows"></tbody>
+          <tfoot id="analysisComparisonTotal"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" type="button" id="analysisRetry" hidden>重新读取</button>
+    <a class="btn btn-ghost" id="analysisExport" target="_blank" rel="noopener" hidden>导出分析 PDF</a>
+    <button class="btn btn-primary" type="button" id="analysisClose" autofocus>关闭</button>
+  </div>
+</dialog>
+
+<dialog class="modal class-report-picker" id="classReportPicker" aria-labelledby="classReportPickerTitle">
+  <h2 class="modal-title" id="classReportPickerTitle">导出班级成绩单</h2>
+  <p class="modal-sub">选择班级，合并为一份 PDF。</p>
+  <label class="report-pick-all">
+    <input type="checkbox" id="classReportSelectAll">
+    <span>全部已确认班级</span>
+  </label>
+  <div class="pick-list" id="classReportGroups" role="group" aria-label="课程班级"></div>
+  <p class="m-foot" id="classReportSelection" role="status"></p>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" id="classReportCancel" type="button">取消</button>
+    <button class="btn btn-primary" id="classReportPreview" type="button">预览 PDF</button>
+  </div>
+</dialog>
+
+<dialog class="modal grade-trial-dialog" id="gradeSchemeDialog" aria-labelledby="gradeSchemeTitle">
+  <h2 class="modal-title" id="gradeSchemeTitle">课程分项设置</h2>
+  <p class="modal-sub" id="gradeSchemeCourse"></p>
+  <p class="m-foot">可设置 2 到 8 个分项，权重合计 100%。方案调整适用于随后录入的分项成绩。已公布成绩按当次方案留存。</p>
+  <div id="gradeSchemeRows"></div>
+  <div class="grade-trial-weights">
+    <button class="btn btn-ghost btn-sm" type="button" id="gradeSchemeAdd">添加分项</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="gradeSchemeDefault">恢复默认方案</button>
+  </div>
+  <p class="save-status" id="gradeSchemeStatus" role="status"></p>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" id="gradeSchemeCancel" type="button">取消</button>
+    <button class="btn btn-primary" id="gradeSchemeSave" type="button">保存方案</button>
+  </div>
+</dialog>
+
+<dialog class="modal grade-trial-dialog" id="gradeTrialDialog" aria-labelledby="gradeTrialTitle">
+  <h2 class="modal-title" id="gradeTrialTitle">分项成绩试算</h2>
+  <p class="modal-sub" id="gradeTrialGroup"></p>
+  <div class="grade-trial-weights" id="gradeTrialWeights">
+    <label for="gradeTrialWeight">平时权重（%）</label>
+    <input class="input" id="gradeTrialWeight" inputmode="numeric" maxlength="3" value="40">
+    <span>期末权重 <output id="gradeTrialExamWeight" for="gradeTrialWeight">60%</output></span>
+  </div>
+  <p class="m-foot" id="gradeTrialPolicy"></p>
+  <div class="table-scroll grade-trial-scroll" tabindex="0" role="region" aria-label="本班分项成绩试算">
+    <table class="table grade-trial-table">
+      <thead><tr id="gradeTrialColumns">
+        <th scope="col">学号</th><th scope="col">姓名</th>
+        <th scope="col" id="gradeTrialRecordedHead">已带入权重</th><th scope="col">当前总评</th><th scope="col" id="gradeTrialResultHead">试算总评</th>
+      </tr></thead>
+      <tbody id="gradeTrialRows"></tbody>
+    </table>
+  </div>
+  <p class="save-status" id="gradeTrialStatus" role="status"></p>
+  <label class="grade-trial-replace" id="gradeTrialReplaceChoice" hidden>
+    <input type="checkbox" id="gradeTrialReplace"> 同时更新已有总评的分项或分数（含未暂存修改）
+  </label>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" id="gradeTrialCancel" type="button">取消</button>
+    <button class="btn btn-primary" id="gradeTrialApply" type="button" disabled>带入录分框</button>
+  </div>
+</dialog>
+
+<dialog class="modal grade-import-dialog" id="gradeImportDialog" aria-labelledby="gradeImportTitle">
+  <h2 class="modal-title" id="gradeImportTitle">批量导入成绩</h2>
+  <p class="modal-sub" id="gradeImportGroup"></p>
+  <div class="grade-import-file">
+    <button class="btn btn-ghost" id="gradeImportTemplate" type="button">下载总评 CSV 模板</button>
+    <button class="btn btn-ghost" id="gradeImportComponentTemplate" type="button">下载分项 CSV 模板</button>
+    <label for="gradeImportFile">上传已填写的 CSV</label>
+    <input id="gradeImportFile" type="file" accept=".csv,text/csv">
+  </div>
+  <p class="m-foot">总评分数留空或所有分项均留空时，保留原成绩。0 分有效。<span id="gradeImportLegacyHint">分项权重留空时使用课程默认比例 <span id="gradeImportDefaultWeight"></span>（平时 / 期末）。</span><span id="gradeImportSchemeHint" hidden>分项模板使用课程当前方案，请保留表头。</span></p>
+  <p class="save-status" id="gradeImportStatus" role="status"></p>
+  <ul class="grade-import-errors" id="gradeImportErrors" aria-label="文件错误" hidden></ul>
+  <div class="table-scroll" id="gradeImportScroll" role="region" aria-label="成绩导入预览" tabindex="0" hidden>
+    <table class="table grade-import-preview" id="gradeImportPreview">
+      <thead><tr>
+        <th scope="col">学号</th><th scope="col">姓名</th><th scope="col">原总评</th>
+        <th scope="col" data-grade-component-column hidden>平时成绩</th>
+        <th scope="col" data-grade-component-column hidden>期末成绩</th>
+        <th scope="col" data-grade-component-column hidden>平时 / 期末权重</th>
+        <th scope="col" id="gradeImportCustomColumn" hidden>分项与权重</th>
+        <th scope="col">导入总评</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" id="gradeImportCancel" type="button">取消</button>
+    <button class="btn btn-primary" id="gradeImportSave" type="button" disabled>确认并暂存</button>
+  </div>
+</dialog>
+
 <script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
+<script src="assets/js/csv-download.js"></script>
+<script src="assets/js/grade-calculation.js"></script>
+<script src="assets/js/grade-import.js"></script>
+<script src="assets/js/grade-trial.js"></script>
+<script src="assets/js/grade-scheme.js"></script>
+<script src="assets/js/sheet-publications.js"></script>
+<script src="assets/js/academic-term.js"></script>
+<script src="assets/js/grade-exams.js"></script>
+<script src="assets/js/grade-analysis.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

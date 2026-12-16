@@ -1,0 +1,38 @@
+{
+  "browser": "Chromium 131.0.6778.33",
+  "warSha256": "c90005178313d8633e82eaf7e7fd5cb333c7ed97a52b1b8ae475544b1d62777b",
+  "checks": [
+    "三种角色从正常登录页分流，教师从我的课程首次公布 72.0，成绩单锁定",
+    "首次更正待审时，学生仍显示 72.0 和一条正式记录，未收到更正公布通知",
+    "范围外教务无法查看待审批申请，直接提交审批也返回 403",
+    "教务批准第一次更正，学生查看到 88.5，历史保留 72.0，生成一条更正通知",
+    "连续第二次批准后，成绩为 91.0，保留三个正式公布版本，两个更正通知各绑定一条记录",
+    "第二次批准后，两条通知各一键定位历史分数和说明，正确学期的页顶始终是 91.0",
+    "旧通知仍打开正确单科详情，公布轨迹保持折叠",
+    "错配开课、失效版本、他人记录返回 404，未加入课程返回 403，页面只回到本人可查成绩；成绩未变学生无更正通知",
+    "第三次申请被驳回，学生仍是 91.0 和三个版本，通知与待审前一致"
+  ],
+  "newClicks": [
+    {
+      "notice": 4,
+      "version": "4",
+      "score": 88.5,
+      "top": 91,
+      "clicks": 1
+    },
+    {
+      "notice": 5,
+      "version": "7",
+      "score": 91,
+      "top": 91,
+      "clicks": 1
+    }
+  ],
+  "db": {
+    "initial": "sheet|confirmed|1|1\r\ngrade|101|72.00|72.00\r\ngrade|102|83.00|83.00\r\npublication|101|1|1|72.00\r\npublication|102|2|1|83.00\r\nnotice|101|1|课程成绩已公布|grades:2\r\nnotice|102|2|课程成绩已公布|grades:2",
+    "pendingFirst": "sheet|draft|2|1\r\ngrade|101|72.00|72.00\r\ngrade|102|83.00|83.00\r\npublication|101|1|1|72.00\r\npublication|102|2|1|83.00\r\ncorrection|1|pending|0\r\nnotice|101|1|课程成绩已公布|grades:2\r\nnotice|102|2|课程成绩已公布|grades:2",
+    "approvedFirst": "sheet|confirmed|3|2\r\ngrade|101|88.50|88.50\r\ngrade|102|83.00|83.00\r\npublication|101|1|1|72.00\r\npublication|101|4|3|88.50\r\npublication|102|2|1|83.00\r\npublication|102|5|3|83.00\r\ncorrection|1|approved|2\r\nnotice|101|1|课程成绩已公布|grades:2\r\nnotice|102|2|课程成绩已公布|grades:2\r\nnotice|101|4|成绩更正已公布|publication:4",
+    "approvedSecond": "sheet|confirmed|5|2\r\ngrade|101|91.00|91.00\r\ngrade|102|83.00|83.00\r\npublication|101|1|1|72.00\r\npublication|101|4|3|88.50\r\npublication|101|7|5|91.00\r\npublication|102|2|1|83.00\r\npublication|102|5|3|83.00\r\npublication|102|8|5|83.00\r\ncorrection|1|approved|2\r\ncorrection|2|approved|2\r\nnotice|101|1|课程成绩已公布|grades:2\r\nnotice|102|2|课程成绩已公布|grades:2\r\nnotice|101|4|成绩更正已公布|publication:4\r\nnotice|101|5|成绩更正已公布|publication:7",
+    "rejected": "sheet|draft|6|2\r\ngrade|101|91.00|91.00\r\ngrade|102|83.00|83.00\r\npublication|101|1|1|72.00\r\npublication|101|4|3|88.50\r\npublication|101|7|5|91.00\r\npublication|102|2|1|83.00\r\npublication|102|5|3|83.00\r\npublication|102|8|5|83.00\r\ncorrection|1|approved|2\r\ncorrection|2|approved|2\r\ncorrection|3|rejected|2\r\nnotice|101|1|课程成绩已公布|grades:2\r\nnotice|102|2|课程成绩已公布|grades:2\r\nnotice|101|4|成绩更正已公布|publication:4\r\nnotice|101|5|成绩更正已公布|publication:7"
+  }
+}

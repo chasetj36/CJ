@@ -83,6 +83,18 @@ public class AuthFilter implements Filter {
             return;
         }
 
+        boolean registrarApi = path.startsWith("/api/registrar/");
+        if (user.isRegistrar() && !registrarApi && !"/registrar.html".equals(path)
+                && !"/account.html".equals(path) && !isAllowedWhenMustChange(path)) {
+            if (isApi(path)) JsonUtil.write(resp, HttpServletResponse.SC_FORBIDDEN, ApiResult.fail("该接口仅师生可用"));
+            else redirect(resp, req.getContextPath() + homeOf(user));
+            return;
+        }
+        if (!user.isRegistrar() && "/registrar.html".equals(path)) {
+            redirect(resp, req.getContextPath() + homeOf(user));
+            return;
+        }
+
         // Keep bookmarks and old links working for both roles.
         if ("/communication.html".equals(path) || "/profile-requests.html".equals(path)) {
             String course = req.getParameter("course");
@@ -115,6 +127,7 @@ public class AuthFilter implements Filter {
      * 登录后各角色的落地页。
      */
     public static String homeOf(SessionUser user) {
+        if (user.isRegistrar()) return "/registrar.html";
         return user.isTeacher() ? "/dashboard.html" : "/my-grades.html";
     }
 

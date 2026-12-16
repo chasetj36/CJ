@@ -1,0 +1,97 @@
+{
+  "browser": "Chromium 131.0.6778.33",
+  "warSha256": "86d854311cce23116271e96ccfe36cfbe188591e0e12da74637f41689365c749",
+  "tomcat": "Apache Tomcat/9.0.123",
+  "java": "openjdk 17.0.20.1 2026-08-18",
+  "checks": [
+    "只确认一班时，教务端归档按钮禁用，接口返回 HTTP 409 ARCHIVE_NOT_READY，数据库状态不变",
+    "两个教学班全确认后，指定教务归档成功，刷新仍显示已归档。范围外教务归档返回 HTTP 403",
+    "归档后教师可逐班查询名单和分数，成绩框只读且移除入口不可用；暂存、解锁、加人和移出均被服务端拒绝，数据库不变",
+    "两班学生分别退出重登，仍能查到 86.5 和 91.5，以及归档前同一条正式公布记录",
+    "空恢复说明返回 HTTP 400；指定教务填写原因后解除归档，刷新状态和两班变更日志中的恢复说明均已保存",
+    "解除归档后两班仍按已确认规则锁定。教师可按原流程解锁一班、预览 86.5 → 88 并提交待教务审批，另一班和学生已公布成绩保持原值"
+  ],
+  "requests": {
+    "earlyArchive": {
+      "status": 409,
+      "code": "ARCHIVE_NOT_READY",
+      "message": "全部教学班完成确认后才能归档"
+    },
+    "outsideArchive": {
+      "status": 403,
+      "code": null,
+      "message": "该课程不在您的教务管理范围内"
+    },
+    "archivedSave": {
+      "status": 409,
+      "code": "COURSE_ARCHIVED",
+      "message": "课程已归档，请联系教务"
+    },
+    "archivedUnlock": {
+      "status": 409,
+      "code": "COURSE_ARCHIVED",
+      "message": "课程已归档，请联系教务"
+    },
+    "archivedRemove": {
+      "status": 409,
+      "code": "COURSE_ARCHIVED",
+      "message": "课程已归档，请联系教务"
+    },
+    "archivedAdd": {
+      "status": 409,
+      "code": "COURSE_ARCHIVED",
+      "message": "课程已归档，请联系教务"
+    },
+    "emptyReason": {
+      "status": 400,
+      "code": null,
+      "message": "请填写 50 字以内的恢复说明"
+    }
+  },
+  "snapshots": {
+    "initial": "mysql|8.4.9\r\ncounts|1|4|2|4|0\r\ncourse|1|COMP-QA-ARCHIVE|2026-2027-1|1|2|NULL\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|1|201|12\r\nmember|1|202|12\r\nsheet|1|21|11|draft|0|0\r\nsheet|1|22|12|draft|0|0\r\ngrade|21|101|86.50|NULL\r\ngrade|21|102|72.00|NULL\r\ngrade|22|201|91.50|NULL\r\ngrade|22|202|65.00|NULL",
+    "oneConfirmed": "mysql|8.4.9\r\ncounts|1|4|2|4|2\r\ncourse|1|COMP-QA-ARCHIVE|2026-2027-1|1|2|NULL\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|1|201|12\r\nmember|1|202|12\r\nsheet|1|21|11|confirmed|1|1\r\nsheet|1|22|12|draft|0|0\r\ngrade|21|101|86.50|86.50\r\ngrade|21|102|72.00|72.00\r\ngrade|22|201|91.50|NULL\r\ngrade|22|202|65.00|NULL\r\npublication|1|101|1|86.50|教学班 11 首次公布 · 归档验收\r\npublication|1|102|2|72.00|教学班 11 首次公布 · 归档验收\r\nlog|1|1|11|confirm|draft|confirmed",
+    "beforeArchive": "mysql|8.4.9\r\ncounts|1|4|2|4|4\r\ncourse|1|COMP-QA-ARCHIVE|2026-2027-1|1|2|NULL\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|1|201|12\r\nmember|1|202|12\r\nsheet|1|21|11|confirmed|1|1\r\nsheet|1|22|12|confirmed|1|1\r\ngrade|21|101|86.50|86.50\r\ngrade|21|102|72.00|72.00\r\ngrade|22|201|91.50|91.50\r\ngrade|22|202|65.00|65.00\r\npublication|1|101|1|86.50|教学班 11 首次公布 · 归档验收\r\npublication|1|102|2|72.00|教学班 11 首次公布 · 归档验收\r\npublication|1|201|4|91.50|教学班 12 首次公布 · 归档验收\r\npublication|1|202|5|65.00|教学班 12 首次公布 · 归档验收\r\nlog|1|1|11|confirm|draft|confirmed\r\nlog|2|1|12|confirm|draft|confirmed",
+    "archived": "mysql|8.4.9\r\ncounts|1|4|2|4|4\r\ncourse|1|COMP-QA-ARCHIVE|2026-2027-1|1|2|2026-12-15 21:38:01\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|1|201|12\r\nmember|1|202|12\r\nsheet|1|21|11|confirmed|1|1\r\nsheet|1|22|12|confirmed|1|1\r\ngrade|21|101|86.50|86.50\r\ngrade|21|102|72.00|72.00\r\ngrade|22|201|91.50|91.50\r\ngrade|22|202|65.00|65.00\r\npublication|1|101|1|86.50|教学班 11 首次公布 · 归档验收\r\npublication|1|102|2|72.00|教学班 11 首次公布 · 归档验收\r\npublication|1|201|4|91.50|教学班 12 首次公布 · 归档验收\r\npublication|1|202|5|65.00|教学班 12 首次公布 · 归档验收\r\nlog|1|1|11|confirm|draft|confirmed\r\nlog|2|1|12|confirm|draft|confirmed\r\nlog|3|2|11|setting|教学中|已归档\r\nlog|4|2|12|setting|教学中|已归档",
+    "restored": "mysql|8.4.9\r\ncounts|1|4|2|4|4\r\ncourse|1|COMP-QA-ARCHIVE|2026-2027-1|1|2|NULL\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|1|201|12\r\nmember|1|202|12\r\nsheet|1|21|11|confirmed|1|1\r\nsheet|1|22|12|confirmed|1|1\r\ngrade|21|101|86.50|86.50\r\ngrade|21|102|72.00|72.00\r\ngrade|22|201|91.50|91.50\r\ngrade|22|202|65.00|65.00\r\npublication|1|101|1|86.50|教学班 11 首次公布 · 归档验收\r\npublication|1|102|2|72.00|教学班 11 首次公布 · 归档验收\r\npublication|1|201|4|91.50|教学班 12 首次公布 · 归档验收\r\npublication|1|202|5|65.00|教学班 12 首次公布 · 归档验收\r\nlog|1|1|11|confirm|draft|confirmed\r\nlog|2|1|12|confirm|draft|confirmed\r\nlog|3|2|11|setting|教学中|已归档\r\nlog|4|2|12|setting|教学中|已归档\r\nlog|5|2|11|setting|已归档|归档验收结束，恢复后复核原始评分\r\nlog|6|2|12|setting|已归档|归档验收结束，恢复后复核原始评分",
+    "afterCorrection": "mysql|8.4.9\r\ncounts|1|4|2|4|4\r\ncourse|1|COMP-QA-ARCHIVE|2026-2027-1|1|2|NULL\r\nmember|1|101|11\r\nmember|1|102|11\r\nmember|1|201|12\r\nmember|1|202|12\r\nsheet|1|21|11|draft|2|1\r\nsheet|1|22|12|confirmed|1|1\r\ngrade|21|101|86.50|86.50\r\ngrade|21|102|72.00|72.00\r\ngrade|22|201|91.50|91.50\r\ngrade|22|202|65.00|65.00\r\npublication|1|101|1|86.50|教学班 11 首次公布 · 归档验收\r\npublication|1|102|2|72.00|教学班 11 首次公布 · 归档验收\r\npublication|1|201|4|91.50|教学班 12 首次公布 · 归档验收\r\npublication|1|202|5|65.00|教学班 12 首次公布 · 归档验收\r\nlog|1|1|11|confirm|draft|confirmed\r\nlog|2|1|12|confirm|draft|confirmed\r\nlog|3|2|11|setting|教学中|已归档\r\nlog|4|2|12|setting|教学中|已归档\r\nlog|5|2|11|setting|已归档|归档验收结束，恢复后复核原始评分\r\nlog|6|2|12|setting|已归档|归档验收结束，恢复后复核原始评分\r\nlog|7|1|11|unlock|confirmed|draft\r\ncorrection|1|21|pending|解除归档后的更正流程验收"
+  },
+  "reason": "归档验收结束，恢复后复核原始评分",
+  "studentBefore": [
+    {
+      "score": "86.5",
+      "publishedAt": "2026-12-15",
+      "history": [
+        {
+          "id": 1,
+          "score": 86.5,
+          "decimalPlaces": 1,
+          "note": "教学班 11 首次公布 · 归档验收",
+          "source": "confirmed",
+          "teacherName": "验收教师",
+          "publishedAt": "2026-12-15 21:37:56",
+          "components": null
+        }
+      ]
+    },
+    {
+      "score": "91.5",
+      "publishedAt": "2026-12-15",
+      "history": [
+        {
+          "id": 4,
+          "score": 91.5,
+          "decimalPlaces": 1,
+          "note": "教学班 12 首次公布 · 归档验收",
+          "source": "confirmed",
+          "teacherName": "验收教师",
+          "publishedAt": "2026-12-15 21:37:59",
+          "components": null
+        }
+      ]
+    }
+  ],
+  "archiveBatchButtonEnabled": true,
+  "mysql": "8.4.9",
+  "archiveTime": "2026-12-15 21:38:01"
+}

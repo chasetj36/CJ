@@ -34,6 +34,9 @@ public class CourseSheet {
      * 学生端在重新确认前看到的还是这一天确认的分数。
      */
     private String confirmedAt;
+    private boolean leaderboardVisible;
+
+    public void setLeaderboardVisible(boolean visible) { leaderboardVisible = visible; }
 
     private int memberCount;
 

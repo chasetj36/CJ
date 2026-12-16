@@ -70,6 +70,8 @@ public class SessionUser implements Serializable {
         return role == Role.TEACHER;
     }
 
+    public boolean isRegistrar() { return role == Role.REGISTRAR; }
+
     public long getAccountId() {
         return accountId;
     }

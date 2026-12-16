@@ -14,9 +14,12 @@
     <div class="page-head">
       <div>
         <h1 class="page-title">我的课程与成绩</h1>
-        <p class="page-sub">只显示本人已加入的课程；仅呈现已公布的最终成绩</p>
+        <p class="page-sub">查看本人课程的已公布成绩与分项明细</p>
       </div>
-      <span class="page-head-right">学生端只读</span>
+      <div class="card-actions">
+        <span class="page-head-right">学生端只读</span>
+        <a class="btn btn-ghost" id="gradeReportLink" href="grade-report.html" target="_blank" rel="noopener">导出 PDF</a>
+      </div>
     </div>
 
     <div class="summary-bar">
@@ -24,6 +27,7 @@
       <span class="sb-right">成绩以教师最终确认为准</span>
     </div>
 
+    <p class="list-hint" id="myGradeTargetNotice" role="status" hidden></p>
     <div id="resultCard"></div>
 
     <section class="card" id="courseCard">
@@ -35,15 +39,26 @@
 
       <div class="note">
         学生端只读：没有任何编辑入口，也不显示任何未公布成绩（BR11）；最终分数为 0 时明确显示 0.0，与未公布一眼可辨。及格线是教师端录分设置参数（BR20），
-        学生端只呈现最终分数本身，不附加及格判定词；成绩经教师解锁改分并重新确认后，此处显示最新的最终成绩。
+        班内名次按同一课程分组的已公布成绩计算，同分并列。成绩重新确认后，分数和名次一起更新。
       </div>
     </section>
 
   </div>
 </div>
 
+<dialog class="modal student-leaderboard" id="studentLeaderboard" aria-labelledby="studentLeaderboardTitle">
+  <h2 class="modal-title" id="studentLeaderboardTitle">班级成绩榜</h2>
+  <p class="modal-sub" id="studentLeaderboardCaption"></p>
+  <div id="studentLeaderboardBody" aria-live="polite"></div>
+  <div class="modal-foot">
+    <button class="btn btn-primary btn-single" id="closeStudentLeaderboard" type="button">关闭</button>
+  </div>
+</dialog>
+
 <script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
+<script src="assets/js/academic-term.js"></script>
+<script src="assets/js/grade-exams.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/student-progress.js"></script>
 </body>

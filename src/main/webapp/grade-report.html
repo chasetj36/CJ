@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人成绩报告 · 绩枢</title>
+<link rel="stylesheet" href="assets/css/grade-report.css">
+<script defer src="assets/js/api.js"></script>
+<script defer src="assets/js/academic-term.js"></script>
+<script defer src="assets/js/grade-exams.js"></script>
+<script defer src="assets/js/grade-report.js"></script>
+</head>
+<body>
+<main class="report">
+  <nav class="report-actions" aria-label="报告操作">
+    <a id="backToGrades" href="my-grades.html">返回我的课程与成绩</a>
+    <div class="report-print-controls" id="reportPrintControls" hidden>
+      <fieldset class="report-format">
+        <legend>打印内容</legend>
+        <label><input type="radio" name="reportFormat" value="summary" checked> 总评版</label>
+        <label><input type="radio" name="reportFormat" value="details" id="reportWithDetails"> 含分项明细</label>
+      </fieldset>
+      <button id="printReport" type="button">打印 / 保存为 PDF</button>
+    </div>
+  </nav>
+  <header class="report-header">
+    <p>绩枢 · 学生端</p>
+    <h1>个人成绩报告</h1>
+  </header>
+  <p id="reportStatus" role="status">正在读取本人已公布的成绩…</p>
+  <button id="retryReport" type="button" hidden>重新加载</button>
+  <section id="reportContent" aria-label="成绩报告正文" hidden>
+    <dl class="report-identity">
+      <div><dt>姓名</dt><dd id="reportName"></dd></div>
+      <div><dt>学号</dt><dd id="reportStudentNo"></dd></div>
+      <div><dt>班级</dt><dd id="reportClass"></dd></div>
+      <div><dt>学期</dt><dd id="reportTerm"></dd></div>
+    </dl>
+    <table id="reportGrades">
+      <caption id="reportCount"></caption>
+      <thead>
+        <tr>
+          <th scope="col">课程</th>
+          <th scope="col">任课教师</th>
+          <th scope="col">最终成绩</th>
+          <th scope="col">公布时间</th>
+        </tr>
+      </thead>
+    </table>
+    <footer class="report-footer">
+      <span>本报告仅列出已公布成绩。</span>
+      <span id="reportTime"></span>
+    </footer>
+  </section>
+</main>
+</body>
+</html>

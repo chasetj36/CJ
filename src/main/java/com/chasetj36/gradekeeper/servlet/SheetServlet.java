@@ -7,6 +7,7 @@ import com.chasetj36.gradekeeper.common.WebUtil;
 import com.chasetj36.gradekeeper.model.GradeSubmit;
 import com.chasetj36.gradekeeper.model.SessionUser;
 import com.chasetj36.gradekeeper.service.SheetService;
+import com.chasetj36.gradekeeper.service.ExamAssessmentService;
 
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -32,6 +33,7 @@ public class SheetServlet extends BaseServlet {
     private static final long serialVersionUID = 1L;
 
     private final SheetService sheetService = new SheetService();
+    private final ExamAssessmentService exams = new ExamAssessmentService();
 
     /**
      * 变更历史。
@@ -43,17 +45,61 @@ public class SheetServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUser user = requireTeacher(req);
         String[] parts = partsOf(req);
+        if (parts.length == 2 && "exam-records".equals(parts[1])) {
+            resp.setHeader("Cache-Control", "no-store");
+            JsonUtil.write(resp, ApiResult.ok(exams.records(user.getAccountId(), parseId(parts[0], "成绩单 id"), false)));
+            return;
+        }
+        if (parts.length == 2 && "correction-requests".equals(parts[1])) {
+            long sheetId = parseId(parts[0], "成绩单 id");
+            resp.setHeader("Cache-Control", "no-store");
+            JsonUtil.write(resp, ApiResult.ok(sheetService.teacherCorrections(user.getAccountId(), sheetId)));
+            return;
+        }
+        if (parts.length == 2 && "publications".equals(parts[1])) {
+            long sheetId = parseId(parts[0], "成绩单 id");
+            String before = req.getParameter("before");
+            String version = req.getParameter("version");
+            JsonUtil.write(resp, ApiResult.ok(sheetService.publications(user.getAccountId(), sheetId,
+                    before == null ? null : parseId(before, "分页位置"),
+                    version == null ? null : parseId(version, "公布版本"))));
+            return;
+        }
         if (parts.length != 2 || !"history".equals(parts[1])) {
             throw ApiException.notFound("接口不存在：" + req.getPathInfo());
         }
         long sheetId = parseId(parts[0], "成绩单 id");
-        JsonUtil.write(resp, ApiResult.ok(sheetService.history(user.getAccountId(), sheetId)));
+        String limitText = req.getParameter("limit");
+        String beforeText = req.getParameter("before");
+        if (limitText == null && beforeText == null) {
+            JsonUtil.write(resp, ApiResult.ok(sheetService.history(user.getAccountId(), sheetId)));
+            return;
+        }
+        long limit = limitText == null ? 50 : parseId(limitText, "每页条数");
+        if (limit < 1 || limit > 100) {
+            throw ApiException.badRequest("每页条数必须在 1 到 100 之间");
+        }
+        Long before = beforeText == null ? null : parseId(beforeText, "历史分页位置");
+        if (before != null && before <= 0) {
+            throw ApiException.badRequest("历史分页位置不合法");
+        }
+        JsonUtil.write(resp, ApiResult.ok(sheetService.historyPage(user.getAccountId(), sheetId, before, (int) limit)));
     }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUser user = requireTeacher(req);
-        long sheetId = sheetIdOf(req, 1);
+        String[] parts = partsOf(req);
+        if (parts.length == 2 && "leaderboard".equals(parts[1])) {
+            long id = parseId(parts[0], "成绩单 id");
+            var setting = WebUtil.readJson(req, SheetService.LeaderboardSetting.class);
+            JsonUtil.write(resp, ApiResult.ok(sheetService.setLeaderboardVisibility(user.getAccountId(), id, setting)));
+            return;
+        }
+        if (parts.length != 1) {
+            throw ApiException.notFound("接口不存在：" + req.getPathInfo());
+        }
+        long sheetId = parseId(parts[0], "成绩单 id");
         GradeSubmit body = WebUtil.readJson(req, GradeSubmit.class);
         JsonUtil.write(resp, ApiResult.ok(sheetService.saveDraft(user.getAccountId(), sheetId, body)));
     }
@@ -72,25 +118,24 @@ public class SheetServlet extends BaseServlet {
             throw ApiException.notFound("接口不存在：" + req.getPathInfo());
         }
         long sheetId = parseId(parts[0], "成绩单 id");
-        GradeSubmit body = WebUtil.readJson(req, GradeSubmit.class);
-
         String action = parts[1];
+        if ("exam-records".equals(action)) {
+            exams.record(user.getAccountId(), sheetId, WebUtil.readJson(req, ExamAssessmentService.Entry.class));
+            JsonUtil.write(resp, ApiResult.ok(null));
+            return;
+        }
+        GradeSubmit body = WebUtil.readJson(req, GradeSubmit.class);
         if ("confirm".equals(action)) {
             JsonUtil.write(resp, ApiResult.ok(sheetService.confirm(user.getAccountId(), sheetId, body)));
+        } else if ("correction-preview".equals(action)) {
+            JsonUtil.write(resp, ApiResult.ok(sheetService.correctionPreview(user.getAccountId(), sheetId, body)));
+        } else if ("correction-requests".equals(action)) {
+            JsonUtil.write(resp, ApiResult.ok(sheetService.requestCorrection(user.getAccountId(), sheetId, body)));
         } else if ("unlock".equals(action)) {
             JsonUtil.write(resp, ApiResult.ok(sheetService.unlock(user.getAccountId(), sheetId, body)));
         } else {
             throw ApiException.notFound("接口不存在：" + req.getPathInfo());
         }
-    }
-
-    /** 只接受 {@code /api/sheets/{id}}，多一段或少一段都是路径写错了 */
-    private long sheetIdOf(HttpServletRequest req, int expectedParts) {
-        String[] parts = partsOf(req);
-        if (parts.length != expectedParts) {
-            throw ApiException.notFound("接口不存在：" + req.getPathInfo());
-        }
-        return parseId(parts[0], "成绩单 id");
     }
 
     private String[] partsOf(HttpServletRequest req) {

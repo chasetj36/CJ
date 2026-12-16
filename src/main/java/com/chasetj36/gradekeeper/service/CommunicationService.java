@@ -1,13 +1,17 @@
 package com.chasetj36.gradekeeper.service;
 
 import com.chasetj36.gradekeeper.common.ApiException;
+import com.chasetj36.gradekeeper.dao.GradeCorrectionDao;
 import com.chasetj36.gradekeeper.db.DBUtil;
 import com.chasetj36.gradekeeper.model.SessionUser;
 import java.sql.*;
 import java.util.*;
+import java.util.regex.Pattern;
 
 /** Review submissions, replies and notifications commit together. No draft scores are returned. */
 public class CommunicationService {
+    // Keep the existing destination column and preserve plain destinations on old notices.
+    private static final Pattern STUDENT_TARGET = Pattern.compile("(grades|reviews|profile|publication):([1-9][0-9]{0,18})");
     interface Connections { Connection open() throws SQLException; }
     private final Connections connections;
     public CommunicationService() { this(DBUtil::getConnection); }
@@ -78,7 +82,7 @@ public class CommunicationService {
                 throw ApiException.conflict("REVIEW_REPLIED", "该申请已答复，请刷新查看");
             execute(c, "UPDATE grade_review SET reply=?,status='replied',replied_at=NOW() WHERE id=? AND status='pending'", reply, id);
             notify(c, ((Number)row.get("studentId")).longValue(), "成绩复核已有答复",
-                    row.get("label") + " 的复核申请已由教师答复，请查看处理说明", "reviews");
+                    row.get("label") + " 的复核申请已由教师答复，请查看处理说明", "reviews", id);
             return Map.of("replied", true);
         });
     }
@@ -87,13 +91,30 @@ public class CommunicationService {
         return transaction(c -> {
             List<Map<String, Object>> count = query(c,
                     "SELECT COUNT(*) AS total,SUM(read_at IS NULL) AS unread FROM notification WHERE recipient_id=?", user.getAccountId());
-            return Map.of("items", query(c,
-                    "SELECT id,title,message,destination,read_at IS NOT NULL AS isRead,"
-                    + "DATE_FORMAT(created_at,'%Y-%m-%d %H:%i') AS createdAt "
-                    + "FROM notification WHERE recipient_id=? ORDER BY id DESC LIMIT 200", user.getAccountId()),
-                    "unread", count.get(0).get("unread") == null ? 0 : count.get(0).get("unread"),
+            List<Map<String, Object>> items = query(c, """
+                    SELECT n.id,n.title,n.message,n.destination,n.read_at IS NOT NULL AS isRead,
+                           DATE_FORMAT(n.created_at,'%Y-%m-%d %H:%i') AS createdAt,
+                           CAST(p.course_id AS CHAR) AS targetCourseId
+                    FROM notification n
+                    LEFT JOIN grade_publication p ON p.student_id=n.recipient_id
+                        AND p.id=CAST(CASE WHEN n.destination LIKE 'publication:%'
+                                      THEN SUBSTRING_INDEX(n.destination, ':', -1) END AS UNSIGNED)
+                    WHERE n.recipient_id=? ORDER BY n.id DESC LIMIT 200
+                    """, user.getAccountId());
+            items.forEach(CommunicationService::exposeStudentTarget);
+            return Map.of("items", items, "unread", count.get(0).get("unread") == null ? 0 : count.get(0).get("unread"),
                     "total", count.get(0).get("total"));
         });
+    }
+
+    static void exposeStudentTarget(Map<String, Object> notification) {
+        if (notification.get("targetCourseId") == null) notification.remove("targetCourseId");
+        var target = STUDENT_TARGET.matcher((String) notification.get("destination"));
+        if (target.matches()) {
+            notification.put("destination", target.group(1));
+            notification.put("targetType", target.group(1));
+            notification.put("targetId", target.group(2));
+        }
     }
 
     public Map<String, Object> markRead(SessionUser user, Long id) {
@@ -113,11 +134,46 @@ public class CommunicationService {
                 recipient, title, message, destination);
     }
 
+    static void notify(Connection c, long recipient, String title, String message, String destination, long targetId)
+            throws SQLException {
+        notify(c, recipient, title, message, destination + ":" + targetId);
+    }
+
     public static void notifyPublication(Connection c, long sheetId) throws SQLException {
         execute(c, "INSERT INTO notification(recipient_id,title,message,destination) "
-                + "SELECT g.student_id,'课程成绩已公布',CONCAT(c.code,' · ',c.name,' 的最终成绩已公布，请到我的课程与成绩查看'),'grades' "
+                + "SELECT g.student_id,'课程成绩已公布',CONCAT(c.code,' · ',c.name,' 的最终成绩已公布，请到我的课程与成绩查看'),CONCAT('grades:',c.id) "
                 + "FROM grade g JOIN grade_sheet gs ON gs.id=g.sheet_id JOIN course c ON c.id=gs.course_id "
                 + "WHERE gs.id=? AND g.published_score IS NOT NULL", sheetId);
+    }
+
+    public static void notifyApprovedCorrection(Connection c, long sheetId, List<GradeCorrectionDao.Change> changes)
+            throws SQLException {
+        String sql = """
+                INSERT INTO notification(recipient_id,title,message,destination)
+                SELECT p.student_id,?,CONCAT(p.course_label,?),
+                       CASE WHEN ? THEN CONCAT('publication:',p.id) ELSE CONCAT('grades:',p.course_id) END
+                FROM grade_publication p
+                JOIN grade_sheet gs ON gs.id=p.sheet_id AND gs.version=p.sheet_version
+                WHERE p.sheet_id=? AND p.student_id=?
+                """;
+        try (PreparedStatement statement = c.prepareStatement(sql)) {
+            for (var change : changes) {
+                if (change.after() == null) continue;
+                boolean correction = change.before() != null;
+                statement.setString(1, correction ? "成绩更正已公布" : "课程成绩已公布");
+                statement.setString(2, correction ? " 的成绩更正已公布，请查看本次正式公布记录"
+                        : " 的最终成绩已公布，请到我的课程与成绩查看");
+                statement.setBoolean(3, correction);
+                statement.setLong(4, sheetId);
+                statement.setLong(5, change.studentId());
+                statement.addBatch();
+            }
+            for (int inserted : statement.executeBatch()) {
+                if (inserted != 1 && inserted != Statement.SUCCESS_NO_INFO) {
+                    throw new SQLException("成绩公布通知缺少对应的公布记录");
+                }
+            }
+        }
     }
 
     static void execute(Connection c, String sql, Object... args) throws SQLException {

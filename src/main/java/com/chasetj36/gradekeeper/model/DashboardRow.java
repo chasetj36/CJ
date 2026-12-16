@@ -17,6 +17,7 @@ public class DashboardRow {
     private long courseId;
     private String code;
     private String name;
+    private String termCode;
 
     /** 该课自己的及格线；不及格判定用它，不用全局默认值（BR20） */
     private BigDecimal passScore;
@@ -54,6 +55,14 @@ public class DashboardRow {
 
     public void setCode(String code) {
         this.code = code;
+    }
+
+    public String getTermCode() {
+        return termCode;
+    }
+
+    public void setTermCode(String termCode) {
+        this.termCode = termCode;
     }
 
     public String getName() {

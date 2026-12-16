@@ -68,18 +68,26 @@ class StudentExtensionIntegrationTest {
   assertEquals(403,assertThrows(ApiException.class,()->service.process(student,requestId(),decision("approve",""))).getStatus());
   assertEquals(404,assertThrows(ApiException.class,()->service.process(otherTeacher,requestId(),decision("approve",""))).getStatus());
   assertEquals("PROFILE_PENDING",assertThrows(ApiException.class,()->service.submit(student,request("name","Another"))).getCode());
-  service.process(teacher,requestId(),decision("approve","Verified"));
+  long targetId = requestId();
+  service.process(teacher,targetId,decision("approve","Verified"));
+  var notices = (List<?>)new CommunicationService(() -> borrowed).notifications(student).get("items");
+  var resultNotice = (Map<?, ?>)notices.get(0);
+  assertEquals("profile", resultNotice.get("targetType"));
+  assertEquals(String.valueOf(targetId), resultNotice.get("targetId"));
   assertEquals("Corrected Name",string("SELECT display_name FROM account WHERE id="+studentId));
+  assertEquals("Corrected Name",new MyDao(()->borrowed).profile(studentId).getName());
   assertEquals(login,string("SELECT login_name FROM account WHERE id="+studentId));
   assertEquals(no,string("SELECT student_no FROM student WHERE account_id="+studentId));
   assertEquals(1,number("SELECT COUNT(*) FROM notification WHERE recipient_id="+studentId));
   assertEquals("PROFILE_PROCESSED",assertThrows(ApiException.class,()->service.process(teacher,requestId(),decision("approve",""))).getCode());
  }
  @Test void approvingClassDoesNotMoveHistoricalCourseGroup()throws Exception{
-  long target=insert("INSERT INTO clazz(name) VALUES(?)","Temp-"+UUID.randomUUID());
+  String targetName="Temp-"+UUID.randomUUID();
+  long target=insert("INSERT INTO clazz(name) VALUES(?)",targetName);
   service.submit(student,request("classId",String.valueOf(target)));
   service.process(teacher,requestId(),decision("approve",""));
   assertEquals(target,number("SELECT class_id FROM student WHERE account_id="+studentId));
+  assertEquals(targetName,new MyDao(()->borrowed).profile(studentId).getClassName());
   assertEquals(clazz,number("SELECT class_snapshot_id FROM course_member WHERE course_id="+course));
   assertEquals(80,number("SELECT score FROM grade WHERE sheet_id="+sheet));
  }
@@ -96,6 +104,15 @@ class StudentExtensionIntegrationTest {
   assertEquals("PROFILE_CHANGED",assertThrows(ApiException.class,()->service.process(teacher,requestId(),decision("approve",""))).getCode());
   assertEquals("Newer Name",string("SELECT display_name FROM account WHERE id="+studentId));
   assertEquals("pending",service.requests(student).get(0).get("status"));
+ }
+ @Test void approvedStudentNumberAppearsInProfileWithoutChangingLogin()throws Exception{
+  String revisedNo="C"+no;
+  service.submit(student,request("studentNo",revisedNo));
+  service.process(teacher,requestId(),decision("approve","Verified"));
+  var updated=new MyDao(()->borrowed).profile(studentId);
+  assertEquals(revisedNo,updated.getStudentNo());
+  assertEquals(login,updated.getLoginName());
+  assertEquals("approved",service.requests(student).get(0).get("status"));
  }
  @Test void duplicateStudentNumberDoesNotPartiallyApprove()throws Exception{
   String taken=string("SELECT student_no FROM student WHERE account_id<>"+studentId+" LIMIT 1");
@@ -121,21 +138,25 @@ class StudentExtensionIntegrationTest {
   GradeSubmit unlock=new GradeSubmit();unlock.setVersion((int)number("SELECT version FROM grade_sheet WHERE id="+sheet));
   sheets.unlock(teacherId,sheet,unlock);
   sheets.saveDraft(teacherId,sheet,grade("90"));
-  assertEquals(new BigDecimal("80.00"),service.publications(student,course).get(0).get("score"));
+  assertEquals(new BigDecimal("80.00"),service.publications(student,course).get(0).score());
   assertEquals(400,assertThrows(ApiException.class,()->sheets.confirm(teacherId,sheet,grade("90"))).getStatus());
   assertEquals("draft",string("SELECT status FROM grade_sheet WHERE id="+sheet));
   assertEquals(80,number("SELECT published_score FROM grade WHERE sheet_id="+sheet));
   GradeSubmit confirmed=grade("90");confirmed.setPublicationNote("Question 2 marking correction");
   sheets.confirm(teacherId,sheet,confirmed);
   var history=service.publications(student,course);
-  assertEquals(2,history.size());assertEquals(new BigDecimal("90.00"),history.get(0).get("score"));
-  assertEquals("Question 2 marking correction",history.get(0).get("note"));
-  assertEquals(new BigDecimal("80.00"),history.get(1).get("score"));
+  assertEquals(2,history.size());assertEquals(new BigDecimal("90.00"),history.get(0).score());
+  assertEquals("Question 2 marking correction",history.get(0).note());
+  assertEquals(new BigDecimal("80.00"),history.get(1).score());
+  assertNull(history.get(0).components());
+  assertNull(history.get(1).components());
  }
  @Test void otherStudentsAndTeachersCannotReadStudentHistory()throws Exception{
   sheets.confirm(teacherId,sheet,grade("80"));
   assertEquals(403,assertThrows(ApiException.class,()->service.publications(otherStudent,course)).getStatus());
   assertEquals(403,assertThrows(ApiException.class,()->service.publications(teacher,course)).getStatus());
+  var registrar = new SessionUser(studentId, login, "Registrar", Role.REGISTRAR, false);
+  assertEquals(403, assertThrows(ApiException.class, () -> service.publications(registrar, course)).getStatus());
   update("DELETE FROM course_member WHERE course_id=?",course);
   assertEquals(403,assertThrows(ApiException.class,()->service.publications(student,course)).getStatus());
  }
@@ -145,12 +166,12 @@ class StudentExtensionIntegrationTest {
   assertTrue(service.publications(student,course).isEmpty());
   assertEquals("draft",string("SELECT status FROM grade_sheet WHERE id="+sheet));
   sheets.confirm(teacherId,sheet,grade("0"));
-  assertEquals(new BigDecimal("0.00"),service.publications(student,course).get(0).get("score"));
+  assertEquals(new BigDecimal("0.00"),service.publications(student,course).get(0).score());
  }
  @Test void frozenDisplayPrecisionSurvivesCourseSettingChange()throws Exception{
   sheets.confirm(teacherId,sheet,grade("59.9"));
   update("UPDATE course SET decimal_places=0 WHERE id=?",course);
-  assertEquals(1,((Number)service.publications(student,course).get(0).get("decimalPlaces")).intValue());
+  assertEquals(1,service.publications(student,course).get(0).decimalPlaces());
   assertEquals("59.9",new MyDao(()->borrowed).listCourses(studentId).get(0).getScore());
  }
  @Test void courseCardsReceiveLatestReviewState()throws Exception{
@@ -230,6 +251,7 @@ class StudentExtensionIntegrationTest {
   contacts().update(student,contact("13800138000","test@example.com",0));service.submit(student,request("gender","女"));
   var item=service.requests(student).get(0);assertEquals("未填写",item.get("beforeLabel"));assertEquals("女",item.get("requestedLabel"));
   service.process(teacher,requestId(),decision("approve","Verified gender"));assertEquals("女",string("SELECT gender FROM student WHERE account_id="+studentId));assertEquals("13800138000",string("SELECT phone FROM student WHERE account_id="+studentId));assertEquals(1,number("SELECT contact_version FROM student WHERE account_id="+studentId));
+  assertEquals("女",new MyDao(()->borrowed).profile(studentId).getGender());
  }
  @Test void genderCorrectionRejectsInvalidNoopAndStaleRequests()throws Exception{
   assertEquals(400,assertThrows(ApiException.class,()->service.submit(student,request("gender","invalid"))).getStatus());assertEquals(400,assertThrows(ApiException.class,()->service.submit(student,request("gender","未填写"))).getStatus());

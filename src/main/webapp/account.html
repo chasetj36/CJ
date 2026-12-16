@@ -53,7 +53,7 @@
           </form>
         </div>
 
-        <!-- 成功态：表单收起，只留一条确认信息与三个只读占位 -->
+        <!-- 成功态：确认改密结果并为首次改密的学生提供首页入口 -->
         <div id="acctDoneView" hidden>
           <div class="ok-box">
             <span class="ok-ico">
@@ -63,6 +63,7 @@
               <div class="ok-title">口令已更新</div>
               <div class="ok-sub">下次登录请使用新口令；当前会话保持登录，无需重新登录</div>
             </div>
+            <a class="btn btn-primary btn-sm acct-success-action" id="enterStudentHome" href="my-grades.html" hidden>进入我的课程与成绩</a>
           </div>
 
           <div class="ro-field"><span class="ro-label">旧口令</span><i class="ro-bar"></i></div>
@@ -94,6 +95,7 @@
   var note = document.getElementById('acctNote');
   var submit = document.getElementById('pwdSubmit');
   var again = document.getElementById('pwdAgain');
+  var studentHome = document.getElementById('enterStudentHome');
 
   var oldPwd = document.getElementById('oldPwd');
   var newPwd = document.getElementById('newPwd');
@@ -236,10 +238,13 @@
           throw new Error('SESSION_EXPIRED');
         }
         if (res.status >= 500) throw new Error('SERVICE_UNAVAILABLE');
-        return res.json().catch(function () { return null; });
+        return res.json().catch(function () { return null; }).then(function (body) {
+          return { body: body, ok: res.ok, initialChange: res.headers.get('X-Initial-Password-Changed') === 'true' };
+        });
       })
-      .then(function (body) {
-        if (!body || !body.success) {
+      .then(function (result) {
+        var body = result.body;
+        if (!result.ok || !body || body.success !== true) {
           var msg = (body && body.message) || '修改失败，请重试';
           // 服务端只回一句人话，落到哪一格由这里判断，别把口令规则错误挂到旧口令上
           if (msg.indexOf('当前口令') >= 0) {
@@ -257,7 +262,8 @@
           submit.textContent = '重新提交';
           return;
         }
-        showDone();
+        var user = body.data;
+        showDone(result.initialChange && user?.role === 'STUDENT' && user.mustChangePwd === false);
       })
       .catch(function (error) {
         if (error.message === 'SESSION_EXPIRED') return;
@@ -266,12 +272,14 @@
       });
   });
 
-  function showDone() {
+  function showDone(showStudentHome) {
     form.reset();
     clearAllErrors();
     formView.hidden = true;
+    studentHome.hidden = !showStudentHome;
     doneView.hidden = false;
     setNote(NOTE.done);
+    if (showStudentHome) studentHome.focus();
   }
 
   // 成功态里那句「需要再次修改时…」就是回表单的入口，原型没画按钮，把这句话做成可点

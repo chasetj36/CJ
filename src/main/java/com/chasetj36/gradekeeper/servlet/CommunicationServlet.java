@@ -14,6 +14,7 @@ public class CommunicationServlet extends BaseServlet {
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (req.getPathInfo()!=null && !"/".equals(req.getPathInfo())) throw ApiException.notFound("接口不存在");
         SessionUser user = SessionUser.require(req);
+        resp.setHeader("Cache-Control", "no-store");
         JsonUtil.write(resp, ApiResult.ok("/api/reviews".equals(req.getServletPath())
                 ? service.reviews(user) : service.notifications(user)));
     }

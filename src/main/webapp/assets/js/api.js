@@ -62,11 +62,13 @@
           throw apiError(payload.message, payload.code);
         }
         if (!res.ok || !payload || payload.success !== true) {
-          throw apiError(
+          var failure = apiError(
             (payload && payload.message) || ('请求失败（HTTP ' + res.status + '）'),
             payload && payload.code,
             payload && payload.data
           );
+          failure.status = res.status;
+          throw failure;
         }
         return payload.data;
       }, function () {

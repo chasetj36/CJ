@@ -60,6 +60,8 @@
       <button class="login-btn" type="submit">登录</button>
     </form>
 
+    <p class="login-help"><strong>忘记口令？</strong> 请联系发放账号的教师或学校负责账号管理的工作人员，核验身份后申请重置。</p>
+
     <div class="login-demo">
       <b>演示账号（初始口令 123456）</b>
       教师：zhangwei（姓名全拼）<br>
@@ -121,7 +123,7 @@
         if (user.mustChangePwd) {
           window.location.href = 'account.html';
         } else {
-          window.location.href = user.role === 'TEACHER' ? 'dashboard.html' : 'my-grades.html';
+          window.location.href = user.role === 'REGISTRAR' ? 'registrar.html' : user.role === 'TEACHER' ? 'dashboard.html' : 'my-grades.html';
         }
       })
       .catch(function () {

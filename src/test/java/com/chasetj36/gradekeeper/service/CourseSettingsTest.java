@@ -28,9 +28,10 @@ class CourseSettingsTest {
             });
     BigDecimal highest = new BigDecimal("80");
     final CourseDao dao = new CourseDao() {
-        @Override public List<Course> settingsOfTeacher(Connection c, long teacher) {
+        @Override public List<Course> settingsOfTeacher(Connection c, long teacher, Long selected) {
             List<Course> result = new ArrayList<>();
             for (long id : new long[]{1, 2}) {
+                if (selected != null && selected != id) continue;
                 Course course = new Course();
                 course.setId(id); course.setCode("C-" + id);
                 course.setMaxScore(new BigDecimal("100"));
@@ -44,6 +45,10 @@ class CourseSettingsTest {
             changed.add(id); return 1;
         }
         @Override public List<Long> classIdsOf(Connection c, long id) { return List.of(); }
+        @Override public void logSetting(Connection c, long courseId, long classId, String batch,
+                                         long teacherId, String before, String after) {
+            assertEquals(0, classId);
+        }
     };
     final CourseService service = new CourseService(dao, () -> connection);
 

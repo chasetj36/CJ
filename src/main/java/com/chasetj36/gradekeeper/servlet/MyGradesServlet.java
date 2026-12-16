@@ -19,10 +19,9 @@ import java.io.IOException;
  * <p>只读，且只返回本人加入的课程。分数取的是确认时冻结的 published_score，
  * 不是 grade.score——教师解锁改分但尚未重新确认时，学生看到的仍是上一次公布的成绩（BR19）。
  *
- * <p>返回的课程数组里没有任何统计口径：没有人数进度、没有平均分、没有及格与否。
- * 及格线是教师端的录分参数（BR20），学生端只呈现分数本身。
+ * <p>课程数组只附带本人的班内名次。实名榜需要确认任课教师已开放，且查询者在同一课程分组。
  */
-@WebServlet(name = "myGradesServlet", urlPatterns = "/api/my/grades")
+@WebServlet(name = "myGradesServlet", urlPatterns = {"/api/my/grades", "/api/my/leaderboard"})
 public class MyGradesServlet extends BaseServlet {
 
     private static final long serialVersionUID = 1L;
@@ -32,6 +31,15 @@ public class MyGradesServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         SessionUser user = requireStudent(req);
+        resp.setHeader("Cache-Control", "no-store");
+        if ("/api/my/leaderboard".equals(req.getServletPath())) {
+            long courseId = parseId(req.getParameter("courseId"), "课程 id");
+            if (courseId <= 0) {
+                throw ApiException.badRequest("请选择课程");
+            }
+            JsonUtil.write(resp, ApiResult.ok(myDao.classLeaderboard(user.getAccountId(), courseId)));
+            return;
+        }
         JsonUtil.write(resp, ApiResult.ok(myDao.listCourses(user.getAccountId())));
     }
 

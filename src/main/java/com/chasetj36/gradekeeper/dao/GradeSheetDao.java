@@ -2,7 +2,10 @@ package com.chasetj36.gradekeeper.dao;
 
 import com.chasetj36.gradekeeper.model.ChangeEntry;
 import com.chasetj36.gradekeeper.model.GradeRow;
+import com.chasetj36.gradekeeper.common.JsonUtil;
+import com.chasetj36.gradekeeper.model.GradeComponents;
 import com.chasetj36.gradekeeper.model.SheetState;
+import com.chasetj36.gradekeeper.model.SheetPublications;
 
 import java.math.BigDecimal;
 import java.sql.CallableStatement;
@@ -10,6 +13,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,8 +29,8 @@ import java.util.Map;
 public class GradeSheetDao {
 
     private static final String SQL_HEADER =
-            "SELECT gs.id, gs.course_id, gs.class_id, gs.status, gs.version, "
-                    + "       c.teacher_id, c.name AS course_name, c.max_score, c.decimal_places "
+            "SELECT gs.id, gs.course_id, gs.class_id, gs.status, gs.version, gs.confirmed_at IS NOT NULL AS has_publication, "
+                    + "       c.teacher_id, c.name AS course_name, c.max_score, c.decimal_places, c.usual_weight, c.component_scheme, c.registrar_id, c.entry_deadline, c.archived_at "
                     + "FROM grade_sheet gs "
                     + "JOIN course c ON c.id = gs.course_id "
                     + "WHERE gs.id = ?";
@@ -105,10 +109,11 @@ public class GradeSheetDao {
     private static final String SQL_REFRESH_SUMMARY = "{CALL sp_refresh_grade_summary(?)}";
 
     private static final String SQL_STATE_HEAD =
-            "SELECT id, status, version, DATE_FORMAT(confirmed_at, '%Y-%m-%d %H:%i:%s') AS confirmed_at FROM grade_sheet WHERE id = ?";
+            "SELECT gs.id, gs.status, gs.version, DATE_FORMAT(gs.confirmed_at, '%Y-%m-%d %H:%i:%s') AS confirmed_at, "
+                    + "c.usual_weight FROM grade_sheet gs JOIN course c ON c.id = gs.course_id WHERE gs.id = ?";
 
     private static final String SQL_STATE_ROWS =
-            "SELECT g.student_id, s.student_no, a.display_name, g.score "
+            "SELECT g.student_id, s.student_no, a.display_name, g.score, g.usual_score, g.exam_score, g.usual_weight, g.component_detail "
                     + "FROM grade g "
                     + "JOIN student s ON s.account_id = g.student_id "
                     + "JOIN account a ON a.id = g.student_id "
@@ -124,18 +129,26 @@ public class GradeSheetDao {
      * <p>target_student_id 对确认、解锁这类整单级动作是空的，所以用左连接，
      * 否则整单级的记录会被内连接直接过滤掉，历史里就再也看不到"谁确认的"。
      */
+    private static final String HISTORY_SCOPE =
+            "WHERE cl.course_id = ? AND (cl.sheet_id = ? "
+                    + "OR (cl.sheet_id IS NULL AND cl.action = 'setting' AND cl.class_id IN (0, ?))) ";
+
     private static final String SQL_HISTORY =
             "SELECT cl.id, cl.action, cl.old_value, cl.new_value, cl.reason, "
-                    + "       DATE_FORMAT(cl.created_at, '%Y-%m-%d %H:%i') AS created_at, "
-                    + "       op.display_name AS operator_name, "
+                    + "       DATE_FORMAT(cl.created_at, '%Y-%m-%d %H:%i:%s') AS created_at, "
+                    + "       COALESCE(op.display_name, CONCAT('账号 #', cl.operator_id)) AS operator_name, "
                     + "       s.student_no AS target_no, ta.display_name AS target_name "
                     + "FROM change_log cl "
-                    + "JOIN account op ON op.id = cl.operator_id "
+                    + "LEFT JOIN account op ON op.id = cl.operator_id "
                     + "LEFT JOIN student s ON s.account_id = cl.target_student_id "
                     + "LEFT JOIN account ta ON ta.id = cl.target_student_id "
-                    + "WHERE cl.sheet_id = ? "
-                    + "ORDER BY cl.created_at DESC, cl.id DESC "
-                    + "LIMIT ?";
+                    + HISTORY_SCOPE;
+
+    private static final String SQL_HISTORY_CURSOR =
+            "SELECT cl.created_at FROM change_log cl " + HISTORY_SCOPE + "AND cl.id = ?";
+
+    private static final String HISTORY_ORDER =
+            "ORDER BY cl.created_at DESC, cl.id DESC LIMIT ?";
 
     // ---------------------------------------------------------------- 建单
 
@@ -182,6 +195,19 @@ public class GradeSheetDao {
         private String courseName;
         private BigDecimal maxScore;
         private int decimalPlaces;
+        private boolean hasPublication;
+        private int usualWeight = 40;
+        private Long registrarId;
+        private java.time.LocalDateTime entryDeadline;
+        private java.time.LocalDateTime archivedAt;
+        public Long getRegistrarId() { return registrarId; }
+        public java.time.LocalDateTime getEntryDeadline() { return entryDeadline; }
+        public java.time.LocalDateTime getArchivedAt() { return archivedAt; }
+        private List<GradeComponents.Weight> componentScheme;
+        public List<GradeComponents.Weight> getComponentScheme() { return componentScheme; }
+        public int getUsualWeight() { return usualWeight; }
+
+        public boolean hasPublication() { return hasPublication; }
 
         public long getSheetId() {
             return sheetId;
@@ -264,6 +290,18 @@ public class GradeSheetDao {
         return readHeader(conn, SQL_HEADER, sheetId);
     }
 
+    public void setLeaderboardVisibility(Connection conn, long sheetId, boolean visible) {
+        // Visibility is independent of the saved scores and their edit version.
+        String sql = "UPDATE grade_sheet SET leaderboard_visible = ?, updated_at = updated_at WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBoolean(1, visible);
+            ps.setLong(2, sheetId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("保存成绩榜设置失败：" + sheetId, e);
+        }
+    }
+
     private Header readHeader(Connection conn, String sql, long sheetId) {
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, sheetId);
@@ -281,6 +319,12 @@ public class GradeSheetDao {
                 h.courseName = rs.getString("course_name");
                 h.maxScore = rs.getBigDecimal("max_score");
                 h.decimalPlaces = rs.getInt("decimal_places");
+                h.hasPublication = rs.getBoolean("has_publication");
+                h.usualWeight = rs.getInt("usual_weight");
+                h.componentScheme = CourseDao.readComponentScheme(rs);
+                h.registrarId = rs.getObject("registrar_id", Long.class);
+                h.entryDeadline = rs.getObject("entry_deadline", java.time.LocalDateTime.class);
+                h.archivedAt = rs.getObject("archived_at", java.time.LocalDateTime.class);
                 return h;
             }
         } catch (SQLException e) {
@@ -457,6 +501,14 @@ public class GradeSheetDao {
         }
     }
 
+    public void notifyApprovedCorrection(Connection conn, long sheetId, List<GradeCorrectionDao.Change> changes) {
+        try {
+            com.chasetj36.gradekeeper.service.CommunicationService.notifyApprovedCorrection(conn, sheetId, changes);
+        } catch (SQLException e) {
+            throw new IllegalStateException("写入成绩更正公布通知失败", e);
+        }
+    }
+
     /**
      * 冻结公布分数，返回冻结的行数。
      *
@@ -469,6 +521,139 @@ public class GradeSheetDao {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("冻结公布分数失败：" + sheetId, e);
+        }
+    }
+
+    public List<SheetPublications.Version> publicationVersions(Connection conn, long sheetId, Long before, int limit)
+            throws SQLException {
+        String sql = """
+                SELECT COALESCE(sheet_version, 0) AS version_no, MAX(source) AS record_source,
+                       DATE_FORMAT(MAX(published_at), '%Y-%m-%d %H:%i:%s') AS publication_time, COUNT(*) AS member_count
+                FROM grade_publication
+                WHERE sheet_id = ?
+                """ + (before == null ? "" : " AND COALESCE(sheet_version, 0) < ? ")
+                + " GROUP BY version_no ORDER BY version_no DESC LIMIT ?";
+        List<SheetPublications.Version> result = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, sheetId);
+            if (before != null) ps.setLong(2, before);
+            ps.setInt(before == null ? 2 : 3, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(new SheetPublications.Version(rs.getLong("version_no"), rs.getString("record_source"),
+                            rs.getString("publication_time"), rs.getInt("member_count")));
+                }
+            }
+        }
+        return result;
+    }
+
+    public SheetPublications.Snapshot publication(Connection conn, long sheetId, long version) throws SQLException {
+        String sql = """
+                SELECT p.student_id, s.student_no, a.display_name, p.score, p.decimal_places,
+                       p.usual_score, p.exam_score, p.usual_weight, p.component_detail, p.note, p.course_label, p.teacher_name, p.source,
+                       DATE_FORMAT(p.published_at, '%Y-%m-%d %H:%i:%s') AS publication_time
+                FROM grade_publication p
+                LEFT JOIN student s ON s.account_id = p.student_id
+                LEFT JOIN account a ON a.id = p.student_id
+                WHERE p.sheet_id = ? AND COALESCE(p.sheet_version, 0) = ?
+                ORDER BY s.student_no IS NULL, s.student_no, p.student_id, p.id
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, sheetId);
+            ps.setLong(2, version);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                List<SheetPublications.Row> rows = new ArrayList<>();
+                var snapshot = new SheetPublications.Snapshot(version, rs.getString("source"),
+                        rs.getString("publication_time"), rs.getString("course_label"), rs.getString("teacher_name"),
+                        rs.getString("note"), rows);
+                do {
+                    String score = rs.getBigDecimal("score").setScale(rs.getInt("decimal_places")).toPlainString();
+                    rows.add(new SheetPublications.Row(rs.getLong("student_id"), rs.getString("student_no"),
+                            rs.getString("display_name"), score, readComponents(rs)));
+                } while (rs.next());
+                return snapshot;
+            }
+        }
+    }
+
+    public java.util.Set<Long> examPublishedStudents(Connection conn, long sheetId) {
+        var students = new java.util.HashSet<Long>();
+        try (var ps = conn.prepareStatement("SELECT student_id FROM grade_effective WHERE sheet_id=? AND decision_id IS NOT NULL")) {
+            ps.setLong(1,sheetId);
+            try (var rows = ps.executeQuery()) {
+                while (rows.next()) students.add(rows.getLong(1));
+            }
+            return students;
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取教务已确认考试结果失败",e);
+        }
+    }
+
+    public Map<Long, BigDecimal> publishedScores(Connection conn, long sheetId) {
+        Map<Long, BigDecimal> result = new LinkedHashMap<>();
+        try (var ps = conn.prepareStatement("SELECT student_id, published_score FROM grade WHERE sheet_id = ? AND published_score IS NOT NULL")) {
+            ps.setLong(1, sheetId);
+            try (var rows = ps.executeQuery()) {
+                while (rows.next()) result.put(rows.getLong("student_id"), rows.getBigDecimal("published_score"));
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取已公布成绩失败", e);
+        }
+    }
+
+    static GradeComponents readComponents(ResultSet rs) throws SQLException {
+        String detail = rs.getString("component_detail");
+        if (detail != null) {
+            List<GradeComponents.Part> parts = new ArrayList<>();
+            for (GradeComponents.Part part : JsonUtil.fromJson(detail, GradeComponents.Part[].class)) {
+                BigDecimal score = part.score() == null ? null : part.score().setScale(2);
+                parts.add(new GradeComponents.Part(part.name(), part.weight(), score));
+            }
+            return new GradeComponents(null, null, null, List.copyOf(parts));
+        }
+        int weight = rs.getInt("usual_weight");
+        return rs.wasNull() ? null : new GradeComponents(rs.getBigDecimal("usual_score"), rs.getBigDecimal("exam_score"), weight);
+    }
+
+    public Map<Long, GradeComponents> components(Connection conn, long sheetId) {
+        Map<Long, GradeComponents> result = new LinkedHashMap<>();
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT student_id, usual_score, exam_score, usual_weight, component_detail FROM grade WHERE sheet_id = ? AND (usual_weight IS NOT NULL OR component_detail IS NOT NULL)")) {
+            ps.setLong(1, sheetId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) result.put(rs.getLong("student_id"), readComponents(rs));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取分项成绩失败：" + sheetId, e);
+        }
+        return result;
+    }
+
+    public void writeComponents(Connection conn, long sheetId, long studentId, GradeComponents value) {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "UPDATE grade SET usual_score = ?, exam_score = ?, usual_weight = ?, component_detail = ? WHERE sheet_id = ? AND student_id = ?")) {
+            ps.setBigDecimal(1, value == null ? null : value.usualScore());
+            ps.setBigDecimal(2, value == null ? null : value.examScore());
+            ps.setObject(3, value == null ? null : value.usualWeight(), java.sql.Types.TINYINT);
+            ps.setString(4, value == null || value.parts() == null ? null : JsonUtil.toJson(value.parts()));
+            ps.setLong(5, sheetId);
+            ps.setLong(6, studentId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("写入分项成绩失败：" + sheetId + "/" + studentId, e);
+        }
+    }
+
+    public void updateUsualWeight(Connection conn, long courseId, int weight) {
+        try (PreparedStatement ps = conn.prepareStatement("UPDATE course SET usual_weight = ? WHERE id = ?")) {
+            ps.setInt(1, weight);
+            ps.setLong(2, courseId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("保存课程默认权重失败：" + courseId, e);
         }
     }
 
@@ -527,17 +712,37 @@ public class GradeSheetDao {
         }
     }
 
-    /**
-     * 一张成绩单的变更历史，最新在前。
-     *
-     * @param limit 上限。历史全量保留（BR18），但界面只展示最近这些条，
-     *              免得哪天一门课改了几百次，一次查询把整页拖住
-     */
-    public List<ChangeEntry> history(Connection conn, long sheetId, int limit) {
+    /** 游标必须来自这张单可见的历史。无效或其他成绩单的游标不透露其内容。 */
+    public LocalDateTime historyCursorTime(Connection conn, Header header, long beforeId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_HISTORY_CURSOR)) {
+            bindHistoryScope(ps, header);
+            ps.setLong(4, beforeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getObject(1, LocalDateTime.class) : null;
+            }
+        }
+    }
+
+    private void bindHistoryScope(PreparedStatement ps, Header header) throws SQLException {
+        ps.setLong(1, header.getCourseId());
+        ps.setLong(2, header.getSheetId());
+        ps.setLong(3, header.getClassId());
+    }
+
+    /** 每页按时间和记录编号倒序，编号用于区分同一秒写入的记录。 */
+    public List<ChangeEntry> history(Connection conn, Header header, LocalDateTime beforeTime,
+                                     Long beforeId, int limit) {
         List<ChangeEntry> list = new ArrayList<>();
-        try (PreparedStatement ps = conn.prepareStatement(SQL_HISTORY)) {
-            ps.setLong(1, sheetId);
-            ps.setInt(2, limit);
+        String boundary = beforeTime == null ? "" : "AND (cl.created_at, cl.id) < (?, ?) ";
+        try (PreparedStatement ps = conn.prepareStatement(SQL_HISTORY + boundary + HISTORY_ORDER)) {
+            bindHistoryScope(ps, header);
+            int limitIndex = 4;
+            if (beforeTime != null) {
+                ps.setObject(4, beforeTime);
+                ps.setLong(5, beforeId);
+                limitIndex = 6;
+            }
+            ps.setInt(limitIndex, limit);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     ChangeEntry e = new ChangeEntry();
@@ -555,7 +760,7 @@ public class GradeSheetDao {
             }
             return list;
         } catch (SQLException e) {
-            throw new IllegalStateException("读取变更历史失败：" + sheetId, e);
+            throw new IllegalStateException("读取变更历史失败：" + header.getSheetId(), e);
         }
     }
 
@@ -571,6 +776,7 @@ public class GradeSheetDao {
                         state.setStatus(rs.getString("status"));
                         state.setConfirmedAt(rs.getString("confirmed_at"));
                         state.setVersion(rs.getInt("version"));
+                        state.setUsualWeight(rs.getInt("usual_weight"));
                     }
                 }
             }
@@ -586,6 +792,7 @@ public class GradeSheetDao {
                         row.setStudentNo(rs.getString("student_no"));
                         row.setDisplayName(rs.getString("display_name"));
                         row.setScore(rs.getBigDecimal("score"));
+                        row.setComponents(readComponents(rs));
                         if (row.getScore() != null) {
                             entered++;
                         }

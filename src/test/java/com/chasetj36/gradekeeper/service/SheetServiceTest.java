@@ -4,7 +4,7 @@ import com.chasetj36.gradekeeper.common.ApiException;
 import com.chasetj36.gradekeeper.dao.GradeSheetDao;
 import com.chasetj36.gradekeeper.model.GradeSubmit;
 import com.chasetj36.gradekeeper.model.SheetState;
-import com.google.gson.Gson;
+import com.chasetj36.gradekeeper.common.JsonUtil;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -111,6 +111,34 @@ class SheetServiceTest {
         assertNoWrites();
     }
 
+    @Test void unchangedFractionRemainsThroughSaveWithLowerPrecision() {
+        dao.decimals = 0;
+        dao.scores.put(10L, new BigDecimal("59.90"));
+        service.saveDraft(1, 7, body("059.9", "86"));
+        assertEquals(new BigDecimal("59.90"), dao.scores.get(10L));
+        assertEquals(new BigDecimal("86"), dao.scores.get(11L));
+        assertTrue(committed);
+    }
+
+    @Test void omittedFractionIsPublishedUnchangedAfterPrecisionReduction() {
+        dao.decimals = 0;
+        dao.scores.put(11L, new BigDecimal("59.9"));
+        service.confirm(1, 7, body("86"));
+        assertEquals(new BigDecimal("59.9"), dao.published.get(11L));
+        assertEquals("confirmed", dao.status);
+    }
+
+    @Test void changedFractionIsStillRejectedAfterPrecisionReduction() {
+        dao.decimals = 0;
+        dao.scores.put(10L, new BigDecimal("59.9"));
+        assertEquals("INVALID_SCORES", assertThrows(ApiException.class,
+                () -> service.saveDraft(1, 7, body("59.8", "86"))).getCode());
+        assertNoWrites();
+        assertEquals("INVALID_SCORES", assertThrows(ApiException.class,
+                () -> service.confirm(1, 7, body("59.8", "86"))).getCode());
+        assertNoWrites();
+    }
+
     @Test void duplicateRowsAreRejectedWithoutSaving() {
         GradeSubmit body = body("90", "95");
         body.getRows().get(1).setStudentId(10L);
@@ -156,20 +184,20 @@ class SheetServiceTest {
         Map<Long, BigDecimal> published = new LinkedHashMap<>();
         List<String> batches = new ArrayList<>(), actions = new ArrayList<>();
         String status = "draft";
-        int version = 4, writes;
+        int version = 4, writes, decimals = 1;
         boolean failPublish, failNotify;
-        final Gson gson = new Gson();
+
 
         FakeGrades() { scores.put(10L, new BigDecimal("80")); scores.put(11L, new BigDecimal("70")); }
 
         @Override public Header lockHeader(Connection c, long id) {
-            return gson.fromJson("{\"sheetId\":7,\"courseId\":2,\"classId\":3,\"teacherId\":1,"
-                    + "\"maxScore\":100,\"decimalPlaces\":1,\"version\":" + version
+            return JsonUtil.fromJson("{\"sheetId\":7,\"courseId\":2,\"classId\":3,\"teacherId\":1,"
+                    + "\"maxScore\":100,\"decimalPlaces\":" + decimals + ",\"version\":" + version
                     + ",\"status\":\"" + status + "\"}", Header.class);
         }
         @Override public Map<Long, Member> members(Connection c, long course, long clazz) {
             Map<Long, Member> result = new LinkedHashMap<>();
-            for (long id : new long[]{10, 11}) result.put(id, gson.fromJson(
+            for (long id : new long[]{10, 11}) result.put(id, JsonUtil.fromJson(
                     "{\"studentId\":" + id + ",\"studentNo\":\"S" + id
                             + "\",\"displayName\":\"Student " + id + "\"}", Member.class));
             return result;
@@ -179,6 +207,7 @@ class SheetServiceTest {
             version++; writes++; status = "confirmed"; return 1;
         }
         @Override public int touchVersion(Connection c, long id, int oldVersion) { version++; writes++; return 1; }
+        @Override public Map<Long, com.chasetj36.gradekeeper.model.GradeComponents> components(Connection c, long id) { return Map.of(); }
         @Override public void upsertGrade(Connection c, long sheet, long student, BigDecimal score, long operator) {
             writes++; scores.put(student, score);
         }

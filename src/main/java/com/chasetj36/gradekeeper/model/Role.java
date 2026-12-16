@@ -9,7 +9,8 @@ package com.chasetj36.gradekeeper.model;
 public enum Role {
 
     TEACHER("teacher", "教师"),
-    STUDENT("student", "学生");
+    STUDENT("student", "学生"),
+    REGISTRAR("registrar", "教务");
 
     private final String code;
     private final String label;

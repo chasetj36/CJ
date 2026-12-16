@@ -33,6 +33,10 @@ DROP PROCEDURE IF EXISTS sp_refresh_grade_summary;
 DROP PROCEDURE IF EXISTS sp_refresh_all_grade_summary;
 DROP TABLE IF EXISTS profile_request;
 DROP TABLE IF EXISTS grade_publication;
+DROP TABLE IF EXISTS grade_correction;
+DROP VIEW IF EXISTS grade_effective;
+DROP TABLE IF EXISTS grade_exam_decision;
+DROP TABLE IF EXISTS grade_exam_attempt;
 DROP TABLE IF EXISTS grade_review;
 DROP TABLE IF EXISTS notification;
 DROP TABLE IF EXISTS change_log;
@@ -86,7 +90,7 @@ CREATE TABLE account (
   PRIMARY KEY (id),
   UNIQUE KEY uk_account_login (login_name),
   KEY idx_account_role (role),
-  CONSTRAINT ck_account_role CHECK (role IN ('teacher', 'student'))
+  CONSTRAINT ck_account_role CHECK (role IN ('teacher', 'student', 'registrar'))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci
   COMMENT = '账号，教师与学生共用';
 
@@ -124,7 +128,7 @@ CREATE TABLE student (
 -- 修改口径只影响新录入的校验，不回写已有分数。
 CREATE TABLE course (
   id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
-  code           VARCHAR(20)     NOT NULL                COMMENT '课程代码，2-20 位大写字母/数字/连字符，全局唯一，可改',
+  code           VARCHAR(20)     NOT NULL                COMMENT '课程代码，2-20 位大写字母/数字/连字符，同一学期内唯一，可改',
   name           VARCHAR(100)    NOT NULL                COMMENT '课程名称，1-100 字符，可改',
   teacher_id     BIGINT UNSIGNED NOT NULL                COMMENT '归属教师，创建后不可改',
   max_score      DECIMAL(6,2)    NOT NULL DEFAULT 100.00 COMMENT '分数上限，正数，且不低于已保存分数的最大值',
@@ -132,8 +136,14 @@ CREATE TABLE course (
   pass_score     DECIMAL(6,2)    NOT NULL DEFAULT 60.00  COMMENT '及格线，0 到分数上限之间；仅用于教师端统计',
   created_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   updated_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
+  usual_weight   TINYINT UNSIGNED NOT NULL DEFAULT 40 COMMENT '分项成绩的默认平时权重',
+  component_scheme JSON NULL COMMENT '自定义分项方案，空值沿用平时与期末',
+  registrar_id BIGINT UNSIGNED NULL,
+  entry_deadline DATETIME NULL,
+  archived_at DATETIME NULL,
+  term_code      VARCHAR(11)     NOT NULL DEFAULT ''     COMMENT '学期，例如 2026-2027-1，空串表示未归学期',
   PRIMARY KEY (id),
-  UNIQUE KEY uk_course_code (code),
+  UNIQUE KEY uk_course_code_term (code, term_code),
   KEY idx_course_teacher (teacher_id),
   CONSTRAINT fk_course_teacher FOREIGN KEY (teacher_id) REFERENCES account (id),
   CONSTRAINT ck_course_max     CHECK (max_score > 0),
@@ -183,6 +193,7 @@ CREATE TABLE grade_sheet (
   version      INT             NOT NULL DEFAULT 0       COMMENT '乐观锁版本号，每次成功保存或确认加一',
   confirmed_by BIGINT UNSIGNED NULL                     COMMENT '最近一次确认的确认人；解锁后保留不清空',
   confirmed_at DATETIME        NULL                     COMMENT '最近一次确认的时间；解锁后保留不清空',
+  leaderboard_visible BOOLEAN  NOT NULL DEFAULT FALSE   COMMENT '同课程同班学生可查看已公布的实名成绩榜',
   created_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   updated_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
   PRIMARY KEY (id),
@@ -214,6 +225,10 @@ CREATE TABLE grade (
   sheet_id           BIGINT UNSIGNED NOT NULL                COMMENT '所属成绩单',
   student_id         BIGINT UNSIGNED NOT NULL                COMMENT '学生账号 id',
   score              DECIMAL(6,2)    NULL                    COMMENT '分数；NULL=未录入，不等于 0 分',
+  usual_score        DECIMAL(6,2)    NULL,
+  exam_score         DECIMAL(6,2)    NULL,
+  component_detail   JSON            NULL,
+  usual_weight       TINYINT UNSIGNED NULL,
   published_score    DECIMAL(6,2)    NULL                    COMMENT '已公布分数，确认时从 score 冻结；NULL=从未公布',
   updated_by         BIGINT UNSIGNED NULL                    COMMENT '最近一次录入人',
   updated_at         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最近更新时间',
@@ -344,6 +359,10 @@ CREATE TABLE IF NOT EXISTS profile_request (
  CONSTRAINT ck_profile_status CHECK (status IN ('pending','approved','rejected'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS grade_publication (
+ usual_score DECIMAL(6,2) NULL,
+ exam_score DECIMAL(6,2) NULL,
+ component_detail JSON NULL,
+ usual_weight TINYINT UNSIGNED NULL,
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  sheet_id BIGINT UNSIGNED NOT NULL,
  course_id BIGINT UNSIGNED NOT NULL,
@@ -360,6 +379,68 @@ CREATE TABLE IF NOT EXISTS grade_publication (
  KEY idx_publication_student (student_id,course_id,id),
  CONSTRAINT ck_publication_source CHECK (source IN ('baseline','confirmed'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS grade_correction (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    course_id BIGINT UNSIGNED NOT NULL,
+    sheet_id BIGINT UNSIGNED NOT NULL,
+    teacher_id BIGINT UNSIGNED NOT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'pending',
+    reason VARCHAR(500) NOT NULL,
+    request_body JSON NOT NULL,
+    changes JSON NOT NULL,
+    submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewer_id BIGINT UNSIGNED NULL,
+    review_note VARCHAR(500) NULL,
+    reviewed_at DATETIME NULL,
+    pending_sheet_id BIGINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN status = 'pending' THEN sheet_id END) STORED,
+    UNIQUE KEY uk_correction_pending (pending_sheet_id),
+    KEY idx_correction_course (course_id, status, id),
+    KEY idx_correction_sheet (sheet_id, id),
+    CONSTRAINT ck_correction_status CHECK (status IN ('pending','approved','rejected'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS grade_exam_attempt (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    sheet_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    kind VARCHAR(20) NOT NULL,
+    score DECIMAL(6,2) NULL,
+    note VARCHAR(500) NOT NULL DEFAULT '',
+    recorded_by BIGINT UNSIGNED NOT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_exam_attempt (sheet_id, student_id, id),
+    CONSTRAINT fk_attempt_sheet FOREIGN KEY (sheet_id) REFERENCES grade_sheet(id),
+    CONSTRAINT ck_exam_attempt CHECK (
+      (kind IN ('absent','deferred') AND score IS NULL) OR
+      (kind IN ('makeup','retake','deferred_exam') AND score IS NOT NULL AND score >= 0)
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS grade_exam_decision (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    sheet_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    attempt_id BIGINT UNSIGNED NOT NULL,
+    final_score DECIMAL(6,2) NULL,
+    decimal_places TINYINT UNSIGNED NOT NULL,
+    note VARCHAR(500) NOT NULL DEFAULT '',
+    approved_by BIGINT UNSIGNED NOT NULL,
+    published_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_exam_decision (sheet_id, student_id, id),
+    CONSTRAINT fk_exam_decision_attempt FOREIGN KEY (attempt_id) REFERENCES grade_exam_attempt(id),
+    CONSTRAINT ck_exam_decision_score CHECK (final_score IS NULL OR final_score >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE OR REPLACE VIEW grade_effective AS
+SELECT g.sheet_id, g.student_id, d.id AS decision_id, a.kind AS exam_source,
+       d.published_at AS exam_published_at, d.decimal_places AS exam_decimals,
+       CASE WHEN d.id IS NULL THEN g.published_score ELSE d.final_score END AS score
+FROM grade g
+LEFT JOIN grade_exam_decision d ON d.id=(
+    SELECT MAX(e.id) FROM grade_exam_decision e WHERE e.sheet_id=g.sheet_id AND e.student_id=g.student_id
+)
+LEFT JOIN grade_exam_attempt a ON a.id=d.attempt_id;
+
 -- Existing data becomes a single explicitly labelled baseline, never invented historical versions.
 INSERT INTO grade_publication(sheet_id,course_id,student_id,sheet_version,course_label,teacher_name,
  score,decimal_places,note,source,published_at)

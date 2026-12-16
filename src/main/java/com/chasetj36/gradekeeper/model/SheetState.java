@@ -30,6 +30,11 @@ public class SheetState {
 
     private List<GradeRow> rows;
 
+    private Integer usualWeight;
+
+    public Integer getUsualWeight() { return usualWeight; }
+    public void setUsualWeight(Integer usualWeight) { this.usualWeight = usualWeight; }
+
     public long getSheetId() {
         return sheetId;
     }

@@ -9,6 +9,7 @@
 .profile-field { padding:18px; background:#f7f9fc; border:1px solid var(--line-2); border-radius:10px; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:10px; }
 .profile-field dt { color:var(--muted); font-size:12px; }
 .profile-field dd { margin:0; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+.profile-field-action { align-self:flex-start; font-size:12px; }
 .profile-basic-fields .profile-field:last-child { grid-column:span 2; }
 .profile-contact-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .profile-contact-note { margin:0; font-size:12px; line-height:1.8; color:var(--muted); overflow-wrap:anywhere; }

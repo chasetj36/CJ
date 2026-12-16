@@ -17,6 +17,9 @@
         <p class="greet-sub">正在读取今日待办…</p>
       </div>
       <div class="greet-right">
+        <select class="input dashboard-filter dashboard-term-filter" id="dashboardTermFilter" aria-label="看板学期" disabled>
+          <option value="all">全部学期</option>
+        </select>
         <div class="search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
           <input placeholder="搜索课程或学生">
@@ -86,12 +89,12 @@
 </div>
 <aside class="dashboard-side">
 <section class="card"><div class="card-head"><div><h2 class="card-title">下一步处理</h2><p class="card-sub">先核对已录齐的班级，再继续补录</p></div></div><div id="pendingList"></div>
-<div class="review-inbox-head"><strong>成绩复核 <span id="reviewInboxCount"></span></strong><a href="affairs.html?tab=reviews">处理复核 →</a></div><div id="reviewInbox"><p class="insight-note">正在读取复核待办…</p></div></section>
+<div class="review-inbox-head"><strong>成绩复核（全部学期） <span id="reviewInboxCount"></span></strong><a href="affairs.html?tab=reviews">处理复核 →</a></div><div id="reviewInbox"><p class="insight-note">正在读取复核待办…</p></div></section>
 <section class="card"><div class="card-head"><h2 class="card-title">教学关注建议</h2><span class="dashboard-subtle-tag">规则辅助</span></div>
 <div id="attentionList"><p class="list-hint">正在整理建议…</p></div><p class="insight-note">根据登记状态和低于课程及格线的人数提示核对，不作学业预测。</p></section>
 
 </aside>
-<section class="card dashboard-activity"><div class="card-head"><div><h2 class="card-title">近期操作</h2><p class="card-sub">仅本人课程 · 最近 5 组操作</p></div><button type="button" class="btn btn-ghost btn-sm" id="activityRefresh">刷新</button></div>
+<section class="card dashboard-activity"><div class="card-head"><div><h2 class="card-title">近期操作</h2><p class="card-sub">全部学期 · 最近 5 组操作</p></div><button type="button" class="btn btn-ghost btn-sm" id="activityRefresh">刷新</button></div>
 <ul class="activity-list" id="recentActivity"><li class="list-hint">正在加载操作记录…</li></ul></section>
 </div>
   </div>
@@ -99,6 +102,7 @@
 
 <script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
+<script src="assets/js/academic-term.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/dashboard-insights.js"></script>
 </body>

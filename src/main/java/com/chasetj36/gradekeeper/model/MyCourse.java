@@ -4,8 +4,7 @@ package com.chasetj36.gradekeeper.model;
  * 学生端「我的课程与成绩」里的一门课。
  *
  * <p>只装学生该看到的东西：课程本身、任课教师、加入时的班级、公布状态与已公布分数。
- * 刻意不含成员数、已录人数、平均分、及格人数这些统计——它们属于教师端（BR11），
- * 也从不下发到学生接口。
+ * 班内名次随本人的已公布成绩返回，教师内部的录分统计保持在教师端。
  *
  * <p>{@code score} 是已经按课程小数位格式化好的字符串，不是数字：
  * 90.00 存库、1 位小数应显示 90.0、0 位应显示 90，这套换算只做一次，
@@ -16,6 +15,7 @@ public class MyCourse {
     private long courseId;
     private String code;
     private String name;
+    private String termCode;
 
     /** 任课教师姓名 */
     private String teacher;
@@ -34,7 +34,22 @@ public class MyCourse {
 
     /** 已公布的分数，已按课程小数位格式化；未公布为 null */
     private String score;
+    private String examSource;
+
+    public String getExamSource() { return examSource; }
+    public void setExamSource(String value) { examSource = value; }
     private String reviewStatus;
+    private ClassRank classRank;
+
+    /** 本人最近一次公布时的分项成绩；仅公布总评时为 null。 */
+    private GradeComponents components;
+
+    public record ClassRank(int position, int participants, boolean tied, boolean leaderboardAvailable) {}
+
+    public GradeComponents getComponents() { return components; }
+    public void setComponents(GradeComponents value) { components = value; }
+    public ClassRank getClassRank() { return classRank; }
+    public void setClassRank(ClassRank rank) { classRank = rank; }
     public String getReviewStatus() { return reviewStatus; }
     public void setReviewStatus(String value) { reviewStatus=value; }
 
@@ -52,6 +67,14 @@ public class MyCourse {
 
     public void setCode(String code) {
         this.code = code;
+    }
+
+    public String getTermCode() {
+        return termCode;
+    }
+
+    public void setTermCode(String termCode) {
+        this.termCode = termCode;
     }
 
     public String getName() {

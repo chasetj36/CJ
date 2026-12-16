@@ -16,6 +16,7 @@ public class Course {
     private long id;
     private String code;
     private String name;
+    private String termCode;
     private long teacherId;
 
     /** 分数上限，录入时不得超出 */
@@ -33,6 +34,25 @@ public class Course {
     /** 按加入时的班级分出的组，每组的成绩单状态与人数 */
     private List<CourseSheet> sheets = new ArrayList<>();
 
+    private Integer usualWeight;
+    private Long registrarId;
+    private java.time.LocalDateTime entryDeadline;
+    private java.time.LocalDateTime archivedAt;
+
+    public Long getRegistrarId() { return registrarId; }
+    public void setRegistrarId(Long value) { registrarId = value; }
+    public java.time.LocalDateTime getEntryDeadline() { return entryDeadline; }
+    public void setEntryDeadline(java.time.LocalDateTime value) { entryDeadline = value; }
+    public java.time.LocalDateTime getArchivedAt() { return archivedAt; }
+    public void setArchivedAt(java.time.LocalDateTime value) { archivedAt = value; }
+    private List<GradeComponents.Weight> componentScheme;
+
+    public List<GradeComponents.Weight> getComponentScheme() { return componentScheme; }
+    public void setComponentScheme(List<GradeComponents.Weight> value) { componentScheme = value; }
+
+    public Integer getUsualWeight() { return usualWeight; }
+    public void setUsualWeight(Integer usualWeight) { this.usualWeight = usualWeight; }
+
     public long getId() {
         return id;
     }
@@ -47,6 +67,14 @@ public class Course {
 
     public void setCode(String code) {
         this.code = code;
+    }
+
+    public String getTermCode() {
+        return termCode;
+    }
+
+    public void setTermCode(String termCode) {
+        this.termCode = termCode;
     }
 
     public String getName() {

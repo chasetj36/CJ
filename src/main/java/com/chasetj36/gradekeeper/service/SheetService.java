@@ -2,15 +2,19 @@ package com.chasetj36.gradekeeper.service;
 
 import com.chasetj36.gradekeeper.common.ApiException;
 import com.chasetj36.gradekeeper.dao.GradeSheetDao;
+import com.chasetj36.gradekeeper.dao.GradeCorrectionDao;
 import com.chasetj36.gradekeeper.db.DBUtil;
 import com.chasetj36.gradekeeper.model.ChangeEntry;
 import com.chasetj36.gradekeeper.model.GradeSubmit;
+import com.chasetj36.gradekeeper.model.GradeComponents;
+import com.chasetj36.gradekeeper.model.SheetPublications;
 import com.chasetj36.gradekeeper.model.ScoreError;
 import com.chasetj36.gradekeeper.model.SheetState;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,15 +29,13 @@ import java.util.UUID;
  */
 public class SheetService {
 
-    /**
-     * 变更历史一次最多返回多少条。
-     *
-     * <p>历史本身全量保留、不清理（BR18），限制的只是单次查询。
-     * 一门课一学期改上百次是正常的，界面没法一屏放下，也没必要全搬。
-     */
-    private static final int HISTORY_LIMIT = 200;
+    private static final int LEGACY_HISTORY_LIMIT = 200;
+    private static final int MAX_HISTORY_PAGE_SIZE = 100;
+
+    public record HistoryPage(List<ChangeEntry> items, String nextBefore) {}
 
     private final GradeSheetDao dao;
+    private final GradeCorrectionDao corrections = new GradeCorrectionDao();
     private final ConnectionProvider connections;
 
     public SheetService() {
@@ -115,11 +117,12 @@ public class SheetService {
 
         return inTransaction(conn -> {
             GradeSheetDao.Header h = requireEditable(conn, teacherId, sheetId, body.getVersion());
+            ensureNoPendingCorrection(conn, h);
 
             Map<Long, GradeSheetDao.Member> members = dao.members(conn, h.getCourseId(), h.getClassId());
             Map<Long, BigDecimal> saved = dao.scores(conn, sheetId);
 
-            Map<Long, BigDecimal> accepted = validateRows(body, members, h);
+            Accepted accepted = validateRows(body, members, h, saved);
 
             if (dao.touchVersion(conn, sheetId, h.getVersion()) == 0) {
                 throw ApiException.conflict("VERSION_CONFLICT",
@@ -127,7 +130,7 @@ public class SheetService {
             }
 
             String batchId = UUID.randomUUID().toString();
-            writeChanges(conn, teacherId, sheetId, h, saved, accepted, batchId);
+            writeChanges(conn, teacherId, sheetId, h, saved, accepted, body.getUsualWeight(), batchId);
 
             dao.refreshSummary(conn, sheetId);
             return dao.loadState(conn, sheetId);
@@ -141,69 +144,196 @@ public class SheetService {
      * 否则 0 分的学生会被当成没填，永远确认不了。
      */
     public SheetState confirm(long teacherId, long sheetId, GradeSubmit body) {
-        if (body == null || body.getVersion() == null) {
-            throw ApiException.badRequest("缺少版本号，无法判断是否与他人冲突，请刷新页面重试");
-        }
-
+        requireVersion(body);
         return inTransaction(conn -> {
             GradeSheetDao.Header h = requireEditable(conn, teacherId, sheetId, body.getVersion());
-
-            Map<Long, GradeSheetDao.Member> members = dao.members(conn, h.getCourseId(), h.getClassId());
-            if (members.isEmpty()) {
-                throw ApiException.badRequest("这个分组还没有成员，没有可确认的成绩单");
+            if (h.hasPublication() && h.getRegistrarId() != null) {
+                throw ApiException.conflict("CORRECTION_REVIEW_REQUIRED", "更正已公布成绩须提交教务审批");
             }
-
-            Map<Long, BigDecimal> saved = dao.scores(conn, sheetId);
-            Map<Long, BigDecimal> accepted = validateRows(body, members, h);
-            Map<Long, BigDecimal> finalScores = new LinkedHashMap<>(saved);
-            finalScores.putAll(accepted);
-            List<String> missing = new ArrayList<>();
-            for (GradeSheetDao.Member m : members.values()) {
-                if (finalScores.get(m.getStudentId()) == null) {
-                    missing.add(m.getDisplayName());
-                }
-            }
-            if (!missing.isEmpty()) {
-                throw ApiException.badRequest("INCOMPLETE_SHEET",
-                        "还有 " + missing.size() + " 人没有录入成绩，不能最终确认（0 分算已录入）",
-                        Map.of("missing", missing, "count", missing.size()));
-            }
-
-            // 本次未提交的旧分数也须符合当前课程规则。
-            List<ScoreError> finalErrors = new ArrayList<>();
-            for (GradeSheetDao.Member m : members.values()) {
-                String problem = checkScore(finalScores.get(m.getStudentId()), h);
-                if (problem != null) {
-                    finalErrors.add(new ScoreError(m.getStudentId(), m.getStudentNo(),
-                            m.getDisplayName(), plain(finalScores.get(m.getStudentId())), problem));
-                }
-            }
-            if (!finalErrors.isEmpty()) {
-                throw ApiException.badRequest("INVALID_SCORES", "成绩未通过当前录分规则，未公布任何修改",
-                        Map.of("errors", finalErrors));
-            }
-
-            if (dao.confirm(conn, sheetId, h.getVersion(), teacherId) == 0) {
-                throw ApiException.conflict("VERSION_CONFLICT",
-                        "本成绩单已被其他窗口更新，本次确认被拒绝，没有做任何修改");
-            }
-
-            String batchId = UUID.randomUUID().toString();
-            writeChanges(conn, teacherId, sheetId, h, saved, accepted, batchId);
-
-            // 确认即公布：把当前分数冻结进 published_score，学生端只读这一列。
-            // 与改状态同事务，要么两件事都成，要么都不成——
-            // 若漏了这一步，学生会看到"已公布但没有分数"，比不公布更难解释。
-            dao.recordPublication(conn, sheetId, body.getPublicationNote());
-            dao.publishScores(conn, sheetId);
+            SheetState state = publish(conn, h, teacherId, body, preparePublication(conn, h, body));
             dao.notifyPublication(conn, sheetId);
-
-            dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, batchId,
-                    teacherId, "confirm", null, "draft", "confirmed", null);
-
-            dao.refreshSummary(conn, sheetId);
-            return dao.loadState(conn, sheetId);
+            return state;
         });
+    }
+
+    private void requireVersion(GradeSubmit body) {
+        if (body == null || body.getVersion() == null) {
+            throw ApiException.badRequest("缺少成绩单版本号，请刷新页面重试");
+        }
+    }
+
+    private record PreparedPublication(Map<Long, GradeSheetDao.Member> members, Map<Long, BigDecimal> saved,
+            Accepted accepted, Map<Long, BigDecimal> finalScores) {}
+
+    private PreparedPublication preparePublication(Connection conn, GradeSheetDao.Header h, GradeSubmit body) {
+        long sheetId = h.getSheetId();
+        Map<Long, GradeSheetDao.Member> members = dao.members(conn, h.getCourseId(), h.getClassId());
+        if (members.isEmpty()) {
+            throw ApiException.badRequest("这个分组还没有成员，没有可确认的成绩单");
+        }
+
+        Map<Long, BigDecimal> saved = dao.scores(conn, sheetId);
+        Accepted accepted = validateRows(body, members, h, saved);
+        Map<Long, BigDecimal> finalScores = new LinkedHashMap<>(saved);
+        finalScores.putAll(accepted.scores());
+        List<String> missing = new ArrayList<>();
+        var examPublished = h.getRegistrarId() == null ? java.util.Set.<Long>of() : dao.examPublishedStudents(conn, sheetId);
+        for (GradeSheetDao.Member m : members.values()) {
+            if (finalScores.get(m.getStudentId()) == null && !examPublished.contains(m.getStudentId())) {
+                missing.add(m.getDisplayName());
+            }
+        }
+        if (!missing.isEmpty()) {
+            throw ApiException.badRequest("INCOMPLETE_SHEET",
+                    "还有 " + missing.size() + " 人没有录入成绩，不能最终确认（0 分算已录入）",
+                    Map.of("missing", missing, "count", missing.size()));
+        }
+
+        // 旧成绩保留录入时的精度，只有实际改动的分数按当前精度校验。
+        List<ScoreError> finalErrors = new ArrayList<>();
+        for (GradeSheetDao.Member m : members.values()) {
+            BigDecimal score = finalScores.get(m.getStudentId());
+            if (score == null) continue;
+            String problem = checkScore(score, h, sameScore(saved.get(m.getStudentId()), score));
+            if (problem != null) {
+                finalErrors.add(new ScoreError(m.getStudentId(), m.getStudentNo(),
+                        m.getDisplayName(), plain(finalScores.get(m.getStudentId())), problem));
+            }
+        }
+        if (!finalErrors.isEmpty()) {
+            throw ApiException.badRequest("INVALID_SCORES", "成绩未通过当前录分规则，未公布任何修改",
+                    Map.of("errors", finalErrors));
+        }
+        return new PreparedPublication(members, saved, accepted, finalScores);
+    }
+
+    private SheetState publish(Connection conn, GradeSheetDao.Header h, long actor, GradeSubmit body, PreparedPublication prepared) {
+        if (dao.confirm(conn, h.getSheetId(), h.getVersion(), actor) == 0) {
+            throw ApiException.conflict("VERSION_CONFLICT",
+                    "本成绩单已被其他窗口更新，本次确认被拒绝，没有做任何修改");
+        }
+
+        String batchId = UUID.randomUUID().toString();
+        writeChanges(conn, actor, h.getSheetId(), h, prepared.saved(), prepared.accepted(), body.getUsualWeight(), batchId);
+
+        // 确认即公布：把当前分数冻结进 published_score，学生端只读这一列。
+        // 与改状态同事务，要么两件事都成，要么都不成——
+        // 若漏了这一步，学生会看到"已公布但没有分数"，比不公布更难解释。
+        dao.recordPublication(conn, h.getSheetId(), body.getPublicationNote());
+        dao.publishScores(conn, h.getSheetId());
+
+        dao.log(conn, h.getCourseId(), h.getClassId(), h.getSheetId(), batchId,
+                actor, "confirm", null, "draft", "confirmed", null);
+
+        dao.refreshSummary(conn, h.getSheetId());
+        return dao.loadState(conn, h.getSheetId());
+    }
+
+    public List<GradeCorrectionDao.Change> correctionPreview(long teacherId, long sheetId, GradeSubmit body) {
+        requireVersion(body);
+        return inTransaction(conn -> {
+            var h = requireEditable(conn, teacherId, sheetId, body.getVersion());
+            requireManagedPublication(h);
+            return correctionChanges(conn, h, preparePublication(conn, h, body));
+        });
+    }
+
+    public long requestCorrection(long teacherId, long sheetId, GradeSubmit body) {
+        requireVersion(body);
+        String reason = body.getPublicationNote() == null ? "" : body.getPublicationNote().strip();
+        if (reason.isEmpty() || reason.length() > 500) throw ApiException.badRequest("请填写 500 字以内的更正说明");
+        body.setPublicationNote(reason);
+        return inTransaction(conn -> {
+            var h = requireEditable(conn, teacherId, sheetId, body.getVersion());
+            requireManagedPublication(h);
+            ensureNoPendingCorrection(conn, h);
+            var changes = correctionChanges(conn, h, preparePublication(conn, h, body));
+            if (changes.isEmpty()) throw ApiException.badRequest("本次成绩及分项与上次公布一致");
+            return corrections.insert(conn, h, teacherId, body, changes);
+        });
+    }
+
+    public List<GradeCorrectionDao.Review> teacherCorrections(long teacherId, long sheetId) {
+        return inTransaction(conn -> {
+            requireReadOwner(conn, teacherId, sheetId);
+            return corrections.bySheet(conn, sheetId);
+        });
+    }
+
+    public List<GradeCorrectionDao.Review> pendingCorrections(long registrar, boolean history) {
+        return inTransaction(conn -> corrections.byRegistrar(conn, registrar, history));
+    }
+
+    public void resolveCorrection(long registrar, long id, GradeCorrectionDao.Decision decision) {
+        if (decision == null || decision.approve() == null) throw ApiException.badRequest("请选择审批结果");
+        String note = decision.note() == null ? "" : decision.note().strip();
+        if (note.length() > 500 || (!decision.approve() && note.isEmpty())) {
+            throw ApiException.badRequest("驳回须说明原因，审批意见最多 500 字");
+        }
+        inTransaction(conn -> {
+            var request = corrections.forReviewer(conn, registrar, id);
+            var h = requireOwned(conn, request.teacherId(), request.sheetId());
+            if (!Long.valueOf(registrar).equals(h.getRegistrarId())) throw ApiException.forbidden("该申请不在您的教务管理范围内");
+            if (decision.approve()) {
+                GradeSubmit body = request.body();
+                requireEditable(conn, request.teacherId(), h.getSheetId(), body.getVersion());
+                var prepared = preparePublication(conn, h, body);
+                var changes = correctionChanges(conn, h, prepared);
+                if (!changes.equals(request.changes())) {
+                    throw ApiException.conflict("CORRECTION_CHANGED", "实际差异已变化，请退回教师重新提交");
+                }
+                publish(conn, h, registrar, body, prepared);
+                dao.notifyApprovedCorrection(conn, h.getSheetId(), changes);
+            }
+            corrections.resolve(conn, id, registrar, decision.approve(), note);
+            return null;
+        });
+    }
+
+    private void requireManagedPublication(GradeSheetDao.Header h) {
+        if (!h.hasPublication() || h.getRegistrarId() == null) {
+            throw ApiException.badRequest("本成绩单无需走更正审批");
+        }
+    }
+
+    private void ensureNoPendingCorrection(Connection conn, GradeSheetDao.Header h) {
+        if (h.getRegistrarId() != null && corrections.hasPending(conn, h.getSheetId())) {
+            throw ApiException.conflict("CORRECTION_PENDING", "此成绩单已有待审批的更正申请，请等待教务处理");
+        }
+    }
+
+    private List<GradeCorrectionDao.Change> correctionChanges(Connection conn, GradeSheetDao.Header h, PreparedPublication prepared) {
+        Map<Long, GradeComponents> savedParts = dao.components(conn, h.getSheetId());
+        Map<Long, SheetPublications.Row> previous = new LinkedHashMap<>();
+        try {
+            var versions = dao.publicationVersions(conn, h.getSheetId(), null, 1);
+            if (!versions.isEmpty()) {
+                dao.publication(conn, h.getSheetId(), versions.get(0).version()).rows()
+                        .forEach(row -> previous.put(row.studentId(), row));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取更正前的公布记录失败", e);
+        }
+        Map<Long, BigDecimal> originalTotals = dao.publishedScores(conn, h.getSheetId());
+        List<GradeCorrectionDao.Change> result = new ArrayList<>();
+        for (var member : prepared.members().values()) {
+            long id = member.getStudentId();
+            BigDecimal oldTotal = originalTotals.get(id);
+            BigDecimal newTotal = prepared.finalScores().get(id);
+            var old = previous.remove(id);
+            var oldParts = old == null ? null : old.components();
+            var newParts = prepared.accepted().components().get(id);
+            if (newParts == null && sameScore(prepared.saved().get(id), newTotal)) newParts = savedParts.get(id);
+            if (!sameScore(oldTotal, newTotal) || !java.util.Objects.equals(oldParts, newParts)) {
+                result.add(new GradeCorrectionDao.Change(id, member.getStudentNo(), member.getDisplayName(),
+                        plain(oldTotal), plain(newTotal), describe(oldParts), describe(newParts)));
+            }
+        }
+        for (var old : previous.values()) {
+            result.add(new GradeCorrectionDao.Change(old.studentId(), old.studentNo(), old.name(),
+                    old.score(), null, describe(old.components()), null));
+        }
+        return result;
     }
 
     /**
@@ -223,6 +353,7 @@ public class SheetService {
 
         return inTransaction(conn -> {
             GradeSheetDao.Header h = requireOwned(conn, teacherId, sheetId);
+            if (h.getArchivedAt() != null) throw ApiException.conflict("COURSE_ARCHIVED", "课程已归档，请联系教务");
 
             // 已经不是已确认态还来解锁，多半是另一个窗口刚解锁过。
             // 用 409 而不是静默成功：前端据此提示"别人已经解锁了"，而不是假装自己做成了。
@@ -255,25 +386,99 @@ public class SheetService {
      * <p>权限判断和写接口一致：先回答"有没有这张单"（404），再回答"是不是你的"（403）。
      */
     public List<ChangeEntry> history(long teacherId, long sheetId) {
+        return readHistory(teacherId, sheetId, null, LEGACY_HISTORY_LIMIT);
+    }
+
+    public HistoryPage historyPage(long teacherId, long sheetId, Long beforeId, int limit) {
+        if (limit < 1 || limit > MAX_HISTORY_PAGE_SIZE) {
+            throw ApiException.badRequest("每页条数必须在 1 到 100 之间");
+        }
+        List<ChangeEntry> entries = readHistory(teacherId, sheetId, beforeId, limit + 1);
+        if (entries.size() <= limit) {
+            return new HistoryPage(entries, null);
+        }
+        return new HistoryPage(List.copyOf(entries.subList(0, limit)),
+                Long.toString(entries.get(limit - 1).getId()));
+    }
+
+    private static final int PUBLICATION_PAGE_SIZE = 20;
+
+    public SheetPublications.Page publications(long teacherId, long sheetId, Long before, Long version) {
+        if ((before != null && (before < 1 || version != null)) || (version != null && version < 0)) {
+            throw ApiException.badRequest("公布记录查询参数不合法");
+        }
         try (Connection conn = connections.open()) {
-            GradeSheetDao.Header h = dao.header(conn, sheetId);
-            if (h == null) {
-                throw ApiException.notFound("成绩单不存在：" + sheetId);
+            requireReadOwner(conn, teacherId, sheetId);
+            if (version != null) {
+                var snapshot = dao.publication(conn, sheetId, version);
+                if (snapshot == null) throw ApiException.notFound("该成绩单没有这个公布版本");
+                return new SheetPublications.Page(List.of(), null, snapshot);
             }
-            if (h.getTeacherId() != teacherId) {
-                throw ApiException.forbidden("无权查看该成绩单的变更历史");
+
+            var found = dao.publicationVersions(conn, sheetId, before, PUBLICATION_PAGE_SIZE + 1);
+            boolean more = found.size() > PUBLICATION_PAGE_SIZE;
+            var versions = more ? List.copyOf(found.subList(0, PUBLICATION_PAGE_SIZE)) : found;
+            Long nextBefore = more ? versions.get(versions.size() - 1).version() : null;
+            var latest = versions.isEmpty() ? null : dao.publication(conn, sheetId, versions.get(0).version());
+            return new SheetPublications.Page(versions, nextBefore, latest);
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取成绩公布记录失败", e);
+        }
+    }
+
+    public record LeaderboardSetting(Boolean visible) {}
+
+    /** Applies to the assigned class only and never changes the publication or draft. */
+    public LeaderboardSetting setLeaderboardVisibility(long teacherId, long sheetId, LeaderboardSetting setting) {
+        if (setting == null || setting.visible() == null) {
+            throw ApiException.badRequest("请指定是否开放班级成绩榜");
+        }
+        return inTransaction(conn -> {
+            GradeSheetDao.Header header = requireOwned(conn, teacherId, sheetId);
+            if (setting.visible() && !header.hasPublication()) {
+                throw ApiException.conflict("LEADERBOARD_UNPUBLISHED", "成绩首次公布后才能开放班级成绩榜");
             }
-            return dao.history(conn, sheetId, HISTORY_LIMIT);
+            dao.setLeaderboardVisibility(conn, sheetId, setting.visible());
+            return setting;
+        });
+    }
+
+    private List<ChangeEntry> readHistory(long teacherId, long sheetId, Long beforeId, int limit) {
+        try (Connection conn = connections.open()) {
+            GradeSheetDao.Header header = requireReadOwner(conn, teacherId, sheetId);
+            LocalDateTime beforeTime = null;
+            if (beforeId != null) {
+                beforeTime = dao.historyCursorTime(conn, header, beforeId);
+                if (beforeTime == null) {
+                    throw ApiException.badRequest("历史分页位置已失效，请从第一页重新查看");
+                }
+            }
+            return dao.history(conn, header, beforeTime, beforeId, limit);
         } catch (SQLException e) {
             throw new IllegalStateException("读取变更历史失败", e);
         }
     }
 
+    private GradeSheetDao.Header requireReadOwner(Connection conn, long teacherId, long sheetId) {
+        GradeSheetDao.Header header = dao.header(conn, sheetId);
+        if (header == null) throw ApiException.notFound("成绩单不存在：" + sheetId);
+        if (header.getTeacherId() != teacherId) throw ApiException.forbidden("无权查看该成绩单的历史记录");
+        return header;
+    }
+
     /** 暂存与确认共用逐行校验，任何一行不合法都拒绝整笔请求。 */
-    private Map<Long, BigDecimal> validateRows(GradeSubmit body,
-            Map<Long, GradeSheetDao.Member> members, GradeSheetDao.Header h) {
+    private record Accepted(Map<Long, BigDecimal> scores, Map<Long, GradeComponents> components) {}
+
+    private Accepted validateRows(GradeSubmit body,
+            Map<Long, GradeSheetDao.Member> members, GradeSheetDao.Header h, Map<Long, BigDecimal> saved) {
         List<ScoreError> errors = new ArrayList<>();
         Map<Long, BigDecimal> accepted = new LinkedHashMap<>();
+
+        Map<Long, GradeComponents> components = new LinkedHashMap<>();
+        Integer defaultWeight = body.getUsualWeight();
+        if (defaultWeight != null && !validWeight(defaultWeight)) {
+            throw ApiException.badRequest("课程默认权重须为 0 到 100 的整数");
+        }
 
         List<GradeSubmit.Row> rows = body.getRows() == null ? new ArrayList<>() : body.getRows();
         for (GradeSubmit.Row row : rows) {
@@ -291,6 +496,22 @@ public class SheetService {
             }
 
             String raw = row.getScore() == null ? "" : row.getScore().trim();
+            if (row.getComponents() != null) {
+                try {
+                    GradeComponents value = normalizeComponents(row.getComponents(), h);
+                    BigDecimal total = calculateTotal(value, h);
+                    if (!raw.isEmpty() && !sameScore(total, new BigDecimal(raw))) {
+                        throw new IllegalArgumentException("总评与分项计算结果不一致，请重新带入");
+                    }
+                    accepted.put(row.getStudentId(), total);
+                    components.put(row.getStudentId(), value);
+                } catch (NumberFormatException error) {
+                    errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(), member.getDisplayName(), raw, "总评不是有效数字"));
+                } catch (IllegalArgumentException error) {
+                    errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(), member.getDisplayName(), raw, error.getMessage()));
+                }
+                continue;
+            }
             if (raw.isEmpty()) {
                 // 空串与 null 都表示未录入；写进去是 NULL，不是 0
                 accepted.put(row.getStudentId(), null);
@@ -306,7 +527,7 @@ public class SheetService {
                 continue;
             }
 
-            String problem = checkScore(value, h);
+            String problem = checkScore(value, h, sameScore(saved.get(row.getStudentId()), value));
             if (problem != null) {
                 errors.add(new ScoreError(row.getStudentId(), member.getStudentNo(),
                         member.getDisplayName(), raw, problem));
@@ -322,26 +543,100 @@ public class SheetService {
                     Map.of("errors", errors));
         }
 
-        return accepted;
+        if (defaultWeight != null && components.values().stream().noneMatch(value -> defaultWeight.equals(value.usualWeight()))) {
+            throw ApiException.badRequest("保存课程权重时至少需带入一项采用该权重的分项成绩");
+        }
+        return new Accepted(accepted, components);
+    }
+
+    private static boolean validWeight(Integer weight) {
+        return weight != null && weight >= 0 && weight <= 100;
+    }
+
+    private static GradeComponents normalizeComponents(GradeComponents value, GradeSheetDao.Header header) {
+        var scheme = header.getComponentScheme();
+        if (value.parts() != null) {
+            if (scheme == null || value.parts().stream().anyMatch(java.util.Objects::isNull)
+                    || !scheme.equals(value.parts().stream().map(GradeComponents.Part::definition).toList())) {
+                throw new IllegalArgumentException("分项方案已更新，请刷新后按当前方案重新录入");
+            }
+            List<GradeComponents.Part> parts = new ArrayList<>();
+            for (GradeComponents.Part part : value.parts()) {
+                parts.add(new GradeComponents.Part(part.name(), part.weight(),
+                        component(part.score(), part.weight() > 0, header.getMaxScore(), part.name())));
+            }
+            return new GradeComponents(null, null, null, List.copyOf(parts));
+        }
+        if (scheme != null) throw new IllegalArgumentException("请按当前课程的分项方案录入");
+        Integer weight = value.usualWeight();
+        if (!validWeight(weight)) throw new IllegalArgumentException("平时权重须为 0 到 100 的整数");
+        return new GradeComponents(
+                component(value.usualScore(), weight > 0, header.getMaxScore(), "平时成绩"),
+                component(value.examScore(), weight < 100, header.getMaxScore(), "期末成绩"), weight);
+    }
+
+    private static BigDecimal component(BigDecimal value, boolean required, BigDecimal maximum, String label) {
+        if (value == null && !required) return null;
+        if (value == null || value.signum() < 0 || value.compareTo(maximum) > 0
+                || value.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException(label + "须填写 0 到 " + maximum.stripTrailingZeros().toPlainString() + " 之间的分数，最多两位小数");
+        }
+        return value.setScale(2);
+    }
+
+    private static BigDecimal calculateTotal(GradeComponents value, GradeSheetDao.Header header) {
+        BigDecimal numerator;
+        if (value.parts() == null) {
+            int weight = value.usualWeight();
+            numerator = weightedPart(value.usualScore(), weight).add(weightedPart(value.examScore(), 100 - weight));
+        } else {
+            numerator = value.parts().stream().map(part -> weightedPart(part.score(), part.weight()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+        int scale = header.getDecimalPlaces();
+        BigDecimal total = numerator.movePointLeft(2).setScale(scale, java.math.RoundingMode.HALF_UP);
+        return total.min(header.getMaxScore().setScale(scale, java.math.RoundingMode.DOWN));
+    }
+
+    private static BigDecimal weightedPart(BigDecimal score, int weight) {
+        return score == null ? BigDecimal.ZERO : score.multiply(BigDecimal.valueOf(weight));
     }
 
     private void writeChanges(Connection conn, long teacherId, long sheetId, GradeSheetDao.Header h,
-            Map<Long, BigDecimal> saved, Map<Long, BigDecimal> accepted, String batchId) {
-        for (Map.Entry<Long, BigDecimal> entry : accepted.entrySet()) {
-            BigDecimal before = saved.get(entry.getKey());
+            Map<Long, BigDecimal> saved, Accepted accepted, Integer defaultWeight, String batchId) {
+        Map<Long, GradeComponents> original = accepted.scores().isEmpty() ? Map.of() : dao.components(conn, sheetId);
+        for (Map.Entry<Long, BigDecimal> entry : accepted.scores().entrySet()) {
+            long studentId = entry.getKey();
+            BigDecimal before = saved.get(studentId);
             BigDecimal after = entry.getValue();
-            if (sameScore(before, after)) {
-                continue;
-            }
+            GradeComponents previous = original.get(studentId);
+            GradeComponents next = accepted.components().get(studentId);
+            if (sameScore(before, after) && (next == null || next.equals(previous))) continue;
 
-            dao.upsertGrade(conn, sheetId, entry.getKey(), after, teacherId);
+            dao.upsertGrade(conn, sheetId, studentId, after, teacherId);
+            if (previous != null || next != null) dao.writeComponents(conn, sheetId, studentId, next);
 
-            // 首次录入、改分、清空是三种不同动作，变更历史要能分清
             String action = before == null ? "stage" : (after == null ? "clear" : "update");
+            String reason = previous == null && next == null ? null : describe(previous) + " → " + describe(next);
+            if (reason != null && reason.length() > 200) reason = reason.substring(0, 199) + "…";
             dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, batchId, teacherId,
-                    action, entry.getKey(), plain(before), plain(after), null);
+                    action, studentId, plain(before), plain(after), reason);
         }
+        if (defaultWeight != null && defaultWeight != h.getUsualWeight()) {
+            dao.updateUsualWeight(conn, h.getCourseId(), defaultWeight);
+            dao.log(conn, h.getCourseId(), h.getClassId(), sheetId, batchId, teacherId,
+                    "setting", null, "平时权重 " + h.getUsualWeight() + "%", "平时权重 " + defaultWeight + "%", "修改课程默认权重");
+        }
+    }
 
+    private String describe(GradeComponents value) {
+        if (value == null) return "直接登记总评";
+        if (value.parts() != null) return value.parts().stream()
+                .map(part -> part.name() + " " + (part.score() == null ? "—" : plain(part.score())) + "（" + part.weight() + "%）")
+                .collect(java.util.stream.Collectors.joining("，"));
+        return "平时 " + (value.usualScore() == null ? "—" : plain(value.usualScore()))
+                + "（" + value.usualWeight() + "%），期末 "
+                + (value.examScore() == null ? "—" : plain(value.examScore())) + "（" + (100 - value.usualWeight()) + "%）";
     }
 
     /**
@@ -350,7 +645,7 @@ public class SheetService {
      * <p>小数位比较用去掉末尾零之后的有效位数：库里存的是 DECIMAL(6,2)，
      * 59.9 读出来是 59.90，如果直接按 scale 比，教师什么都没改也会被判成"两位小数"。
      */
-    private String checkScore(BigDecimal value, GradeSheetDao.Header h) {
+    private String checkScore(BigDecimal value, GradeSheetDao.Header h, boolean unchanged) {
         if (value.signum() < 0) {
             return "分数不能为负数";
         }
@@ -358,7 +653,7 @@ public class SheetService {
             return "超过 " + h.getMaxScore().stripTrailingZeros().toPlainString() + " 分上限";
         }
         int scale = Math.max(0, value.stripTrailingZeros().scale());
-        if (scale > h.getDecimalPlaces()) {
+        if (!unchanged && scale > h.getDecimalPlaces()) {
             return h.getDecimalPlaces() == 0
                     ? "只能填整数"
                     : "最多保留 " + h.getDecimalPlaces() + " 位小数";
@@ -391,6 +686,11 @@ public class SheetService {
      */
     private GradeSheetDao.Header requireEditable(Connection conn, long teacherId, long sheetId, int version) {
         GradeSheetDao.Header h = requireOwned(conn, teacherId, sheetId);
+        if (h.getArchivedAt() != null) throw ApiException.conflict("COURSE_ARCHIVED", "课程已归档，请联系教务");
+        if (!h.hasPublication() && h.getEntryDeadline() != null
+                && !java.time.LocalDateTime.now(RegistrarService.CAMPUS_ZONE).isBefore(h.getEntryDeadline())) {
+            throw ApiException.conflict("ENTRY_DEADLINE_PASSED", "已超过本课程录分截止时间，请联系教务");
+        }
         if ("confirmed".equals(h.getStatus())) {
             throw ApiException.conflict("SHEET_LOCKED",
                     "该成绩单已最终确认，需先解锁才能修改");

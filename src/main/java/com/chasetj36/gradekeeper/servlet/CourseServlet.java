@@ -9,6 +9,7 @@ import com.chasetj36.gradekeeper.model.Course;
 import com.chasetj36.gradekeeper.model.CourseCreate;
 import com.chasetj36.gradekeeper.model.CourseMembersForm;
 import com.chasetj36.gradekeeper.model.CourseSettings;
+import com.chasetj36.gradekeeper.model.GradeComponents;
 import com.chasetj36.gradekeeper.model.SessionUser;
 import com.chasetj36.gradekeeper.model.SheetCreate;
 import com.chasetj36.gradekeeper.service.CourseService;
@@ -78,6 +79,12 @@ public class CourseServlet extends BaseServlet {
             CourseSettings body = WebUtil.readJson(req, CourseSettings.class);
             JsonUtil.write(resp, ApiResult.ok(
                     courseService.setSettings(user.getAccountId(), courseId, body)));
+            return;
+        }
+        if (parts.length == 2 && "component-scheme".equals(parts[1]) && !parts[0].isEmpty()) {
+            long courseId = parseId(parts[0], "课程 id");
+            GradeComponents.SchemeChange body = WebUtil.readJson(req, GradeComponents.SchemeChange.class);
+            JsonUtil.write(resp, ApiResult.ok(courseService.setComponentScheme(user.getAccountId(), courseId, body)));
             return;
         }
         if (parts.length == 1 && !parts[0].isEmpty()) {

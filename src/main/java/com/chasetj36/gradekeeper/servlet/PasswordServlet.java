@@ -52,6 +52,7 @@ public class PasswordServlet extends BaseServlet {
         HttpSession session = req.getSession(false);
         if (session != null) {
             session.setAttribute(SessionUser.ATTR, updated);
+            resp.setHeader("X-Initial-Password-Changed", Boolean.toString(current.isMustChangePwd()));
         }
 
         JsonUtil.write(resp, ApiResult.ok("口令已修改，下次登录请使用新口令", updated));

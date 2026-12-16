@@ -32,6 +32,7 @@ public class ProfileServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if(!"/api/profile".equals(req.getServletPath()))throw ApiException.notFound("接口不存在");
         SessionUser user = requireStudent(req);
+        resp.setHeader("Cache-Control", "no-store");
         MyProfile profile = myDao.profile(user.getAccountId());
         if (profile == null) {
             // 账号是学生角色却没有档案行，属于数据缺失而不是权限问题，

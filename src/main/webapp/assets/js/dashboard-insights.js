@@ -57,14 +57,14 @@
           var task = window.APP.sheetLabel(g);
           if (missing && g.sheetId) task += ' · 待补录 ' + missing + ' 项';
           return '<a class="class-task" href="' + link(c, g, missing && g.sheetId ? 'missing' : '') + '">' +
-            '<span><strong>' + esc(c.name || c.code) + '</strong><small>' + esc(c.code) + '</small></span>' +
+            '<span><strong>' + esc(c.name || c.code) + '</strong><small>' + esc(c.code + ' · ' + AcademicTerm.label(c.termCode)) + '</small></span>' +
             '<span class="class-task-action">' + task + ' <b aria-hidden="true">→</b></span></a>';
         }).join('') + '</div>' :
           '<p class="class-overview-clear"><span aria-hidden="true">✓</span> 本班各门课程已确认，暂无登记待办</p>') +
         (item.done.length ? '<details class="class-completed"><summary>已确认课程（' + item.done.length + '）</summary><ul>' +
           item.done.map(function (x) {
             return '<li><a href="' + link(x.course, x.group) + '">' + esc(x.course.name || x.course.code) +
-              '<small>' + esc(x.course.code) + '</small></a></li>';
+              '<small>' + esc(x.course.code + ' · ' + AcademicTerm.label(x.course.termCode)) + '</small></a></li>';
           }).join('') + '</ul></details>' : '') + '</article>';
     }).join('') || '<p class="list-hint">课程加入成员后，会按班级归拢登记任务。</p>';
     var suggestions=[];
