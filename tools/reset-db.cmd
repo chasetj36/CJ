@@ -11,9 +11,7 @@ setlocal
 set MYSQL="D:\APP\mysql\MySQL Server 8.4\bin\mysql.exe"
 set ROOT=D:\XueXi\javaweb\CJ
 
-rem password via environment variable: passing -p on the command line makes
-rem the client print a warning on every call, which hides real errors.
-set MYSQL_PWD=123456
+rem Prompt via the MySQL client. Never store a password in this file.
 
 if not exist %MYSQL% (
   echo [ERROR] mysql client not found: %MYSQL%
@@ -21,19 +19,17 @@ if not exist %MYSQL% (
 )
 
 echo [1/3] applying schema.sql ...
-%MYSQL% -u root --default-character-set=utf8mb4 < "%ROOT%\db\schema.sql"
+%MYSQL% -u root -p --default-character-set=utf8mb4 < "%ROOT%\db\schema.sql"
 if errorlevel 1 goto fail
 
 echo [2/3] applying seed.sql ...
-%MYSQL% -u root --default-character-set=utf8mb4 < "%ROOT%\db\seed.sql"
+%MYSQL% -u root -p --default-character-set=utf8mb4 < "%ROOT%\db\seed.sql"
 if errorlevel 1 goto fail
 
-echo [3/3] applying student extension baseline ...
-%MYSQL% -u root --default-character-set=utf8mb4 --execute="source D:/XueXi/javaweb/CJ/db/migrations/003_student_extensions.sql"
+echo [3/3] checking account count ...
+%MYSQL% -u root -p -N -e "SELECT CONCAT('accounts=', COUNT(*)) FROM grade_keeper.account;"
 if errorlevel 1 goto fail
-
-%MYSQL% -u root -N -e "SELECT CONCAT('accounts=', COUNT(*)) FROM grade_keeper.account;"
-echo Done. Initial password is 123456 for every account.
+echo Done. See db/seed.sql for demo login instructions.
 exit /b 0
 
 :fail

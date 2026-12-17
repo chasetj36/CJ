@@ -1,0 +1,38 @@
+{
+  "browser": "Chromium 131.0.6778.33",
+  "warSha256": "92d700af0bbe36bf2a0b8bba37ec99e1abbb39d69fe45d25322e57a125fd1f27",
+  "requestId": 1,
+  "rejected": {
+    "status": 500,
+    "request": {
+      "approve": true,
+      "note": "核对原始评分后批准更正"
+    },
+    "body": {
+      "success": false,
+      "code": null,
+      "message": "服务异常，请稍后重试",
+      "data": null
+    }
+  },
+  "retried": {
+    "status": 200,
+    "request": {
+      "approve": true,
+      "note": "核对原始评分后批准更正"
+    },
+    "body": {
+      "success": true,
+      "code": null,
+      "message": "ok",
+      "data": null
+    }
+  },
+  "checked": [
+    "通过正常页面完成首次公布和更正申请。故障前为待审，成绩单版本 2，学生可查原成绩 72.0",
+    "API 返回 HTTP 500，服务器日志定位到 GradeCorrectionDao.resolve。触发器确认成绩、公布快照、通知和确认日志已在事务内写入",
+    "故障前后数据库快照逐字节一致，申请仍待审，学生刷新仍有 72.0 和原来的一条公布记录",
+    "撤除故障后在同一个教务弹窗重试，HTTP 200。学生看到 88.5 和 72.0，只新增一次公布及一条更正通知"
+  ],
+  "failureMarker": "QA_FINAL_APPROVAL_UPDATE_BLOCKED_AFTER_PUBLICATION"
+}

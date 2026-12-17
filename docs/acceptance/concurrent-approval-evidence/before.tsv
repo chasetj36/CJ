@@ -1,0 +1,7 @@
+sheet	21	draft	2	1	2026-12-16 11:13:24
+grade	21	101	72.00	72.00
+correction	1	21	pending	0	NULL	NULL	复核原始评分记录后，补记漏计分数
+publication	1	21	101	1	72.00	confirmed	首次公布 72.0	2026-12-16 11:13:24
+notice	1	101	课程成绩已公布	grades:1
+log	1	1	confirm	0	draft	confirmed
+log	2	1	unlock	0	confirmed	draft

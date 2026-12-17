@@ -1,0 +1,11 @@
+sheet	21	confirmed	3	2	2026-12-16 11:29:08
+grade	21	101	88.50	88.50
+correction	1	21	approved	2	核对原始评分后批准更正	2026-12-16 11:29:08	复核原始评分记录后，补记漏计分数
+publication	1	21	101	1	72.00	confirmed	首次正式公布 72.0	2026-12-16 11:29:02
+publication	3	21	101	3	88.50	confirmed	复核原始评分记录后，补记漏计分数	2026-12-16 11:29:08
+notice	1	101	课程成绩已公布	grades:1
+notice	3	101	成绩更正已公布	publication:3
+log	1	1	confirm	0	draft	confirmed
+log	2	1	unlock	0	confirmed	draft
+log	5	2	update	101	72.00	88.50
+log	6	2	confirm	0	draft	confirmed

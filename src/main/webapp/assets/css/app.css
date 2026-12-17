@@ -3325,8 +3325,19 @@ body[data-nav="dashboard"] .dashboard-layout {
 .student-leaderboard .leaderboard-own { background: #ecf3ff; font-weight: 600; }
 
 /* Course workspace. Keep the shared page and card palette. */
-#wsBody.workspace-layout { grid-template-columns: minmax(190px, 228px) minmax(0, 1fr); align-items: start; }
+#wsBody.workspace-layout { grid-template-columns: minmax(190px, 228px) minmax(0, 1fr); }
 .workspace-layout > .card { min-width: 0; }
+
+@media (min-width: 961px) {
+  #wsBody.workspace-layout { flex: 1 1 auto; align-items: stretch; }
+  .workspace-detail > .workspace-grade-pane,
+  .workspace-detail > .workspace-member-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+  #wsBody .workspace-grade-pane .t-foot { margin-top: auto; padding-top: 14px; }
+}
 .workspace-classes .card-head { flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
 .workspace-classes .card-sub { margin: 0; }
 .workspace-batch { align-self: flex-start; }

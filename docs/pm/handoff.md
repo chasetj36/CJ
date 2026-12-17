@@ -1,5 +1,11 @@
 # 交接记录 — GK-CJ-2026
 
+## 2026-12-16 交接摘要
+
+当前为三端交付版本。交付-02 已完成，入口见[文档导航](../README.md)。[独立构建](../acceptance/delivery-round4.md)记录 84 项测试通过、三端流程及重启验证。目标环境、升级后全流程、备份恢复及跨浏览器仍待复验。Git 基线 0da0d94 后的工作区材料尚未提交。恢复前重新核对实际状态。
+
+## 历史记录（以下结论仅适用于对应时间）
+
 As of: 2026-11-15T21:36:00+08:00
 Revision: 12
 Checkpoint: GK-CJ-2026-R12-20261115
@@ -20,9 +26,9 @@ Owner: 唐俊；Timezone: Asia/Shanghai
 
 - 故事状态唯一登记册：docs/pm/tasks.md，先看 2026-11-15 当前状态小节，旧日期小节仅作历史。
 - 风险与决策：docs/pm/risks-decisions.md；范围：docs/pm/project.md。
-- 增量说明：docs/communication.md、docs/dashboard-evolution.md、docs/student-extensions.md。
-- 根目录三份 DOCX：轻量需求说明、用户故事清单、产品待办列表，均以“唐俊+”开头；本次开发未改原稿。
-- 原型图片/ 是早期视觉依据；用户在本会话明确授权了看板、学生端及全站布局增量，后续明确要求优先。
+- 增量说明：docs/features/communication.md、docs/features/dashboard-evolution.md、docs/features/student-extensions.md。
+- 三份 DOCX 现放在 docs/requirements/，历史文件名带有“唐俊+”前缀。
+- docs/prototypes/ 是早期视觉依据；用户在本会话明确授权了看板、学生端及全站布局增量，后续明确要求优先。
 - 不修改三份 DOCX、不重置数据库、不推送 Git、不修改工作区外文件，除非获得对应授权。
 - 本轮保存交接和管理记录已由用户直接授权；不等于授权提交、推送、发布或继续新增功能。
 - 项目管理技能通过读取文本应用：C:/Users/21839/.workbuddy/skills/universal-ai-project-manager/SKILL.md。

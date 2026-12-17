@@ -1,0 +1,23 @@
+{
+  "start": "2026-12-16T09:03:43.877Z",
+  "base": "0da0d9420adaeb467762a5a57add128c71605042",
+  "mysql": "8.4.9",
+  "db": "gk_biz_65a9c1",
+  "seed": "17",
+  "previous": "396b8393e68b35df4e92a9d02f1bf0e6fd059a9e1b13a008290c0e32ddbc1541",
+  "end": "2026-12-16T09:04:07.470Z",
+  "tests": [
+    "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.445 s -- in com.chasetj36.gradekeeper.dao.DashboardInsightsIntegrationTest",
+    "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.114 s -- in com.chasetj36.gradekeeper.service.CommunicationIntegrationTest",
+    "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.chasetj36.gradekeeper.service.CommunicationServiceTest",
+    "[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.416 s -- in com.chasetj36.gradekeeper.service.CourseMembershipIntegrationTest",
+    "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.chasetj36.gradekeeper.service.CourseSettingsTest",
+    "[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.chasetj36.gradekeeper.service.SheetServiceTest",
+    "[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.321 s -- in com.chasetj36.gradekeeper.service.StudentExtensionIntegrationTest",
+    "[INFO] Tests run: 84, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Total time:  17.670 s"
+  ],
+  "suites": 7,
+  "sha256": "df4a9184f1df510cf2ce7816955d5213aecb19fdd91a137f0977fa2f9e3062bd"
+}

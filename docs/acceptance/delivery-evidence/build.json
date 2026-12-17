@@ -1,0 +1,49 @@
+{
+  "base": "0da0d9420adaeb467762a5a57add128c71605042",
+  "mysql": "8.4.9",
+  "started": "2026-12-16T07:43:25.278Z",
+  "config": "db.password cleared",
+  "source": "src/main/resources/db.properties",
+  "fresh": "17\t11\t4",
+  "legacy": "17\t11\t4",
+  "migrations": [
+    "002_reviews_notifications.sql",
+    "003_student_extensions.sql",
+    "004_profile_contacts.sql",
+    "005_grade_leaderboard.sql",
+    "006_academic_terms.sql",
+    "007_grade_components.sql",
+    "008_component_schemes.sql",
+    "009_registrar_workflow.sql",
+    "010_exam_assessments.sql"
+  ],
+  "upgraded": "17\t11\t4",
+  "missing": [],
+  "finished": "2026-12-16T07:43:53.654Z",
+  "summary": [
+    "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.511 s -- in com.chasetj36.gradekeeper.dao.DashboardInsightsIntegrationTest",
+    "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.118 s -- in com.chasetj36.gradekeeper.service.CommunicationIntegrationTest",
+    "[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.chasetj36.gradekeeper.service.CommunicationServiceTest",
+    "[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.523 s -- in com.chasetj36.gradekeeper.service.CourseMembershipIntegrationTest",
+    "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.chasetj36.gradekeeper.service.CourseSettingsTest",
+    "[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.chasetj36.gradekeeper.service.SheetServiceTest",
+    "[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.313 s -- in com.chasetj36.gradekeeper.service.StudentExtensionIntegrationTest",
+    "[INFO] Tests run: 84, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Total time:  19.210 s"
+  ],
+  "war": "396b8393e68b35df4e92a9d02f1bf0e6fd059a9e1b13a008290c0e32ddbc1541",
+  "previous": "92d700af0bbe36bf2a0b8bba37ec99e1abbb39d69fe45d25322e57a125fd1f27",
+  "isolatedSuites": 7,
+  "packagedConfig": "75f2ec1c2b75c666d68b9707b77621c646fed94ccdda6de31a77c639157bf2f7",
+  "warComparison": {
+    "filesPerWar": 171,
+    "changed": [
+      "WEB-INF/classes/db.properties"
+    ]
+  },
+  "java": "17.0.20.1",
+  "tomcat": "9.0.123",
+  "maven": "3.9.9",
+  "verifiedInputs": 133
+}

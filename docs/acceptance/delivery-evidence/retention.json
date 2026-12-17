@@ -1,0 +1,240 @@
+{
+  "manifest": [
+    {
+      "file": "archive-member-controls-check/checks.json",
+      "bytes": 458,
+      "sha256": "04e288aaddbcba3c786be53d493942fce79f94ca44f572f28ecbdf4b1c019f30"
+    },
+    {
+      "file": "conflict-input-list-check/checks.json",
+      "bytes": 579,
+      "sha256": "805fded54085eab9adca210bab0f8552479d5300ef901e0c8a066fe56ad3456b"
+    },
+    {
+      "file": "registrar-archive-hint-check/checks.json",
+      "bytes": 342,
+      "sha256": "9287c24760cffe9658a438f8223c2da393e364f1f4335875d51d332ddf3c1c5a"
+    },
+    {
+      "file": "practicality-round1/measurements.json",
+      "bytes": 3173,
+      "sha256": "8799f63c0c9e8537583f8d04a725c4dcc42decde3e9a35ecb1ba7f33e33c3100"
+    },
+    {
+      "file": "practicality-fill-completion/03-暂存后本班已全部录入.png",
+      "bytes": 69170,
+      "sha256": "87a8746e324915b1586a968549b15e66acbb34b640f2f23be516f43f16dcc7d9"
+    },
+    {
+      "file": "practicality-fill-completion/01-还有漏录.png",
+      "bytes": 67984,
+      "sha256": "aeb4b3ba5c5d55ef1f41b2776adae68ff463186891cd1c55e6177ceb80f75fa5"
+    },
+    {
+      "file": "practicality-fill-completion/02-填完但尚未暂存.png",
+      "bytes": 65470,
+      "sha256": "545c15a01e3f19b1a8c11c2e6d1e429bc3d3196410fc9d691f639045a6f6ae0f"
+    },
+    {
+      "file": "practicality-fill-completion/05-回到全班复核.png",
+      "bytes": 89458,
+      "sha256": "9aac88be1591d94a5e88ff892b7f7d970dd24feab906aacaf18051ee6589432b"
+    },
+    {
+      "file": "practicality-fill-completion/06-暂存失败保留原提示.png",
+      "bytes": 100152,
+      "sha256": "6743c05ccf59282d5f31127f1f0a97f058655a6167ef03d70143552a0076a186"
+    },
+    {
+      "file": "practicality-fill-completion/07-失败后输入仍在.png",
+      "bytes": 70816,
+      "sha256": "09e237d501fe2bad4b69bf4a37e369a853a30d409935356c7dab51b1e985c0e9"
+    },
+    {
+      "file": "practicality-fill-completion/04-搜索无结果.png",
+      "bytes": 71065,
+      "sha256": "57c6fecda9ae24bab49374205474b007db2029967fb8ff63e1e3384a4956f31b"
+    },
+    {
+      "file": "practicality-fill-completion/08-空班.png",
+      "bytes": 46490,
+      "sha256": "b528c87648ab328e2deff31296064f114c1dfad25a2ef4768fc5ed829c9e4821"
+    },
+    {
+      "file": "practicality-round1/workspace-fill.webm",
+      "bytes": 630924,
+      "sha256": "5f7c33066607c4170913fac60af18084292cfbe275f02bedb9a4e3a7973c6b9f"
+    },
+    {
+      "file": "workspace-keyboard-check/01-enter-row-21.png",
+      "bytes": 83740,
+      "sha256": "d4a664b41ef2624abdb97b2ed8c7d3c7936f4a853a89fa7dbc3a663bb5618cbf"
+    },
+    {
+      "file": "workspace-keyboard-check/02-shift-enter-row-20.png",
+      "bytes": 62912,
+      "sha256": "b61623180568515a2274ed82b035c7a6f5bf96c137278514a492aa1b675d7f8b"
+    },
+    {
+      "file": "workspace-keyboard-check/03-filtered-page.png",
+      "bytes": 75581,
+      "sha256": "b5adaa083b3aa4dbf1ecfa7d26ba0298a7705e01e74d212345c059e8ae02ff56"
+    },
+    {
+      "file": "workspace-keyboard-check/04-saved-and-reloaded.png",
+      "bytes": 83600,
+      "sha256": "bc5cf39d8336684bebf592d758e3b2d3a13abbfd0a7189e77d11db7eaa065ea0"
+    },
+    {
+      "file": "workspace-keyboard-check/checks.json",
+      "bytes": 1013,
+      "sha256": "4c5a8cbe283e55f2d2994865dd0b4b7ef0be226dae19c0a101c30d9ff30d3a56"
+    },
+    {
+      "file": "workspace-keyboard-check/05-manual-before.png",
+      "bytes": 79934,
+      "sha256": "a6141060086a2ea8065c4e24d927e714462b01f82ecff2be23963b58070ca5b8"
+    },
+    {
+      "file": "workspace-keyboard-check/06-manual-after.png",
+      "bytes": 82908,
+      "sha256": "f3c30ac00297306ccdee03e6659436eae3e461a8b5a64cd03306e5e4cccf8225"
+    },
+    {
+      "file": "workspace-keyboard-check/follow-up.json",
+      "bytes": 1490,
+      "sha256": "70e6953c668412b09f1d3f9cbc58dfa7eab6fdc39ef234c9196fa8929c876ded"
+    },
+    {
+      "file": "practicality-fill-completion/checks.json",
+      "bytes": 530,
+      "sha256": "0ad23ffd0a59587c72b6eaa558fdb7db8646054de0dcdfc3ad6845cae44e47d6"
+    },
+    {
+      "file": "workspace-keyboard-check/manual-before.json",
+      "bytes": 413,
+      "sha256": "6cbcbbf4ca212f6ee9a909c7234d3482a1dc34200782cccd4805bb43f71e63f7"
+    },
+    {
+      "file": "academic-term-check/release.json",
+      "bytes": 172,
+      "sha256": "fb8219440195e41d256f56762a1b1054a03edcda5ca66e064284686205c63107"
+    },
+    {
+      "file": "analysis-pdf-check/release.json",
+      "bytes": 194,
+      "sha256": "ab6e9fb59b60e1e2614b635134c4ebe0eaba608d4926f7bda23841e0d176c820"
+    },
+    {
+      "file": "class-comparison-check/release.json",
+      "bytes": 194,
+      "sha256": "b8a6e4e3e19e4db541be8f9a6042e60416553ff1a573f54d6e1a70b35d300c6d"
+    },
+    {
+      "file": "class-rank-check/release.json",
+      "bytes": 174,
+      "sha256": "6c1ae1e399cc29b83ac7e9faa7f98897f7f9cde97cb4461d52fbe343b07e433f"
+    },
+    {
+      "file": "component-import-check/release.json",
+      "bytes": 206,
+      "sha256": "740452ca96643d924e6d27a79f447c08d2c7dc008f66b46569ce9c37dae79c4e"
+    },
+    {
+      "file": "course-renewal-check/release.json",
+      "bytes": 194,
+      "sha256": "75fd521d9e90156ade9c2c4c08202e2f7264bafeecfee8ec1860896cec2e7208"
+    },
+    {
+      "file": "dashboard-term-check/release.json",
+      "bytes": 194,
+      "sha256": "4aa47fba5593a51b98c63b081eccff97a5582c0c0ef4c4f9b08e54703743a096"
+    },
+    {
+      "file": "exam-assessments-check/release.json",
+      "bytes": 236,
+      "sha256": "b65b7a9abb05bd3fcdcc52106142e421b8eb56e647700da53032d79ef60449cd"
+    },
+    {
+      "file": "grade-analysis-check/release.json",
+      "bytes": 194,
+      "sha256": "2d2e396ece630fa795482ef9556d950619575249d9e9d9a02127922701673e76"
+    },
+    {
+      "file": "grade-components-check/release.json",
+      "bytes": 206,
+      "sha256": "25dfaec3f776f25006c82157d37d950e02cc74f0c17c9b81f62014d4d42dea32"
+    },
+    {
+      "file": "grade-schemes-check/release.json",
+      "bytes": 208,
+      "sha256": "274a42fcf3490643bc165285c0c12592a6ffc5cc80ea8b532cda6e61fa13baf6"
+    },
+    {
+      "file": "grade-sort-check/release.json",
+      "bytes": 141,
+      "sha256": "5857954177e8f6464a339f768219631b30e29713a5dad46e62169ac82c1f955b"
+    },
+    {
+      "file": "grade-trial-check/release.json",
+      "bytes": 194,
+      "sha256": "664a5415ac94747530533fef9b2241f6598b5c9e0007ea94de187fb7bc945cb5"
+    },
+    {
+      "file": "publication-comparison-check/release.json",
+      "bytes": 206,
+      "sha256": "484016ca17901f1db134056666d465cbfaf441cb590999524ce89ba76f351648"
+    },
+    {
+      "file": "publication-export-check/release.json",
+      "bytes": 206,
+      "sha256": "cfbde51256bccad313f6ec5f4a9f546d1b3bf044b18bcd4d1c61f201624bd02d"
+    },
+    {
+      "file": "registrar-check/release.json",
+      "bytes": 236,
+      "sha256": "c6d60994a56087beeed2b4e62910c204b563b3ecee18c006660e79cc860fc8b9"
+    },
+    {
+      "file": "s31-s33-check/release.json",
+      "bytes": 174,
+      "sha256": "ec5f59e8351fc437ca3d19ea525eafce8a32fa2c98f70a79f94ced5b6bf3af52"
+    },
+    {
+      "file": "sheet-publications-check/release.json",
+      "bytes": 206,
+      "sha256": "e68c8f5616892cd7ed709f070726c9827b49bb3c075d278f7c935ede7b155a30"
+    },
+    {
+      "file": "student-components-check/release.json",
+      "bytes": 208,
+      "sha256": "6e0978fb7fe6ac5244ee15439fe13764c29d35a11f1f7d43fda8a39d8a64ada3"
+    }
+  ],
+  "comparedAndIdentical": {
+    "innovation-correction-round1": [
+      10,
+      10
+    ],
+    "correction-notification-check": [
+      18,
+      12
+    ],
+    "concurrent-approval-check": [
+      5,
+      5
+    ],
+    "difficulty-overall-check": [
+      8,
+      8
+    ],
+    "late-approval-rollback-check": [
+      7,
+      7
+    ],
+    "release-acceptance-evidence": [
+      15,
+      15
+    ]
+  }
+}

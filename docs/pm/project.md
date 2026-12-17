@@ -1,17 +1,17 @@
 # 绩枢（GradeKeeper）成绩管理系统
 
-## 2026-11-16 个人信息与教师提醒（当前增量）
+**2026-12-16 当前范围**　唐俊单人开发。教师、学生、教务三端共 15 个 HTML 文件（含 2 个兼容入口），全量结构含 16 张表。按学期开课，支持分项、正式快照、班内榜单、通知与申请、教务审批及归档、特殊考试和打印。交付依据见[课程文档](../README.md)、[当前任务](tasks.md)与[验收报告](../acceptance/delivery-round4.md)。以下各日期段保留历史语境。
 
-- 学生个人信息新增性别、联系电话、电子邮箱，分为基本信息与联系方式；学生可编辑本人联系方式，性别由教师维护或走资料纠错。
+- 2026-11-16 个人信息增量。学生个人信息新增性别、联系电话、电子邮箱，分为基本信息与联系方式；学生可编辑本人联系方式，性别由教师维护或走资料纠错。
 - 实际变更保存后，当前任课教师按人去重收到站内通知，可定位班级目录的学生最新资料。无变化不通知，联系方式与通知一并提交；教师不能代用学生联系方式接口。
-- 新增004增量升级，仅增加5列并扩展纠错字段约束，仍11个HTML文件、13张业务表。当前验证与测试事故清理情况见tasks.md E-19及docs/profile-contacts.md。
+- 新增004增量升级，仅增加5列并扩展纠错字段约束，仍11个HTML文件、13张业务表。当前验证与测试事故清理情况见tasks.md E-19及docs/features/profile-contacts.md。
 
 
-## 2026-11-16 全体师生通知与申请合并（当前状态）
+## 2026-11-16 全体师生通知与申请合并（历史）
 
 - 全部5位教师、15位学生使用 affairs.html“通知与申请”；旧 communication.html、profile-requests.html 地址重定向到对应分类，页面文件保留兼容。
 - 现有HTML文件11个、业务表13张。教师侧栏：教师看板→班级目录→我的课程→课程工作台→通知与申请→账号设置；学生侧栏：我的课程与成绩→通知与申请→个人信息→账号设置。
-- 学生保留提交复核及资料纠错的表单，教师保留处理功能。当前实现、部署及验证以 tasks.md 的 E-17 和 docs/affairs-rollout.md 为准；下方旧导航与页面范围是历史记录。
+- 学生保留提交复核及资料纠错的表单，教师保留处理功能。当前实现、部署及验证以 tasks.md 的 E-17 和 docs/features/affairs-rollout.md 为准；下方旧导航与页面范围是历史记录。
 
 
 ## 2026-11-15 范围与现状修订
@@ -36,9 +36,9 @@ Baseline: 2026-10-14（用户故事清单填写日）／2026-10-18（原型定�
 Target: 未知（课程作业交付日期未记录，待唐先生补充）
 Next review: S15／S16 完成后，或每次会话收工
 
-## Objective and success criteria
+## 原始目标与验收条件（2026-11 基线）
 
-做一个教师端 + 学生端双角色的成绩管理系统，作为 JavaWeb 应用开发课程作业，
+起初规划教师、学生双角色，后扩展为包含教务的三端成绩管理系统，作为 JavaWeb 应用开发课程作业，
 同时作为需求、设计、编码、测试全过程的实操载体。
 
 成功标准（可验证）：
@@ -48,7 +48,7 @@ Next review: S15／S16 完成后，或每次会话收工
 4. 权限由服务端强制：教师不能碰他人课程，学生不能读写他人成绩，未登录一律 401。
 5. 界面尺寸与配色以 32 张原型图（画布 1440×900，与视口 1:1）为唯一基准。
 
-## Scope
+## 初版范围（后续扩展见文首）
 
 Included:
 - 登录与身份（S01、S02）、班级与学生目录（S03—S10）
@@ -63,24 +63,24 @@ Excluded（《轻量需求说明》排除清单原文）:
 - 审计报表与历史导出
 - 多教师协作、学生自助注册、跨校数据
 
-## Constraints and assumptions
+## 项目约束与历史假设
 
 1. 单人开发，无并行协作者；提交直接进 main。
 2. 技术栈锁定：前端原生 HTML + CSS + JS 无框架；后端 Servlet + HikariCP + MySQL 8.4；JDK 17 + Tomcat 9 + Maven。
-3. 数据模型锁定 9 张表：account、student、clazz、course、course_member、grade_sheet、grade、change_log、grade_summary。
-4. Tomcat 必须由唐先生在 agent 之外双击 tools\open-app.cmd 启动；agent 内拉起的进程在回合结束会被回收。这条决定了验证节奏：不能随时自测。
+3. 初版 9 张表后增设 grade_review、notification、profile_request、grade_publication、grade_correction、grade_exam_attempt、grade_exam_decision。原表为 account、student、clazz、course、course_member、grade_sheet、grade、change_log、grade_summary。
+4. 日常本地服务与隔离验收实例分开运行。12 月交付验收使用独立 Tomcat 和隔离 MySQL。
 5. 含明文口令的命令会被审批拦截，测试须用临时文件传参（登录体 -d @file，MySQL --defaults-extra-file）。
 6. 假设：课程作业评分以功能完整性与文档一致性为主，不要求并发压测与自动化测试覆盖率。
-7. 未知：交付截止日期、是否需要答辩演示、三份 docx 是否还需要随代码更新。
+7. 课程截止日期以教师通知为准。三份 DOCX 已按当前交付范围更新，原件保存在 docs/requirements/baseline/。
 
-## Authoritative records and sources
+## 当前文档与核对依据
 
 | 记录 | 位置 | 权威范围 |
 | --- | --- | --- |
-| 需求（BR01—BR20） | 唐俊+轻量需求说明（学生练习）.docx | 业务规则与验收示例 |
-| 用户故事（S01—S33） | 唐俊+用户故事清单（学生练习）.docx | 故事与验收标准 |
-| 待办与迭代 | 唐俊+产品待办列表（学生练习）.docx | 轮次与优先级 |
-| 视觉基准 | 原型图片/（32 张，2026-10-18 定稿） | 布局、尺寸、文案 |
+| 需求（BR01—BR20） | [轻量需求说明](../requirements/轻量需求说明.docx) | 业务规则与验收示例 |
+| 用户故事（S01–S33、X01–X12） | [用户故事清单](../requirements/用户故事清单.docx) | 故事与验收标准 |
+| 待办与迭代 | [产品待办列表](../requirements/产品待办列表.docx) | 优先级与交付状态 |
+| 视觉基准 | docs/prototypes/（32 张，2026-10-18 定稿） | 布局、尺寸、文案 |
 | 库表与种子 | db/schema.sql、db/seed.sql | 数据结构与基线数据 |
 | 代码 | src/main/java、src/main/webapp | 实现事实 |
 | 任务状态 | docs/pm/tasks.md | 各故事状态与证据（本文件为准） |

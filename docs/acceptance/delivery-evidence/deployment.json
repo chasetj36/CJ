@@ -1,0 +1,177 @@
+{
+  "starts": [
+    [
+      31136,
+      "2026-12-16T07:47:39.960Z",
+      200
+    ],
+    [
+      10656,
+      "2026-12-16T07:47:58.255Z",
+      200
+    ]
+  ],
+  "routes": [
+    [
+      1,
+      "/grade-keeper/dashboard.html"
+    ],
+    [
+      101,
+      "/grade-keeper/my-grades.html"
+    ],
+    [
+      990,
+      "/grade-keeper/registrar.html"
+    ],
+    [
+      101,
+      "/grade-keeper/my-grades.html"
+    ]
+  ],
+  "calls": [
+    [
+      "2026-12-16T07:47:47.668Z",
+      1,
+      "POST",
+      "/grade-keeper/api/session",
+      200
+    ],
+    [
+      "2026-12-16T07:47:48.120Z",
+      1,
+      "PUT",
+      "/grade-keeper/api/sheets/1",
+      200
+    ],
+    [
+      "2026-12-16T07:47:49.750Z",
+      1,
+      "POST",
+      "/grade-keeper/api/sheets/1/confirm",
+      200
+    ],
+    [
+      "2026-12-16T07:47:50.106Z",
+      101,
+      "POST",
+      "/grade-keeper/api/session",
+      200
+    ],
+    [
+      "2026-12-16T07:47:50.147Z",
+      101,
+      "GET",
+      "/grade-keeper/api/my/grades",
+      200
+    ],
+    [
+      "2026-12-16T07:47:50.781Z",
+      1,
+      "POST",
+      "/grade-keeper/api/sheets/1/unlock",
+      200
+    ],
+    [
+      "2026-12-16T07:47:50.861Z",
+      1,
+      "POST",
+      "/grade-keeper/api/sheets/1/correction-preview",
+      200
+    ],
+    [
+      "2026-12-16T07:47:51.469Z",
+      1,
+      "POST",
+      "/grade-keeper/api/sheets/1/correction-requests",
+      200
+    ],
+    [
+      "2026-12-16T07:47:52.698Z",
+      990,
+      "POST",
+      "/grade-keeper/api/session",
+      200
+    ],
+    [
+      "2026-12-16T07:47:53.505Z",
+      990,
+      "POST",
+      "/grade-keeper/api/registrar/corrections/1",
+      200
+    ],
+    [
+      "2026-12-16T07:47:54.608Z",
+      101,
+      "GET",
+      "/grade-keeper/api/my/grades",
+      200
+    ],
+    [
+      "2026-12-16T07:47:54.709Z",
+      101,
+      "GET",
+      "/grade-keeper/api/my/grades",
+      200
+    ],
+    [
+      "2026-12-16T07:47:54.728Z",
+      101,
+      "GET",
+      "/grade-keeper/api/my/publications",
+      200
+    ],
+    [
+      "2026-12-16T07:47:59.341Z",
+      101,
+      "POST",
+      "/grade-keeper/api/session",
+      200
+    ],
+    [
+      "2026-12-16T07:47:59.414Z",
+      101,
+      "GET",
+      "/grade-keeper/api/my/grades",
+      200
+    ],
+    [
+      "2026-12-16T07:47:59.528Z",
+      101,
+      "GET",
+      "/grade-keeper/api/my/grades",
+      200
+    ],
+    [
+      "2026-12-16T07:47:59.640Z",
+      101,
+      "GET",
+      "/grade-keeper/api/my/grades",
+      200
+    ],
+    [
+      "2026-12-16T07:47:59.660Z",
+      101,
+      "GET",
+      "/grade-keeper/api/my/publications",
+      200
+    ]
+  ],
+  "results": {
+    "stage": "draft\t1\r\n72.00\tNULL",
+    "first": "confirmed\t2\r\n72.00\t72.00\r\n1\t72.00\r\ngrades:1",
+    "pending": "draft\t3\r\n72.00\t72.00\r\n1\t72.00\r\npending\r\ngrades:1",
+    "approved": "confirmed\t4\r\n88.50\t88.50\r\n1\t72.00\r\n8\t88.50\r\napproved\r\ngrades:1\r\npublication:8",
+    "05-resultTarget": [
+      "?publication=8&course=1",
+      "88.5\n最近公布\n总评由 72.0 变为 88.5\n\n测试1 · 2026-12-16 15:47:53\n\n核实漏计分数\n\n本次仅留存总评。"
+    ],
+    "06-restartTarget": [
+      "?publication=8&course=1",
+      "88.5\n最近公布\n总评由 72.0 变为 88.5\n\n测试1 · 2026-12-16 15:47:53\n\n核实漏计分数\n\n本次仅留存总评。"
+    ],
+    "restart": "confirmed\t4\r\n88.50\t88.50\r\n1\t72.00\r\n8\t88.50\r\napproved\r\ngrades:1\r\npublication:8"
+  },
+  "browser": "131.0.6778.33",
+  "pass": true
+}

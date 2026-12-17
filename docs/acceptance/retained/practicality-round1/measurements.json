@@ -1,0 +1,109 @@
+{
+  "versions": {
+    "oldRef": "d26aceb97b02fb91fdead8f50459ceb80dab1ae6",
+    "old": {
+      "src/main/webapp/workspace.html": "62ee9d8ab62a44ef8dbc70c94865c50dba48927b075bcf6fc57b115f090148c3",
+      "src/main/webapp/assets/js/app.js": "79b1a1e1d90ee3644eabbe6565c9e319cdb070deae7417591f644f56b0fba407",
+      "src/main/webapp/assets/css/app.css": "24fe435b0998bbad158307591c37e78fe5f0030843a915d38dcbffead15e9e97"
+    },
+    "next": {
+      "src/main/webapp/workspace.html": "3849fc5d604d221a989b61063bf7a10cb3942932d7e7abfb5faaad32e30e8f20",
+      "src/main/webapp/assets/js/app.js": "56d232c6e12d1b867d4f0ca9b3196e8e3eef6d10f6a1920fdc0e59fb24d8b7b6",
+      "src/main/webapp/assets/css/app.css": "de1eaf6baa4a895bedd66b35e91a794c79ab5effcbe8e205ecc57d5f036014fb"
+    }
+  },
+  "results": [
+    {
+      "variant": "old",
+      "className": "验收二班",
+      "target": "QA2023",
+      "enteredBefore": 23,
+      "enteredAfter": 24,
+      "targetScore": "88.5",
+      "zeroScoreRetained": true,
+      "missingBefore": 1,
+      "missingAfter": 0,
+      "refreshVerified": true,
+      "focusedByShortcut": false,
+      "elapsedMs": 311,
+      "steps": [
+        "进入课程工作台",
+        "切到验收二班",
+        "筛选器选择「未录入」",
+        "点击漏录学生的分数框",
+        "输入 88.5",
+        "点击暂存"
+      ],
+      "misoperations": 0,
+      "otherClassUnchanged": true
+    },
+    {
+      "variant": "new",
+      "className": "验收二班",
+      "target": "QA2023",
+      "enteredBefore": 23,
+      "enteredAfter": 24,
+      "targetScore": "88.5",
+      "zeroScoreRetained": true,
+      "missingBefore": 1,
+      "missingAfter": 0,
+      "refreshVerified": true,
+      "focusedByShortcut": true,
+      "elapsedMs": 347,
+      "steps": [
+        "进入课程工作台",
+        "切到验收二班",
+        "点击底栏「1 人未录入」",
+        "输入 88.5",
+        "点击暂存"
+      ],
+      "misoperations": 0,
+      "otherClassUnchanged": true
+    },
+    {
+      "variant": "new",
+      "className": "验收一班",
+      "target": "QA1006",
+      "enteredBefore": 7,
+      "enteredAfter": 8,
+      "targetScore": "78",
+      "zeroScoreRetained": true,
+      "missingBefore": 1,
+      "missingAfter": 0,
+      "refreshVerified": true,
+      "focusedByShortcut": true,
+      "elapsedMs": 238,
+      "steps": [
+        "进入课程工作台",
+        "点击底栏「1 人未录入」",
+        "输入 78",
+        "点击暂存"
+      ],
+      "misoperations": 0,
+      "otherClassUnchanged": true
+    },
+    {
+      "variant": "old",
+      "className": "验收一班",
+      "target": "QA1006",
+      "enteredBefore": 7,
+      "enteredAfter": 8,
+      "targetScore": "78",
+      "zeroScoreRetained": true,
+      "missingBefore": 1,
+      "missingAfter": 0,
+      "refreshVerified": true,
+      "focusedByShortcut": false,
+      "elapsedMs": 179,
+      "steps": [
+        "进入课程工作台",
+        "筛选器选择「未录入」",
+        "点击漏录学生的分数框",
+        "输入 78",
+        "点击暂存"
+      ],
+      "misoperations": 0,
+      "otherClassUnchanged": true
+    }
+  ]
+}

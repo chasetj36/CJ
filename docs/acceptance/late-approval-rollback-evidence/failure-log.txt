@@ -1,0 +1,5 @@
+java.lang.IllegalStateException: 保存审批结果失败
+	at com.chasetj36.gradekeeper.dao.GradeCorrectionDao.resolve(GradeCorrectionDao.java:121)
+	at com.chasetj36.gradekeeper.service.SheetService.resolveCorrection(SheetService.java:273)
+Caused by: java.sql.SQLException: QA_FINAL_APPROVAL_UPDATE_BLOCKED_AFTER_PUBLICATION
+	at com.chasetj36.gradekeeper.dao.GradeCorrectionDao.resolve(GradeCorrectionDao.java:119)

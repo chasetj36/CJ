@@ -4,12 +4,12 @@
 
 | 场景 | 浏览器实测结果 |
 | --- | --- |
-| 正向跨页 | 第 20 行按 Enter，进入第 2 页并聚焦第 21 行。见[截图](../../target/workspace-keyboard-check/01-enter-row-21.png)。 |
-| 反向跨页 | 第 21 行按 Shift+Enter，回到第 1 页并聚焦第 20 行。见[截图](../../target/workspace-keyboard-check/02-shift-enter-row-20.png)。 |
-| 搜索、排序与筛选 | 姓名搜索、低于及格线筛选和学号倒序同时启用，23 条结果可双向跨页。教学班、搜索词、排序和筛选保持原值。见[截图](../../target/workspace-keyboard-check/03-filtered-page.png)。 |
+| 正向跨页 | 第 20 行按 Enter，进入第 2 页并聚焦第 21 行。见[截图](retained/workspace-keyboard-check/01-enter-row-21.png)。 |
+| 反向跨页 | 第 21 行按 Shift+Enter，回到第 1 页并聚焦第 20 行。见[截图](retained/workspace-keyboard-check/02-shift-enter-row-20.png)。 |
+| 搜索、排序与筛选 | 姓名搜索、低于及格线筛选和学号倒序同时启用，23 条结果可双向跨页。教学班、搜索词、排序和筛选保持原值。见[截图](retained/workspace-keyboard-check/03-filtered-page.png)。 |
 | 补录后的筛选顺序 | 在「未录入」筛选下填写第 20 条，按 Enter 仍聚焦原第 21 条。反向跨页后，第 20 条的未暂存输入仍在。 |
 | 名单首尾和只读 | 首行 Shift+Enter、末行 Enter 都停在当前行。已确认成绩单的分数框保持只读，两个方向的按键均不触发自动翻页。 |
-| 两页一起暂存 | 第 20、21 行分别填写 77.5 和 78，跨页往返后值仍在。按键期间没有写请求，MySQL 数据保持原值。点击一次暂存后同一请求提交两条修改，返回 HTTP 200。刷新后两条分数仍可查到，其余班级数据一致。见[截图](../../target/workspace-keyboard-check/04-saved-and-reloaded.png)。 |
+| 两页一起暂存 | 第 20、21 行分别填写 77.5 和 78，跨页往返后值仍在。按键期间没有写请求，MySQL 数据保持原值。点击一次暂存后同一请求提交两条修改，返回 HTTP 200。刷新后两条分数仍可查到，其余班级数据一致。见[截图](retained/workspace-keyboard-check/04-saved-and-reloaded.png)。 |
 | 中文输入法 | 在 Chromium 模拟组合输入中的 Enter。事件维持默认处理，页码和焦点保持原值。桌面中文输入法候选窗口未做人工验证。 |
 
 ## 操作步数
@@ -21,7 +21,7 @@
 | 手动翻页 | 点击「下一页」，点击第 21 行分数框 | 2 |
 | 新增快捷键 | 按 Enter | 1 |
 
-JavaScript 语法检查、84 项 Maven 测试及 WAR 构建均通过。验收使用的独立 MySQL 库已清理。原始浏览器结果见 [checks.json](../../target/workspace-keyboard-check/checks.json)。
+JavaScript 语法检查、84 项 Maven 测试及 WAR 构建均通过。验收使用的独立 MySQL 库已清理。原始浏览器结果见 [checks.json](retained/workspace-keyboard-check/checks.json)。
 
 ## 实用性收尾复查
 
@@ -29,6 +29,6 @@ JavaScript 语法检查、84 项 Maven 测试及 WAR 构建均通过。验收使
 
 | 轮次 | 复现结果 | 修复及复测 | 状态 |
 | --- | --- | --- | --- |
-| 1 | 在「未录入」筛选下填完第 20 条但未暂存，点击「下一页」后，原第 21 条 QA3021 被跳过，第二页从 QA3022 开始。见[修复前截图](../../target/workspace-keyboard-check/05-manual-before.png)。 | 手动与键盘翻页沿用同一名单顺序。第二页从 QA3021 开始、返回第一页仍能看到刚输入的 81 分。暂存后已保存学生移出筛选，剩余 23 条重新分页。见[修复后截图](../../target/workspace-keyboard-check/06-manual-after.png)。 | 已修复并复测通过 |
+| 1 | 在「未录入」筛选下填完第 20 条但未暂存，点击「下一页」后，原第 21 条 QA3021 被跳过，第二页从 QA3022 开始。见[修复前截图](retained/workspace-keyboard-check/05-manual-before.png)。 | 手动与键盘翻页沿用同一名单顺序。第二页从 QA3021 开始、返回第一页仍能看到刚输入的 81 分。暂存后已保存学生移出筛选，剩余 23 条重新分页。见[修复后截图](retained/workspace-keyboard-check/06-manual-after.png)。 | 已修复并复测通过 |
 
-复测还覆盖总评排序后手动翻页、两页草稿合并暂存并刷新、第二页非法分数拦截、取消切班后保留草稿、只读成绩单和名单首尾。84 项 Maven 测试及 WAR 构建通过，两个临时 MySQL 库均已清理。当前录分流程的复查范围内，未发现其他可复现问题。见[本轮浏览器记录](../../target/workspace-keyboard-check/follow-up.json)。
+复测还覆盖总评排序后手动翻页、两页草稿合并暂存并刷新、第二页非法分数拦截、取消切班后保留草稿、只读成绩单和名单首尾。84 项 Maven 测试及 WAR 构建通过，两个临时 MySQL 库均已清理。当前录分流程的复查范围内，未发现其他可复现问题。见[本轮浏览器记录](retained/workspace-keyboard-check/follow-up.json)。

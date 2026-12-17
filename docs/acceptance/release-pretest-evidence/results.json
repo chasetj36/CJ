@@ -1,0 +1,376 @@
+{
+  "candidate": {
+    "head": "0da0d9420adaeb467762a5a57add128c71605042",
+    "branch": "main",
+    "status": "## main...origin/main\n D 唐俊+产品待办列表（学生练习）.docx\n D 唐俊+用户故事清单（学生练习）.docx\n D 唐俊+轻量需求说明（学生练习）.docx\n?? docs/acceptance/concurrent-approval-evidence/\n?? docs/acceptance/concurrent-approval.md\n?? docs/acceptance/difficulty-overall-acceptance.md\n?? docs/acceptance/difficulty-overall-evidence/\n?? docs/acceptance/late-approval-rollback-evidence/\n?? docs/acceptance/late-approval-rollback.md\n?? 产品待办列表.docx\n?? 用户故事清单.docx\n?? 轻量需求说明.docx",
+    "sourceDifferences": "",
+    "untrackedSource": ""
+  },
+  "warSha256": "92d700af0bbe36bf2a0b8bba37ec99e1abbb39d69fe45d25322e57a125fd1f27",
+  "browser": "Chromium 131.0.6778.33",
+  "checks": [
+    {
+      "id": "R01",
+      "status": "通过",
+      "text": "教师从课程工作台录入 72.0、83.5 并暂存，刷新保留；学生端仅显示未公布"
+    },
+    {
+      "id": "R02",
+      "status": "通过",
+      "text": "首次确认 HTTP 200，成绩单锁定，学生本人查到 72.0 和一条正式记录"
+    },
+    {
+      "id": "R03",
+      "status": "通过",
+      "text": "教师预览并提交 72.0 → 88.5；待审期间学生仍查到 72.0，只有首次公布记录和通知"
+    },
+    {
+      "id": "R04",
+      "status": "通过",
+      "text": "指定教务批准 HTTP 200，审批历史可查，库中仅新增本次本人公布记录和对应更正通知"
+    },
+    {
+      "id": "R05",
+      "status": "通过",
+      "text": "学生从通知一键打开正确学期和本次正式版本，页顶 88.5，仍可查到原版 72.0"
+    },
+    {
+      "id": "R06",
+      "status": "通过",
+      "text": "双教师会话暂存冲突返回 HTTP 409，未保存清单显示乙的 91.5，数据库和日志保持 A 暂存后的值"
+    },
+    {
+      "id": "R07",
+      "status": "通过",
+      "text": "读最新版保留 A 的 86.5，核对后手动补录乙的 91.5；暂存刷新两项均在，异常课程没有产生公布记录"
+    }
+  ],
+  "apiResults": {
+    "draft": {
+      "method": "PUT",
+      "endpoint": "sheets/21",
+      "status": 200,
+      "request": {
+        "version": 0,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "72"
+          },
+          {
+            "studentId": 102,
+            "score": "83.5"
+          }
+        ]
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": {
+          "sheetId": 21,
+          "status": "draft",
+          "confirmedAt": null,
+          "version": 1,
+          "memberCount": 2,
+          "enteredCount": 2,
+          "rows": [
+            {
+              "studentId": 101,
+              "studentNo": "QA101",
+              "displayName": "验收学生甲",
+              "score": 72,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            },
+            {
+              "studentId": 102,
+              "studentNo": "QA102",
+              "displayName": "验收学生乙",
+              "score": 83.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            }
+          ],
+          "usualWeight": 40
+        }
+      }
+    },
+    "initialPublish": {
+      "method": "POST",
+      "endpoint": "sheets/21/confirm",
+      "status": 200,
+      "request": {
+        "version": 1,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "72"
+          },
+          {
+            "studentId": 102,
+            "score": "83.5"
+          }
+        ],
+        "publicationNote": "发布候选版首次成绩公布"
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": {
+          "sheetId": 21,
+          "status": "confirmed",
+          "confirmedAt": "2026-12-16 11:54:35",
+          "version": 2,
+          "memberCount": 2,
+          "enteredCount": 2,
+          "rows": [
+            {
+              "studentId": 101,
+              "studentNo": "QA101",
+              "displayName": "验收学生甲",
+              "score": 72,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            },
+            {
+              "studentId": 102,
+              "studentNo": "QA102",
+              "displayName": "验收学生乙",
+              "score": 83.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            }
+          ],
+          "usualWeight": 40
+        }
+      }
+    },
+    "unlock": {
+      "method": "POST",
+      "endpoint": "sheets/21/unlock",
+      "status": 200,
+      "request": {
+        "version": 2
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": {
+          "sheetId": 21,
+          "status": "draft",
+          "confirmedAt": "2026-12-16 11:54:35",
+          "version": 3,
+          "memberCount": 2,
+          "enteredCount": 2,
+          "rows": [
+            {
+              "studentId": 101,
+              "studentNo": "QA101",
+              "displayName": "验收学生甲",
+              "score": 72,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            },
+            {
+              "studentId": 102,
+              "studentNo": "QA102",
+              "displayName": "验收学生乙",
+              "score": 83.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            }
+          ],
+          "usualWeight": 40
+        }
+      }
+    },
+    "correctionSubmit": {
+      "method": "POST",
+      "endpoint": "sheets/21/correction-requests",
+      "status": 200,
+      "request": {
+        "version": 3,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "88.5"
+          },
+          {
+            "studentId": 102,
+            "score": "83.5"
+          }
+        ],
+        "publicationNote": "复核原始评分之后补记漏计分数"
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": 1
+      }
+    },
+    "approval": {
+      "method": "POST",
+      "endpoint": "registrar/corrections/1",
+      "status": 200,
+      "request": {
+        "approve": true,
+        "note": "核对评分记录后确认"
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": null
+      }
+    },
+    "conflictA": {
+      "method": "PUT",
+      "endpoint": "sheets/22",
+      "status": 200,
+      "request": {
+        "version": 0,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "86.5"
+          },
+          {
+            "studentId": 102,
+            "score": "65"
+          }
+        ]
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": {
+          "sheetId": 22,
+          "status": "draft",
+          "confirmedAt": null,
+          "version": 1,
+          "memberCount": 2,
+          "enteredCount": 2,
+          "rows": [
+            {
+              "studentId": 101,
+              "studentNo": "QA101",
+              "displayName": "验收学生甲",
+              "score": 86.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            },
+            {
+              "studentId": 102,
+              "studentNo": "QA102",
+              "displayName": "验收学生乙",
+              "score": 65,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            }
+          ],
+          "usualWeight": 40
+        }
+      }
+    },
+    "conflictRejected": {
+      "method": "PUT",
+      "endpoint": "sheets/22",
+      "status": 409,
+      "request": {
+        "version": 0,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "70"
+          },
+          {
+            "studentId": 102,
+            "score": "91.5"
+          }
+        ]
+      },
+      "response": {
+        "success": false,
+        "code": "VERSION_CONFLICT",
+        "message": "本成绩单已被其他窗口更新，为避免覆盖他人已保存的结果，本次操作被拒绝",
+        "data": null
+      }
+    },
+    "conflictRecovered": {
+      "method": "PUT",
+      "endpoint": "sheets/22",
+      "status": 200,
+      "request": {
+        "version": 1,
+        "rows": [
+          {
+            "studentId": 101,
+            "score": "86.5"
+          },
+          {
+            "studentId": 102,
+            "score": "91.5"
+          }
+        ]
+      },
+      "response": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": {
+          "sheetId": 22,
+          "status": "draft",
+          "confirmedAt": null,
+          "version": 2,
+          "memberCount": 2,
+          "enteredCount": 2,
+          "rows": [
+            {
+              "studentId": 101,
+              "studentNo": "QA101",
+              "displayName": "验收学生甲",
+              "score": 86.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            },
+            {
+              "studentId": 102,
+              "studentNo": "QA102",
+              "displayName": "验收学生乙",
+              "score": 91.5,
+              "components": null,
+              "examSource": null,
+              "examScore": null
+            }
+          ],
+          "usualWeight": 40
+        }
+      }
+    }
+  },
+  "currentNotice": {
+    "id": 4,
+    "title": "成绩更正已公布",
+    "message": "QA-RELEASE-MAIN · 发布前主线验收 的成绩更正已公布，请查看本次正式公布记录",
+    "destination": "publication",
+    "isRead": 0,
+    "createdAt": "2026-12-16 11:54",
+    "targetCourseId": "1",
+    "targetType": "publication",
+    "targetId": "4"
+  }
+}

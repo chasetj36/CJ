@@ -1,0 +1,85 @@
+{
+  "browser": "Chromium 131.0.6778.33",
+  "warSha256": "92d700af0bbe36bf2a0b8bba37ec99e1abbb39d69fe45d25322e57a125fd1f27",
+  "sheetId": 21,
+  "requestId": 1,
+  "rejected": {
+    "status": 500,
+    "request": {
+      "approve": true,
+      "note": "审批回滚验收"
+    },
+    "body": {
+      "success": false,
+      "code": null,
+      "message": "服务异常，请稍后重试",
+      "data": null
+    }
+  },
+  "trace": [
+    {
+      "session": "A",
+      "requestId": "32760.40",
+      "requestSeconds": 6550.643718,
+      "sentEpochMs": 1797392517689.457,
+      "sentAt": "2026-12-16T03:41:57.689Z",
+      "request": {
+        "approve": true,
+        "note": "会话 A 核对原始分数"
+      },
+      "responseEpochMs": 1797392517743.812,
+      "responseAt": "2026-12-16T03:41:57.743Z",
+      "networkSendEpochMs": 1797392517690.26,
+      "networkSentAt": "2026-12-16T03:41:57.690Z",
+      "status": 409,
+      "body": {
+        "success": false,
+        "code": "SHEET_LOCKED",
+        "message": "该成绩单已最终确认，需先解锁才能修改",
+        "data": null
+      }
+    },
+    {
+      "session": "B",
+      "requestId": "3188.22",
+      "requestSeconds": 6550.643812,
+      "sentEpochMs": 1797392517689.539,
+      "sentAt": "2026-12-16T03:41:57.689Z",
+      "request": {
+        "approve": true,
+        "note": "会话 B 核对原始分数"
+      },
+      "responseEpochMs": 1797392517742.475,
+      "responseAt": "2026-12-16T03:41:57.742Z",
+      "networkSendEpochMs": 1797392517690.5261,
+      "networkSentAt": "2026-12-16T03:41:57.690Z",
+      "status": 200,
+      "body": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": null
+      }
+    }
+  ],
+  "barrier": {
+    "heldAt": "2026-12-16T03:41:57.661Z",
+    "waitingTransactions": 2,
+    "observedAt": "2026-12-16T03:41:57.724Z",
+    "releaseRequestedAt": "2026-12-16T03:41:57.724Z"
+  },
+  "overlapMs": 52.93603515625,
+  "wireOverlapMs": 51.948974609375,
+  "checked": [
+    "同一申请的首次批准在最后写审批状态时返回 HTTP 500，触发器证明事务已写入分数、公布记录、通知和确认日志",
+    "失败前后业务快照完全一致，申请仍待审，学生刷新只看到原成绩及原公布记录",
+    "撤除故障后，同一教务的两个独立会话均打开原待审申请，分数更正为 72.0 → 88.5",
+    "数据库观察到两个事务同时等待成绩单行锁；在任一响应之前两个批准请求都已发出，返回分别为 200 和 409 SHEET_LOCKED",
+    "审批意见只保存胜出的会话，成绩单版本仅增加 1，数据库只多一条公布记录、一条更正通知和一个确认动作",
+    "学生从更正通知查看正式成绩 88.5 和原版本 72.0，轨迹只有两条"
+  ],
+  "scores": [
+    "88.5",
+    "72.0"
+  ]
+}

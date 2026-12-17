@@ -1,0 +1,70 @@
+{
+  "browser": "Chromium 131.0.6778.33",
+  "warSha256": "92d700af0bbe36bf2a0b8bba37ec99e1abbb39d69fe45d25322e57a125fd1f27",
+  "sheetId": 21,
+  "requestId": 1,
+  "trace": [
+    {
+      "session": "A",
+      "requestId": "3232.22",
+      "requestSeconds": 4840.794358,
+      "sentEpochMs": 1797390807840.154,
+      "sentAt": "2026-12-16T03:13:27.840Z",
+      "request": {
+        "approve": true,
+        "note": "会话 A 核对原始分数"
+      },
+      "status": 409,
+      "responseEpochMs": 1797390807956.675,
+      "responseAt": "2026-12-16T03:13:27.956Z",
+      "networkSendEpochMs": 1797390807841.615,
+      "networkSentAt": "2026-12-16T03:13:27.841Z",
+      "body": {
+        "success": false,
+        "code": "SHEET_LOCKED",
+        "message": "该成绩单已最终确认，需先解锁才能修改",
+        "data": null
+      }
+    },
+    {
+      "session": "B",
+      "requestId": "6056.22",
+      "requestSeconds": 4840.806479,
+      "sentEpochMs": 1797390807852.305,
+      "sentAt": "2026-12-16T03:13:27.852Z",
+      "request": {
+        "approve": true,
+        "note": "会话 B 核对原始分数"
+      },
+      "responseEpochMs": 1797390807955.053,
+      "responseAt": "2026-12-16T03:13:27.955Z",
+      "networkSendEpochMs": 1797390807853.161,
+      "networkSentAt": "2026-12-16T03:13:27.853Z",
+      "status": 200,
+      "body": {
+        "success": true,
+        "code": null,
+        "message": "ok",
+        "data": null
+      }
+    }
+  ],
+  "barrier": {
+    "heldAt": "2026-12-16T03:13:27.794Z",
+    "waitingTransactions": 2,
+    "observedAt": "2026-12-16T03:13:27.891Z",
+    "releaseRequestedAt": "2026-12-16T03:13:27.891Z"
+  },
+  "overlapMs": 102.748046875,
+  "wireOverlapMs": 101.89208984375,
+  "checked": [
+    "教师从正式页面公布 72.0 并提交 88.5 的更正；同一教务的两个独立会话均已打开同一待审申请",
+    "数据库观察到两个事务同时等待成绩单行锁；在任一响应之前两个批准请求都已发出，返回分别为 200 和 409 SHEET_LOCKED",
+    "审批意见只保存胜出的会话，成绩单版本仅增加 1，数据库只多一条公布记录、一条更正通知和一个确认动作",
+    "学生从更正通知查看正式成绩 88.5 和原版本 72.0，轨迹只有两条"
+  ],
+  "scores": [
+    "88.5",
+    "72.0"
+  ]
+}

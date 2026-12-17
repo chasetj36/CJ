@@ -1,0 +1,3 @@
+# Preserve hashes of the original acceptance files on Windows.
+retained/** -text
+delivery-evidence/** -text

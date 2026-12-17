@@ -2,6 +2,8 @@
 
 面向课程场景的成绩管理系统，包含教师端、学生端和教务工作台。
 
+[文档导航](docs/README.md) · [任务登记册](docs/pm/tasks.md) · [交付验收](docs/acceptance/delivery-round4.md)
+
 JavaWeb 应用开发课程作业。成都东软学院 软件工程专业 软工 2501 班 唐俊（24068240234）。
 
 ## 它解决什么问题
@@ -14,9 +16,44 @@ JavaWeb 应用开发课程作业。成都东软学院 软件工程专业 软工 
 需要更正时教师先解锁退回草稿。教务管理的课程需提交更正审批，批准后重新公布。
 每一次确认、解锁、改分都写进变更历史，学生可以查到自己分数变化的原因。
 
-## 当前版本（2026-11-30）
+## 交付与复验（2026-12-16）
 
-当前本地演示配置为5位教师、15位学生、8门课程；每位教师负责1—2科。学生默认进入“我的课程与成绩”，可查看各科成绩总览；师生通过“通知与申请”集中处理通知、成绩复核和资料纠错。学生可维护本人的电话和邮箱，实际变更后按教师去重发送站内提醒。
+[候选版集成与交付报告](docs/acceptance/delivery-round4.md)记录本轮实际构建、隔离升级、三端截图和重启结果。下文的历史演示配置与全新种子库分开使用。
+
+1. **建库和升级**　先确认目标实例与库名。空库按下文执行 schema、seed，当前 schema 已包含 002–010。旧库先停写，备份数据、旧 WAR、外部配置和迁移记录，在新实例试恢复。对照已执行的变更，只补缺失的 [迁移脚本](db/migrations)，按 002 通知、003 学生扩展、004 联系方式、005 排名、006 学期、007 分项、008 方案、009 教务、010 考试顺序执行。每步核对结构和记录数，遇错停下。部分脚本内含 USE grade_keeper，部分依赖当前库。隔离验证时必须同时核对 CREATE DATABASE、USE 和客户端默认库。不要把重置工具用于升级。
+2. **配置**　[随包配置](src/main/resources/db.properties)已留空数据库口令。运行 Maven 和 Tomcat 的用户分别在 Java user.home 下的 .gradekeeper/db.properties 设置 db.url、db.username 和 db.password，确认指向所需库。限制文件读取权限，避免将口令写入仓库或镜像。使用本地专用数据库账号。更换配置后重启服务。
+3. **测试及构建**　先用 mvn test 做常规检查。全量集成测试仅指向隔离种子库。在项目副本内运行下方 PowerShell 命令，先把指定目录下的 .gradekeeper/db.properties 配好。依赖已缓存才加 -o。检查日志中的失败、错误及跳过数，并从 Surefire XML 确认 user.home。保留原工作区 target 中尚未归档的文件。
+
+```powershell
+mvn '-Dgk.integration=true' '-DargLine=-Duser.home=D:/gk-test-home' package
+Get-FileHash target/grade-keeper.war -Algorithm SHA256
+```
+
+4. **部署**　用独立 Tomcat 9 的 CATALINA_BASE、空 webapps 和空闲端口。将已校验的 grade-keeper.war 放入 webapps，运行 bin 下的 startup.bat 或 startup.sh，确认日志已部署成功。选择这种方式时请勿再把同名上下文指向旧的展开目录。打开 /grade-keeper/，登录并查一次课程，确认首次访问可建立数据库连接。
+5. **三端验收**　统一登录，普通教师进入 dashboard.html，学生进入 my-grades.html，教务进入 registrar.html。需改密的账号先进入 account.html。种子仅提供师生，验证审批需另备 role 为 registrar 的有效测试账号和 course.registrar_id 指向该账号的课程。按项目 PasswordUtil 生成独立哈希，勿复用演示口令。按报告从暂存跑到学生打开更正通知，重启后用新会话再次查分。
+
+| 现象 | 排查顺序 |
+|---|---|
+| 404、重复部署或页面未更新 | 核对端口、上下文、展开目录与 WAR，排除旧版外部描述符，查看 Catalina 日志 |
+| 登录报数据库认证失败或表列不存在 | 检查实际进程的 user.home、外部配置、库名、账号权限和最后已执行迁移，避免反复初始化 |
+| 教务看不到课程或申请 | 检查角色、课程的教务归属、学期及教师是否已提交审批 |
+| 集成测试跳过 | 核对 gk.integration=true 和测试 JVM 的配置目录，不将跳过计为通过 |
+
+**回退与恢复**　停止写入并保存故障现场。结构兼容时在停服状态下换回校验过的上一安全版本并恢复匹配配置。结构不兼容时将升级前一致性备份先恢复到新库，核对课程成员、正式成绩、历史版本、通知及审批状态，处理备份后新增数据后再切换连接。重新验证三端登录、查分和公布轨迹，确认后恢复写入。本轮未做真实恢复演练。
+
+**验收材料**　[实用性](docs/acceptance/practicality-round1.md) · [创新性](docs/acceptance/innovation-overall-acceptance.md) · [建课查分](docs/acceptance/completeness-round1.md) · [冲突恢复](docs/acceptance/completeness-round2.md) · [归档](docs/acceptance/completeness-round3.md) · [难度](docs/acceptance/difficulty-overall-acceptance.md) · [发布前测试](docs/acceptance/release-pretest-round1.md) · [成员与周任务](docs/pm/tasks.md#L618) · [交付限制](docs/acceptance/delivery-round4.md)
+
+## 当前功能与数据范围（2026-12-16）
+
+[交付版需求与故事](docs/README.md)按当前功能整理。10 月的[原始练习文档](docs/requirements/baseline/)保留原始范围及排期。项目有 15 个 HTML 文件，其中 2 个是兼容跳转页，数据库全量脚本定义 16 张表。
+
+教师可按教学班定位漏录，跨页录分并暂存。冲突时对照未存输入和最新值，手动补录。已分配教务的开课由教师预览更正、提交原因，再由教务审批。批准后，受影响学生点击通知可定位对应公布版本，页顶保留最新结果。旧通知沿用原入口。
+
+学生能展开各次正式快照，查看当时的分项和权重。个人报告默认总评版，可选择含分项明细。教务核定结果显示来源。学生可从姓名、学号、当前班级、性别发起纠错，有待处理申请时可直接查看进度。
+
+### 历史演示数据与功能说明
+
+2026-11-30 的本地演示配置为5位教师、15位学生、8门课程；每位教师负责1—2科。学生默认进入“我的课程与成绩”，可查看各科成绩总览；师生通过“通知与申请”集中处理通知、成绩复核和资料纠错。学生可维护本人的电话和邮箱，实际变更后按教师去重发送站内提醒。
 
 教师可在「我的课程」按学期筛选、新建开课和补填历史课程学期。同一课程代码可以跨学期使用，每次开课分别维护成员和成绩。点课程旁的「续开」可沿用代码和课程名称，确认学期后直接进入新工作台。升级后原有课程显示「未归学期」，教师可在「编辑」中补填。
 
@@ -47,10 +84,13 @@ JavaWeb 应用开发课程作业。成都东软学院 软件工程专业 软工 
 | `profile.html` | 学生 | 基本档案、性别、本人电话和邮箱维护 |
 | `affairs.html` | 教师 / 学生 | 站内通知、成绩复核、资料纠错；学生申请使用对话框 |
 | `account.html` | 公共 | 账号设置与改密 |
-| `my-grades.html` | 学生 | 按学期查看本人课程与已公布成绩 |
+| `my-grades.html` | 学生 | 按学期查看本人课程、成绩及公布轨迹 |
+| `grade-report.html` | 学生 | 预览和打印个人总评或分项报告 |
+| `class-grade-report.html` | 教师 | 按所选教学班生成成绩报告 |
+| `grade-analysis-report.html` | 教师 | 预览和打印成绩分析报告 |
 
-权限边界有三条：教师的课程只归本人，访问他人课程一律 403；学生默认查看自己的已公布分数和班内名次；教师按班开放实名成绩榜后，同课程同班分组且已有公布成绩的学生可查看该榜；
-未确认的分数在学生侧不可见。账号存在强制改密标记时仍会拦截；当前演示学生及未来新增学生可直接进入成绩首页。
+教师维护本人课程，教务只管理已分配开课。学生默认查看自己的已公布分数和班内名次；教师按班开放实名成绩榜后，同课程同班分组且已有公布成绩的学生可查看该榜；
+首次确认前不显示暂存分。解锁更正时保留上次正式成绩。账号存在强制改密标记时仍会拦截；当前演示学生及未来新增学生可直接进入成绩首页。
 
 `communication.html`、`profile-requests.html`保留为兼容旧地址，统一跳转到“通知与申请”的对应分类。
 
@@ -84,10 +124,14 @@ CJ/
 │  │  ├─ service/               业务规则与事务边界
 │  │  └─ servlet/               接口入口，BaseServlet 收公共解析
 │  ├─ resources/db.properties   数据库连接与连接池参数
-│  └─ webapp/                   13个HTML文件 + assets（css / js）
+│  └─ webapp/                   15个HTML文件 + assets（css / js）
 ├─ tools/                       开发期脚本，见下文
-├─ docs/pm/                     项目管理记录：章程、任务、风险决策、交接
-└─ 原型图片/                     32 张界面原型，1440×900 画布
+└─ docs/
+   ├─ requirements/            需求说明、用户故事、产品待办
+   ├─ prototypes/              32 张原型图和工作台 HTML 原型
+   ├─ features/                师生功能说明
+   ├─ pm/                      项目管理与交接
+   └─ acceptance/              验收报告及证据
 ```
 
 ## 本地运行
@@ -103,16 +147,18 @@ CJ/
 
 ### 2. 建库与种子数据
 
+以下输入重定向使用 cmd 或 Bash。在 PowerShell 中可先进入 MySQL 客户端后分别执行 source db/schema.sql 和 source db/seed.sql。
+
 ```
-mysql -u root -p < db/schema.sql
-mysql -u root -p < db/seed.sql
+mysql -u root -p --default-character-set=utf8mb4 < db/schema.sql
+mysql -u root -p --default-character-set=utf8mb4 < db/seed.sql
 ```
 
 建出来的库名是 `grade_keeper`。种子态为 4 个班、15 名学生、17 个账号、4 门课、
 11 条成员记录、3 张成绩单、11 条分数、9 条变更记录。
-演示账号的初始口令写在 `db/seed.sql` 顶部注释里；学生可直接进入成绩首页。种子数据与当前本地演示配置不同，完整授课分配见 [授课说明](docs/teaching-allocation.md)。
+演示账号的初始口令写在 `db/seed.sql` 顶部注释里；学生可直接进入成绩首页。种子数据与当前本地演示配置不同，完整授课分配见 [授课说明](docs/features/teaching-allocation.md)。
 
-已有数据库只执行所需增量升级，**不要运行上述初始化命令**。升级脚本位于`db/migrations/`；本次个人资料扩展可使用`tools/UpgradeProfileContacts.java --apply`对应的幂等升级流程，详见 [个人资料说明](docs/profile-contacts.md)。
+已有数据库只执行所需增量升级，**不要运行上述初始化命令**。升级脚本位于`db/migrations/`；本次个人资料扩展可使用`tools/UpgradeProfileContacts.java --apply`对应的幂等升级流程，详见 [个人资料说明](docs/features/profile-contacts.md)。
 
 部署班内名次与成绩榜版本前，已有库运行一次 `db/migrations/005_grade_leaderboard.sql`。该迁移只新增一个默认关闭的班级榜单开关。
 
@@ -122,12 +168,12 @@ mysql -u root -p < db/seed.sql
 
 已有库升级到自定义分项版本时运行 `db/migrations/008_component_schemes.sql`。分项方案和自定义分项快照使用新增的可空字段，已有两项方案和成绩继续可用。
 
-已有库部署教务与考试记录时，依次应用 `db/migrations/009_registrar_workflow.sql` 与 `db/migrations/010_exam_assessments.sql`。本地教务演示账号资料保存于 `登录资料/教务登录账号.md`。
+已有库部署教务与考试记录时，依次应用 `db/migrations/009_registrar_workflow.sql` 与 `db/migrations/010_exam_assessments.sql`。本地教务演示账号资料属于机器私有文件，不随仓库分发。
 
 ### 3. 配置数据库连接
 
 在运行 Java 的用户目录下创建 `.gradekeeper/db.properties`（Windows 为 `%USERPROFILE%\.gradekeeper\db.properties`）。按需填写 `db.url`、`db.username` 和 `db.password`，文件里的同名配置会覆盖项目默认值。Maven 集成测试与 Tomcat 都读取各自运行用户的这份配置。修改后重新加载应用以重建连接池。
-该文件当前保存明文口令，仅适用于本地开发；若要长期使用，应改为读环境变量。
+仓库模板不含数据库口令。仅在本机配置文件中填写，避免打包或提交真实连接信息。
 
 ### 4. 构建与部署
 
@@ -176,7 +222,7 @@ http://127.0.0.1:8080/grade-keeper/
 改前端的节奏：编辑源码 → `sync-web.cmd` → 刷新浏览器。
 改后端的节奏：`mvn -o package -DskipTests` → 等 Tomcat 重载（15—20 秒）。
 
-## 接口一览
+## 主要接口
 
 统一挂在 `/grade-keeper/api/` 下，返回 `{success, data, code, message}` 结构，
 未登录 401，越权 403，业务冲突用 409 并带错误码。
@@ -184,6 +230,15 @@ http://127.0.0.1:8080/grade-keeper/
 | 路径 | 方法 | 说明 |
 |---|---|---|
 | `/api/ping` | GET | 连通性探测 |
+| `/api/sheets/{id}/correction-preview` | POST | 预览更正影响 |
+| `/api/sheets/{id}/correction-requests` | GET / POST | 查看、提交更正 |
+| `/api/registrar/courses` | GET | 教务管理范围内的开课 |
+| `/api/registrar/corrections` | GET | 待审申请或历史 |
+| `/api/registrar/corrections/{id}` | POST | 审批指定申请 |
+| `/api/registrar/courses/{id}/archive` | POST | 归档或解除归档 |
+| `/api/registrar/exam-records/{id}` | GET / POST | 查看考试记录或核定结果 |
+| `/api/my/publications` | GET | 校验当前学生、开课和可选的公布记录编号 |
+| `/api/my/leaderboard` | GET | 查询获准查看的班级榜单 |
 | `/api/session` | POST / DELETE | 登录、退出 |
 | `/api/me` | GET | 当前用户与强制改密标记 |
 | `/api/password` | PUT | 修改口令 |
@@ -242,10 +297,10 @@ http://127.0.0.1:8080/grade-keeper/
 
 | 位置 | 内容 |
 |---|---|
-| `唐俊+轻量需求说明（学生练习）.docx` | 业务规则 BR01—BR20、角色与权限 |
-| `唐俊+用户故事清单（学生练习）.docx` | 33 条用户故事与验收标准 |
-| `唐俊+产品待办列表（学生练习）.docx` | 优先级与迭代安排 |
-| `原型图片/` | 32 张界面原型，1440×900 画布，与视口 1:1 |
+| [轻量需求说明](docs/requirements/轻量需求说明.docx) | 业务规则 BR01—BR20、角色与权限 |
+| [用户故事清单](docs/requirements/用户故事清单.docx) | 33 条原始故事与 12 条增量故事的验收条件 |
+| [产品待办列表](docs/requirements/产品待办列表.docx) | 原始排序、优先级、增量交付与待复验项 |
+| [原型目录](docs/prototypes/) | 32 张界面原型，1440×900 画布，与视口 1:1 |
 | `docs/pm/` | 项目章程、任务状态、风险与决策、交接记录 |
 | `CONTRIBUTING.md` | 提交信息格式与提交粒度 |
 | `db/schema.sql` | 表结构与需求条目的对应关系写在文件头 |
@@ -258,7 +313,7 @@ http://127.0.0.1:8080/grade-keeper/
 
 ## 最近新增接口与说明
 
-- 通知与复核：`/api/notifications`、`/api/notifications/{id}/read`、`/api/notifications/read-all`、`/api/reviews`、`/api/reviews/{id}/reply`，见 [通知与申请](docs/affairs-rollout.md)。
-- 资料纠错：`/api/profile-requests`、`/api/profile-requests/options`、`/api/profile-requests/{id}/process`；学生正式公布轨迹：`/api/my/publications`，见 [个人资料与联系方式](docs/profile-contacts.md)。
+- 通知与复核：`/api/notifications`、`/api/notifications/{id}/read`、`/api/notifications/read-all`、`/api/reviews`、`/api/reviews/{id}/reply`，见 [通知与申请](docs/features/affairs-rollout.md)。
+- 资料纠错：`/api/profile-requests`、`/api/profile-requests/options`、`/api/profile-requests/{id}/process`；学生正式公布轨迹：`/api/my/publications`，见 [个人资料与联系方式](docs/features/profile-contacts.md)。
 - 本地账号口令文件位于Git忽略的`登录资料/`，构建产物、凭据导出及测试截图位于忽略的`target/`，均不随代码推送。
 - 完整校验：`mvn -o package -Dgk.integration=true`。数据库集成测试使用事务回滚。
