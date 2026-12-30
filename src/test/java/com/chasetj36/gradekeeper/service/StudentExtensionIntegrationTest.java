@@ -69,6 +69,10 @@ class StudentExtensionIntegrationTest {
   assertEquals(404,assertThrows(ApiException.class,()->service.process(otherTeacher,requestId(),decision("approve",""))).getStatus());
   assertEquals("PROFILE_PENDING",assertThrows(ApiException.class,()->service.submit(student,request("name","Another"))).getCode());
   long targetId = requestId();
+  var teacherNotices = (List<?>)new CommunicationService(() -> borrowed).notifications(teacher).get("items");
+  var teacherNotice = (Map<?, ?>)teacherNotices.get(0);
+  assertEquals("profile", teacherNotice.get("targetType"));
+  assertEquals(String.valueOf(targetId), teacherNotice.get("targetId"));
   service.process(teacher,targetId,decision("approve","Verified"));
   var notices = (List<?>)new CommunicationService(() -> borrowed).notifications(student).get("items");
   var resultNotice = (Map<?, ?>)notices.get(0);

@@ -1,0 +1,197 @@
+/* 师生共用 A1 · 通知与申请 */
+.a1-inbox {
+  color: var(--navy);
+  font-size: 14px;
+}
+.a1-inbox .page-head {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin-bottom: 23px;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.a1-inbox .page-head::before { display: none; }
+.a1-inbox .page-title { font-size: 28px; margin-bottom: 9px; }
+.a1-inbox .card-actions { gap: 12px; flex-wrap: wrap; }
+.a1-inbox .btn { min-height: 42px; padding-inline: 14px; }
+.a1-inbox .btn-ghost { color: var(--brand); border: 0; background: white; }
+.a1-inbox .btn-ghost:hover { background: var(--brand-soft); }
+.a1-inbox svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.inbox-counts, .inbox-line, .inbox-list-head, .inbox-list-head label, .inbox-course,
+.inbox-templates, .inbox-search { display: flex; align-items: center; gap: 8px; }
+.inbox-counts { gap: 8px 20px; flex-wrap: wrap; }
+.inbox-counts button { padding: 0; color: var(--text-2); font-size: 14px; font-weight: 600; }
+.inbox-counts button:hover, .inbox-counts button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+.inbox-counts [data-scope="pending"] { color: var(--amber-fg); }
+.inbox-counts [data-scope="unread"] { color: var(--brand); }
+.inbox-counts b { margin-left: 3px; }
+.a1-inbox .affairs-card { background: none; border: 0; box-shadow: none; gap: 16px; flex: none; }
+.a1-inbox :is(.affairs-toolbar, .affairs-list-column, .affairs-detail) {
+  background: white;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+.a1-inbox .affairs-toolbar { padding: 6px 16px 12px; gap: 12px; }
+.a1-inbox .affairs-tabs { border: 0; gap: 14px; padding: 0; }
+.a1-inbox .affairs-tabs button { padding: 12px 2px; height: 50px; color: var(--text-2); }
+.a1-inbox .affairs-tabs button[aria-pressed="true"] { color: var(--brand); }
+.inbox-search {
+  flex: 1 1 175px;
+  padding-inline: 12px;
+  border-radius: 9px;
+  color: var(--text-2);
+  min-width: 0;
+  background: var(--bg);
+}
+.inbox-search:focus-within { outline: 2px solid var(--brand); }
+.a1-inbox .affairs-toolbar .input {
+  border: 0;
+  height: var(--control-filter);
+  font-size: 14px;
+  background: var(--bg);
+  min-width: 0;
+}
+.inbox-search .input { outline: none; box-shadow: none; padding: 0; flex: 1; }
+.inbox-search svg { flex: none; }
+.a1-inbox .affairs-toolbar select { width: 124px; padding: 0 9px; }
+.a1-inbox .affairs-body { grid-template-columns: minmax(310px,37%) minmax(0,1fr); gap: 16px; min-height: 0; }
+.a1-inbox .affairs-list-column { padding: 0 12px; }
+.inbox-list-head { justify-content: space-between; border-bottom: 1px solid var(--line); padding: 16px 9px 13px; }
+.inbox-list-head h2 { font-size: 15px; margin: 0; }
+.inbox-list-head label { font-size: 13px; color: var(--text-2); cursor: pointer; }
+#inboxPriority { appearance: none; width: 38px; height: 22px; margin: 0; background: #9cadc7; border-radius: 12px; cursor: pointer; }
+#inboxPriority::before { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: white; margin: 3px; }
+#inboxPriority:checked { background: var(--brand); }
+#inboxPriority:checked::before { transform: translateX(16px); }
+.a1-inbox .affairs-list { padding: 6px 0; }
+.a1-inbox .affairs-item { position: relative; padding: 10px; border: 0; border-radius: 10px; color: var(--navy); }
+.a1-inbox .affairs-item + .affairs-item { margin-top: 5px; }
+.a1-inbox .affairs-item.is-selected { background: var(--brand-soft); }
+.a1-inbox .is-selected::before {
+  position: absolute;
+  content: '';
+  inset: 12px auto 12px 0;
+  width: 4px;
+  border-radius: 5px;
+  background: var(--brand);
+}
+.a1-inbox .affairs-kind, .a1-inbox .affairs-item time {
+  margin: 0;
+  padding: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  background: transparent;
+}
+.a1-inbox .affairs-item time { margin-left: auto; }
+.inbox-line + .inbox-line { margin-top: 5px; min-height: 26px; }
+.inbox-line strong { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a1-inbox .is-selected :is(strong, .affairs-kind), .inbox-new { color: var(--brand); }
+.inbox-new, .inbox-draft { font-size: 12px; font-weight: 600; }
+.inbox-new::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin: 0 5px 2px 0; background: currentColor; }
+.inbox-draft { color: var(--amber-fg); }
+.a1-inbox .chip { font-size: 12px; padding: 4px 8px; border-radius: 8px; }
+.a1-inbox .affairs-preview { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--text-2); }
+.a1-inbox .affairs-pager { color: var(--text-2); display: flex; gap: 9px; align-items: center; padding: 7px 8px; font-size: 14px; }
+.a1-inbox .affairs-pager > :first-child { margin-right: auto; }
+.a1-inbox [data-page] { width: 32px; height: 34px; font-size: 22px; color: var(--brand); border-radius: 8px; }
+.a1-inbox [data-page]:disabled { color: #93a4c1; }
+.a1-inbox [data-page]:enabled:hover { background: var(--brand-soft); }
+.a1-inbox .affairs-detail { padding: 18px 20px 12px; min-height: 0; gap: 15px; }
+.a1-inbox .affairs-detail:focus { outline: none; }
+.inbox-back { display: none; }
+.inbox-detail-head { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.inbox-detail-head .inbox-line { color: var(--brand); justify-content: space-between; font-size: 13px; font-weight: 600; }
+.a1-inbox .inbox-detail-head h2 { margin: 10px 0 3px; font-size: 22px; }
+.inbox-detail-head p { color: var(--text-2); }
+.inbox-course { gap: 14px; justify-content: space-between; background: var(--bg); padding: 12px 16px; border-radius: 10px; }
+.inbox-course strong { display: block; font-size: 16px; }
+.inbox-course small { display: block; margin-top: 5px; font-size: 13px; color: var(--text-2); }
+.inbox-course div:last-child { flex: none; text-align: right; font-size: 12px; color: var(--text-2); }
+.inbox-course div:last-child strong { font-size: 24px; margin-top: 4px; color: var(--brand); }
+.a1-inbox .affairs-detail h3, .inbox-editor label { font-size: 16px; font-weight: 600; margin-bottom: 5px; }
+.a1-inbox .message-text { color: var(--text); font-size: 14px; line-height: 1.6; }
+.inbox-templates { flex-wrap: wrap; color: var(--text-2); margin: 8px 0; font-size: 13px; }
+.inbox-templates button { background: var(--brand-soft); color: var(--brand); padding: 7px 11px; border-radius: 7px; font-weight: 600; }
+.inbox-templates button:hover { background: #dbe6ff; }
+.inbox-field { position: relative; }
+.a1-inbox .inbox-field textarea { display: block; min-height: 116px; height: 116px; padding: 12px 14px 29px; font-size: 14px; line-height: 1.6; }
+#replyLength { position: absolute; right: 14px; bottom: 8px; color: var(--text-2); font-size: 13px; background: white; }
+#replyHelp, #replyError { margin-top: 6px; color: var(--text-2); font-size: 13px; }
+#replyError { color: var(--red); }
+.a1-inbox .affairs-actions { border-top: 1px solid var(--line); padding-top: 12px; }
+.a1-inbox .affairs-actions a { margin-right: auto; }
+.a1-inbox .affairs-actions .btn-ghost { background: var(--bg); }
+.a1-inbox .affairs-actions .btn-ghost:hover { background: var(--brand-soft); }
+.a1-inbox :is(.affairs-message, .affairs-errors) { border-radius: 10px; padding: 11px 14px; overflow-wrap: anywhere; }
+.a1-inbox .affairs-message { background: white; }
+@media (max-width: 900px) {
+  .a1-inbox .affairs-body { grid-template-columns: minmax(0,1fr); }
+  .a1-inbox .affairs-tabs { flex: 1 0 100%; justify-content: space-between; }
+  .a1-inbox .affairs-toolbar { gap: 10px; }
+  .a1-inbox .affairs-detail, .a1-inbox.reading :is(.affairs-list-column,.affairs-toolbar,.page-head) { display: none; }
+  .a1-inbox.reading .affairs-detail { display: flex; }
+  .inbox-back { display: block; align-self: flex-start; color: var(--brand); padding: 5px 0; font-weight: 600; }
+}
+@media (max-width: 620px) {
+  .a1-inbox .page-title { font-size: 22px; margin-bottom: 7px; }
+  .a1-inbox .page-head { margin-bottom: 14px; gap: 14px; }
+  .a1-inbox .card-actions { gap: 8px; margin-left: 0; }
+  .a1-inbox .btn { min-height: 40px; padding-inline: 12px; font-size: 13px; }
+  .inbox-counts { gap: 14px; }
+  .inbox-counts button { font-size: 13px; }
+  .a1-inbox .affairs-card { gap: 12px; }
+  .a1-inbox .affairs-toolbar { padding: 0 10px 10px; gap: 8px; }
+  .a1-inbox .affairs-tabs { gap: 4px; }
+  .a1-inbox .affairs-tabs button { font-size: 12px; padding-inline: 0; height: 47px; }
+  .a1-inbox .affairs-tabs button span { margin-left: 1px; font-size: 11px; }
+  .inbox-search { flex-basis: 120px; padding-inline: 9px; gap: 6px; }
+  .a1-inbox .affairs-toolbar .input { font-size: 13px; }
+  .a1-inbox .affairs-toolbar select { width: 107px; }
+  .a1-inbox .affairs-item { padding-inline: 8px; }
+  .a1-inbox .affairs-detail { padding: 13px; gap: 14px; }
+  .a1-inbox .inbox-detail-head h2 { font-size: 19px; }
+  .inbox-templates { gap: 5px; }
+  .inbox-templates button { padding-inline: 7px; }
+  .a1-inbox .affairs-actions { gap: 7px; }
+  .a1-inbox .affairs-actions .btn { flex: auto; }
+  .inbox-course { padding: 12px; }
+}
+@media (max-width: 360px) {
+  .a1-inbox .affairs-tabs button { font-size: 11px; }
+  .a1-inbox .affairs-actions .btn { padding-inline: 6px; }
+}
+
+.student-inbox .affairs-student-actions { padding: 0; border: 0; gap: 8px; }
+.student-inbox .affairs-student-actions > span { display: none; }
+.student-inbox .inbox-list-head h2 { margin-right: auto; white-space: nowrap; }
+.student-inbox .inbox-list-head { gap: 6px; flex-wrap: wrap; }
+.student-inbox .inbox-list-head .btn { padding: 0 5px; font-size: 13px; }
+.student-inbox .affairs-detail .cell-sub { white-space: normal; }
+.student-inbox .review-reply { background: #eef9f6; color: #126452; padding: 16px; border-radius: 12px; }
+.student-inbox .review-reply .message-text { margin-bottom: 8px; }
+.student-inbox .inbox-course { flex-wrap: wrap; }
+.student-inbox .inbox-course > div { min-width: 0; }
+.student-inbox [data-select^="reviews:"] .affairs-kind { color: #6548cd; }
+.student-inbox [data-select^="corrections:"] .affairs-kind { color: #08766f; }
+
+/* A3 教师处理区 */
+.teacher-inbox .affairs-item.is-selected { background:#eaf1ff; box-shadow:inset 3px 0 var(--brand) }
+.teacher-inbox .affairs-detail { overflow-wrap:anywhere }
+.teacher-inbox .affairs-detail textarea { min-height:120px; line-height:1.7; background:#f7faff }
+.teacher-inbox .affairs-detail textarea:focus { background:white }
+.teacher-inbox .inbox-draft { font-weight:600 }
+@media(min-width:961px){
+  .teacher-inbox .affairs-body { grid-template-columns:minmax(305px,35%) minmax(0,1fr) }
+  .teacher-inbox .affairs-list { max-height:55dvh; overflow:auto }
+  .teacher-inbox .affairs-detail { min-height:48dvh; padding:24px }
+}

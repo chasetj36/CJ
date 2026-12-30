@@ -1,5 +1,28 @@
 # 交接记录 — GK-CJ-2026
 
+## 2026-12-29 答辩冲刺交接（新会话先读本节即可）
+
+**进度**　B1 公共组件已冻结，B2 登录页已验收，B3 学生端已开发并部署，等待教师端提示词。用户称下周三答辩，具体日期待确认。优先保证现场演示稳定。新会话先看最新用户要求，按需查文件，简体中文简报，未经明确要求不用子 Agent。
+
+### 版本与运行
+
+- 工作区 `D:/XueXi/javaweb/CJ`，分支 `main`，HEAD `40bbbba`。写本节前 Git 显示 35 项修改、39 项未跟踪记录（含目录）。**HEAD 不能还原全部 B1–B3 成果**，例如 student.css 和 B3-student.md 尚未跟踪。先查 git status，不覆盖、清理或回退现有工作区，未经授权不提交、不推送。
+- Java 17、Maven WAR、Tomcat 9、MySQL 8.4、HikariCP。后端 Servlet → Service → DAO，原生 HTML/CSS/JS 在 src/main/webapp。[运行与测试说明](../../README.md)。配置在 Java 用户目录下的 .gradekeeper/db.properties，不输出或提交凭据。
+- [本机入口](http://127.0.0.1:8080/grade-keeper/index.html)。B3 部署使用 D:/APP/tomcat9 的 conf/Catalina/localhost/grade-keeper.xml，外部目录 target/grade-keeper。不要直接 mvn clean 清掉运行目录。部署前核实 docBase 并备份，B3 部署前备份在 C:/Users/21839/.gradekeeper/backups/B3-20261229-095558。
+- 本次复核 target/grade-keeper.war 的 SHA-256 与 [B3 验收](../visual-upgrade/B3-student.md) 一致，见 [资源清单](../visual-upgrade/B3-preview/baseline.json)。B3 当时 85 项测试通过、35 组视口无整页横向溢出，8080 学生登录及退出通过。本次交接未重跑服务和测试。B3 临时库已清理，后续写入测试须重新准备隔离库、独立 Tomcat 和测试账号，确认连接后再启用 gk.integration。
+
+### 已完成与风险
+
+- [B1 组件规范](../visual-upgrade/B1-component-guide.md) · [冻结记录](../visual-upgrade/B1-06-acceptance.md)。保留导航、反馈、控件及录分框桌面 37px、窄屏 32px。[B2 云端学府](../visual-upgrade/B2-login.md) 使用 A2-02，保护登录分流与首次改密。
+- B3 覆盖成绩、历史、复核、通知、档案纠错、账号设置和个人报告。真实业务已跑通 72.5 → 待审仍为 72.5 → 批准后 88.5。跨学期与长报告为模拟读取。复核连击、离开保护、真机键盘及实体打印仍待专项验证。
+- 静态审查发现 assets/js/app.js 同时处理导航、班级、课程和录分，renderWorkspace 约从第 2006 行开始。assets/css/app.css 跨端共享。优先局部修改 workspace.css 和现有模块，避免一次拆分。保护未保存输入、跨页键盘录分、冲突恢复、正式成绩隔离及 SheetService 审批事务。
+
+### 下一步（建议，尚未执行）
+
+1. B3.5 先核对未跟踪资源和备份，取得明确授权后再做版本提交。
+2. B4 教师端按 [画板映射](../visual-upgrade/B1-01-baseline.md)、[A3 原型](../prototypes/A3-courses.pen) 和 [预览目录](../prototypes/A3-A5-preview/) 推进。按改动范围回归教师工作台和共用页面。
+3. B5 教务端，B6 三端回归与答辩部署。C 动效视时间安排，深度重构建议答辩后再评估。
+
 ## 2026-12-16 交接摘要
 
 当前为三端交付版本。交付-02 已完成，入口见[文档导航](../README.md)。[独立构建](../acceptance/delivery-round4.md)记录 84 项测试通过、三端流程及重启验证。目标环境、升级后全流程、备份恢复及跨浏览器仍待复验。Git 基线 0da0d94 后的工作区材料尚未提交。恢复前重新核对实际状态。

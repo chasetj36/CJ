@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var API=window.API, esc=window.APP.esc, loaded=false;
+  var API=window.API, esc=window.APP.esc;
   function $(id){return document.getElementById(id);}
   function number(n){return Number(n)||0;}
   function link(c,g,filter){
@@ -12,7 +12,6 @@
     return groups;
   }
   function render(courses){
-    loaded=true;
     var groups=groupData(courses),total=0,missing=0,draft=0,confirmed=0;
     groups.forEach(function(x){
       var g=x.group, entered=number(g.enteredCount), members=number(g.memberCount);
@@ -20,6 +19,7 @@
       if(g.status==='confirmed')confirmed+=entered;else draft+=entered;
     });
     var segments=[{label:'未录入',value:missing,cls:'missing'},{label:'已录未确认',value:draft,cls:'draft'},{label:'已确认',value:confirmed,cls:'confirmed'}];
+    $('entryCount').textContent=(confirmed+draft)+' / '+total;
     $('journeyCount').textContent=total+' 选课人次';
     $('entryJourney').innerHTML='<div class="journey-track" aria-hidden="true">'+segments.map(function(s){
       return '<span class="journey-segment '+s.cls+'" style="width:'+(total?s.value*100/total:0)+'%"></span>';
@@ -81,10 +81,6 @@
       return '<article class="attention-item '+s.tone+'"><strong>'+esc(s.title)+'</strong><p>'+esc(s.why)+'</p><a href="'+s.href+'">'+s.action+' →</a></article>';
     }).join('')||'<div class="insight-calm">当前没有额外核对建议。可继续处理待办，或查看近期操作。</div>';
   }
-  function showFailed(){
-    if(loaded)return;
-    ['entryJourney','groupProgressMap','attentionList'].forEach(function(id){$(id).innerHTML='<p class="list-hint">基础统计未加载，请刷新看板重试。</p>';});
-  }
   function activity(){
     $('activityRefresh').disabled=true;
     return API.get('dashboard/insights').then(function(data){
@@ -92,21 +88,23 @@
       $('recentActivity').innerHTML=(data.recent||[]).map(function(r){
         return '<li><span class="activity-dot"></span><div><strong>'+esc(names[r.action]||'更新成绩单')+'</strong>'+
           '<p>'+esc(r.code)+' · '+esc(r.className||'课程设置')+'</p><small>'+esc(r.operatorName||'教师')+' · '+esc(r.occurredAt)+'</small></div>'+
-          '<a href="workspace.html?course='+r.courseId+'&group='+r.classId+'">查看</a></li>';
+          '<a href="workspace.html?course='+r.courseId+(r.classId?'&group='+r.classId:'')+'">查看</a></li>';
       }).join('')||'<li class="list-hint">暂无成绩操作记录，录入和确认后会在这里显示。</li>';
       var count=number(data.pendingReviewCount);
+      $('requestCount').textContent=$('taskRequests').textContent=data.pendingCorrectionCount == null
+        ? '—' : (count+number(data.pendingCorrectionCount))+' 条';
       $('reviewInboxCount').textContent=count+' 条待处理';
       $('reviewInbox').innerHTML=(data.pendingReviews||[]).map(function(r){
-        return '<a class="review-inbox-item" href="affairs.html?tab=reviews&course='+r.courseId+'"><strong>'+esc(r.studentName)+'</strong><span>'+esc(r.courseLabel)+'</span><small>'+esc(r.createdAt)+'</small></a>';
+        return '<a class="review-inbox-item" href="affairs.html?tab=reviews&state=pending&course='+r.courseId+'"><strong>'+esc(r.studentName)+'</strong><span>'+esc(r.courseLabel)+'</span><small>'+esc(r.createdAt)+'</small></a>';
       }).join('')||'<p class="insight-note">暂无待处理复核，学生提交申请后会在这里提醒。</p>';
     }).catch(function(){
       $('recentActivity').innerHTML='<li class="list-hint">近期动态读取失败，请点击刷新。</li>';
+      $('requestCount').textContent=$('taskRequests').textContent='—';
       $('reviewInboxCount').textContent='读取失败';
       $('reviewInbox').innerHTML='<p class="insight-note">复核待办暂时无法读取。</p>';
     }).then(function(){$('activityRefresh').disabled=false;});
   }
   document.addEventListener('dashboard:data',function(e){render(e.detail.courses||[]);});
-  document.addEventListener('dashboard:error',showFailed);
   document.addEventListener('DOMContentLoaded',function(){
     $('activityRefresh').addEventListener('click',activity);
     activity();

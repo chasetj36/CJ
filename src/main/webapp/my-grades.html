@@ -5,46 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的课程与成绩 · 绩枢</title>
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/my-grades.css">
+<link rel="stylesheet" href="assets/css/student.css">
 </head>
 <body data-role="student" data-nav="my-grades">
 
 <div class="shell">
-  <div class="main">
-
-    <div class="page-head">
+  <main class="main grades-home">
+    <header class="grades-heading">
       <div>
-        <h1 class="page-title">我的课程与成绩</h1>
-        <p class="page-sub">查看本人课程的已公布成绩与分项明细</p>
+        <h1>我的课程与成绩</h1>
+        <p id="gradeIdentity"><span data-me="name"></span></p>
       </div>
-      <div class="card-actions">
-        <span class="page-head-right">学生端只读</span>
-        <a class="btn btn-ghost" id="gradeReportLink" href="grade-report.html" target="_blank" rel="noopener">导出 PDF</a>
+      <div class="grades-actions">
+        <select id="myTermFilter" aria-label="按学期筛选" disabled><option value="all">全部学期</option></select>
+        <a class="btn btn-primary" id="gradeReportLink" href="grade-report.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/></svg>个人成绩报告
+        </a>
       </div>
-    </div>
-
-    <div class="summary-bar">
-      <span id="summaryText">正在加载…</span>
-      <span class="sb-right">成绩以教师最终确认为准</span>
-    </div>
-
-    <p class="list-hint" id="myGradeTargetNotice" role="status" hidden></p>
-    <div id="resultCard"></div>
-
-    <section class="card" id="courseCard">
-      <div class="card-head">
-        <div><h2 class="card-title">我的课程</h2></div>
-        <div class="card-actions"><span class="card-sub" id="courseTotal"></span></div>
+    </header>
+    <section class="grades-summary" aria-label="成绩公布进度" hidden>
+      <div class="grades-progress">
+        <div class="grades-ring" aria-hidden="true">
+          <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35"/><circle id="gradeArc" cx="40" cy="40" r="35" pathLength="100"/></svg>
+          <strong id="gradePercent"></strong>
+        </div>
+        <div id="summaryText"></div>
       </div>
-      <div id="courseList"></div>
-
-      <div class="note">
-        学生端只读：没有任何编辑入口，也不显示任何未公布成绩（BR11）；最终分数为 0 时明确显示 0.0，与未公布一眼可辨。及格线是教师端录分设置参数（BR20），
-        班内名次按同一课程分组的已公布成绩计算，同分并列。成绩重新确认后，分数和名次一起更新。
-      </div>
+      <div class="grades-latest" id="gradeLatest"></div>
+      <img src="assets/grade-books.svg" alt="">
     </section>
-
-  </div>
+    <p id="myGradeTargetNotice" role="status" hidden></p>
+    <section id="courseCard" aria-label="课程成绩">
+      <div class="grades-tools">
+        <div id="myCourseState" role="group" aria-label="公布状态">
+          <button data-state="all" aria-pressed="true">全部课程 <span></span></button>
+          <button data-state="published" aria-pressed="false">已公布 <span></span></button>
+          <button data-state="pending" aria-pressed="false">未公布 <span></span></button>
+        </div>
+        <div class="grades-actions">
+          <label class="grades-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="myCourseSearch" aria-label="搜索课程名称或代码" placeholder="搜索课程名称或代码">
+          </label>
+          <button class="btn btn-ghost" id="myGradeRefresh" aria-label="刷新成绩">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10a9 9 0 0 0-17-2M21 4v6h-6M3 14a9 9 0 0 0 17 2M3 20v-6h6"/></svg>刷新
+          </button>
+        </div>
+      </div>
+      <div id="courseTotal" class="grades-sr" role="status"></div>
+      <div id="courseList"><p class="list-hint">正在加载课程与成绩…</p></div>
+    </section>
+    <p class="grades-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.5"/></svg>成绩以最近一次正式公布为准，更正期间仍显示上次确认的结果。</p>
+  </main>
 </div>
+
+<dialog id="courseDetail" aria-labelledby="detailHeading">
+  <header><h2 id="detailHeading">单科详情</h2><button id="closeCourseDetail" aria-label="关闭单科详情">×</button></header>
+  <div id="resultCard"></div>
+</dialog>
 
 <dialog class="modal student-leaderboard" id="studentLeaderboard" aria-labelledby="studentLeaderboardTitle">
   <h2 class="modal-title" id="studentLeaderboardTitle">班级成绩榜</h2>
@@ -55,11 +74,11 @@
   </div>
 </dialog>
 
-<script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/academic-term.js"></script>
 <script src="assets/js/grade-exams.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/my-grades.js"></script>
 <script src="assets/js/student-progress.js"></script>
 </body>
 </html>

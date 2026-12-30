@@ -5,87 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>班级目录 · 绩枢</title>
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/classes.css">
 </head>
 <body data-role="teacher" data-nav="classes">
-
 <div class="shell">
-  <div class="main">
-
-    <div class="page-head">
+  <main class="main">
+    <header class="directory-header">
       <div>
-        <h1 class="page-title">班级与学生目录</h1>
-        <p class="page-sub">维护班级与学生档案；成绩与课程信息在各页面管理</p>
+        <h1>班级与学生目录</h1>
+        <div class="directory-scope">
+          <select id="directoryCourse" aria-label="切换课程或查看班级档案" disabled>
+            <option value="">班级档案</option>
+          </select>
+          <span id="directoryHint">正在加载…</span>
+        </div>
       </div>
-    </div>
-
-    <div class="class-layout">
-
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">班级</h2>
-            <p class="card-sub" id="classCount">加载中…</p>
-          </div>
+      <div class="directory-actions">
+        <a class="btn btn-ghost" id="recordsLink" href="classes.html?view=records" hidden>管理档案</a>
+        <a class="btn btn-primary" id="enterWorkspace" hidden>进入本班工作台</a>
+        <button class="btn btn-ghost" id="btnNewClass" hidden>新建班级</button>
+        <button class="btn btn-primary" id="btnAddStudent" hidden>添加学生</button>
+      </div>
+    </header>
+    <div class="directory-grid">
+      <section class="directory-panel directory-classes" aria-labelledby="directoryLabel">
+        <div class="directory-heading">
+          <h2 id="directoryLabel">教学班</h2>
+          <span id="classCount"></span>
         </div>
-
-        <div class="search">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-          <input id="classSearch" placeholder="搜索班级名称">
-        </div>
-
-        <div class="class-list" id="classList"></div>
-
-        <button class="btn btn-primary btn-block" id="btnNewClass">新建班级</button>
+        <input class="directory-search" id="classSearch" type="search" aria-label="搜索班级名称" placeholder="搜索班级名称" hidden>
+        <div id="classList"></div>
       </section>
-
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title" id="classTitle">—</h2>
-            <p class="card-sub" id="classSub">正在加载…</p>
+      <section class="directory-panel directory-roster" aria-labelledby="classTitle">
+        <div class="directory-toolbar">
+          <div class="directory-heading" aria-live="polite">
+            <h2 id="classTitle">学生名单</h2>
+            <span id="classSub"></span>
           </div>
-          <div class="card-actions">
-            <div class="search">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-              <input id="studentSearch" placeholder="搜索学号或姓名">
-            </div>
-            <button class="btn btn-primary" id="btnAddStudent">添加学生</button>
-          </div>
+          <input class="directory-search" id="studentSearch" type="search" aria-label="搜索本班姓名或学号" placeholder="搜索本班姓名或学号" disabled>
         </div>
-
         <table class="table">
-          <thead>
-            <tr>
-              <th style="width:24%">学号</th>
-              <th style="width:20%">姓名</th>
-              <th style="width:30%">当前班级</th>
-              <th>操作</th>
-            </tr>
-          </thead>
+          <thead><tr>
+            <th scope="col">学号</th>
+            <th scope="col">姓名</th>
+            <th scope="col" id="classColumn">班级</th>
+            <th scope="col">操作</th>
+          </tr></thead>
           <tbody id="studentRows"></tbody>
         </table>
-
         <div class="t-foot">
-          <span id="studentTotal">共 7 条</span>
-          <div class="pager">
-            <span class="disabled">上一页</span>
-            <span class="current">1 / 1</span>
-            <span class="disabled">下一页</span>
-          </div>
+          <span id="studentTotal" role="status"></span>
+          <div class="pager" hidden></div>
         </div>
-
-        <div class="note">
-          删除学生需先解除课程成员关联；此处当前班级与学生加入课程时的分组是两个概念（BR05）。
-        </div>
+        <p class="directory-note" id="recordsHint" hidden>转班不会改变学生加入课程时的分组。删除学生前，请先解除课程成员关联。</p>
       </section>
-
     </div>
-
-  </div>
+  </main>
 </div>
-
 <script src="assets/js/api.js"></script>
-<script src="assets/js/mock.js"></script>
+<script src="assets/js/academic-term.js"></script>
+<script src="assets/js/grade-exams.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,55 @@
+/* 学生业务页，共用导航和首次改密沿用 B1。 */
+body[data-role=student] .grades-summary,
+body[data-role=student] .profile-summary {
+  border-radius:var(--radius-banner);
+  background:linear-gradient(108deg,#fafdff 0%,#edf5ff 46%,#dbeaff 100%);
+  box-shadow:var(--shadow);
+}
+.grades-home .grades-ring { background:var(--card);border-radius:50%;box-shadow:0 4px 16px #104fe80e }
+.grades-home .grades-latest button {border-radius:var(--radius-control);overflow-wrap:anywhere}
+.grades-home .grades-latest button:hover {color:var(--brand)}
+.grades-home #courseCard {box-shadow:var(--shadow);border-color:var(--line)}
+.grades-home .grades-table thead th {background:#f6f9ff;color:var(--muted);font-weight:600}
+.grades-table .grades-subject strong,.grades-home .grades-teacher {overflow-wrap:anywhere}
+.grades-home .grades-score strong {color:var(--navy);font-weight:700;font-variant-numeric:tabular-nums}
+.grades-home .grades-open [data-course-detail] {
+  background:var(--brand-soft);border-radius:var(--radius-control);
+  padding:6px 10px;min-height:32px;white-space:nowrap;justify-content:center
+}
+.grades-home .grades-open [data-course-detail]:hover {background:var(--brand);color:white;text-decoration:none}
+#courseDetail .result-score {padding:16px;border-radius:var(--radius);background:linear-gradient(110deg,var(--brand-soft),#f8fbff)}
+#courseDetail .result-score b {color:var(--brand);font-variant-numeric:tabular-nums}
+#courseDetail .result-components>div {border-bottom:1px solid var(--line);padding-block:8px;overflow-wrap:anywhere}
+#courseDetail .publication-item {position:relative;margin-left:8px;padding:14px 8px 14px 20px;border-left:2px solid #ccdfff;overflow-wrap:anywhere}
+#courseDetail .publication-item::before {content:"";position:absolute;left:-6px;top:21px;width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+#courseDetail .publication-item:target {background:var(--brand-soft)}
+#courseDetail .result-name,.profile-summary h2,.profile-field dd {overflow-wrap:anywhere}
+body[data-role=student] .profile-columns .card,
+body[data-role=student]:not(.auth-panel) .acct-card {border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+body[data-role=student] .profile-field-action {padding:5px 8px;color:var(--brand);background:var(--brand-soft);border-radius:var(--radius-badge)}
+body[data-role=student] .profile-field dt {color:var(--muted)}
+body[data-role=student] .profile-contact-note,
+body[data-role=student]:not(.auth-panel) .student-login-tip {background:var(--brand-soft);border-radius:var(--radius-control);padding:10px 14px;line-height:1.7}
+body[data-role=student]:not(.auth-panel) .acct-heading {color:var(--navy);font-size:var(--type-card)}
+body[data-role=student]:not(.auth-panel) .acct-desc {line-height:1.7;color:var(--muted)}
+body[data-role=student] .affairs-item {border-bottom:1px solid var(--line);text-align:left}
+body[data-role=student] .affairs-item.is-selected {box-shadow:inset 3px 0 var(--brand);background:var(--brand-soft)}
+body[data-role=student] .affairs-item:has(.inbox-new) strong {color:var(--brand);font-weight:700}
+body[data-role=student] .affairs-preview {line-height:1.6;color:var(--muted)}
+body[data-role=student] #affairsDetail .message-text {line-height:1.85;overflow-wrap:anywhere}
+#affairsReviewHint:not(:empty),#courseDetail .review-context {background:var(--brand-soft);color:var(--navy);padding:10px 12px;border-radius:var(--radius-control);overflow-wrap:anywhere}
+#reviewCount {display:block;text-align:right;color:var(--muted);font-size:13px}
+@media(min-width:1100px){
+  .grades-home .grades-latest {border-left:1px solid #cadbf4;padding-left:28px;min-width:0}
+  .grades-home .grades-table tbody tr:is(:hover,:focus-within) {background:#f7faff}
+}
+@media(min-width:1100px) and (max-height:800px){
+  .grades-home .grades-heading {margin-bottom:16px}
+  .grades-home .grades-summary {min-height:110px;padding-block:14px;margin-bottom:16px}
+  .grades-home .grades-summary img {max-height:110px;object-fit:contain;object-position:right bottom}
+}
+@media(max-width:600px){
+  .grades-home .grades-open [data-course-detail]{padding:5px 8px}
+  #courseDetail .result-score {padding:12px}
+  body[data-role=student] .profile-field-action {padding:4px}
+}

@@ -1,0 +1,148 @@
+/* 绩枢 A1 · 班级目录 */
+.directory-header, .directory-actions, .directory-scope, .directory-toolbar, .directory-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.directory-header, .directory-toolbar { justify-content: space-between; gap: 16px; }
+.directory-header { margin-bottom: 22px; }
+.directory-header > div, .directory-heading { min-width: 0; max-width: 100%; }
+.directory-header h1, .directory-heading h2 { margin: 0; color: var(--navy); overflow-wrap: anywhere; }
+.directory-header h1 { font-size: 28px; }
+.directory-header .btn { height: 42px; text-decoration: none; }
+.directory-scope { margin-top: 7px; font-size: 14px; color: var(--text-2); gap: 6px 14px; }
+.directory-scope select {
+  font: inherit;
+  field-sizing: content;
+  color: var(--brand);
+  max-width: min(100%, 390px);
+  min-width: 0;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding-block: 4px;
+  margin-left: -3px;
+}
+.directory-scope select:disabled { color: var(--text-2); opacity: 1; cursor: default; }
+.directory-grid {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.directory-panel {
+  padding: 20px 23px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+  color: var(--navy);
+}
+.directory-heading { gap: 4px 9px; color: var(--text-2); font-size: 14px; }
+.directory-heading h2 { font-size: 18px; }
+.directory-classes { padding-inline: 14px; }
+.directory-classes .directory-heading { margin: 0 8px 14px; justify-content: space-between; }
+.directory-toolbar { margin-bottom: 18px; }
+.directory-search {
+  width: 235px;
+  max-width: 100%;
+  height: var(--control-filter);
+  padding: 0 12px;
+  font-size: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #d2dff4;
+  background: #f5f8fd;
+  color: var(--text);
+}
+.directory-search:focus { outline: none; border-color: var(--focus-border); box-shadow: 0 0 0 3px #104fe816; background: var(--card); }
+#classSearch { width: 100%; margin-bottom: 10px; }
+#classList { max-height: 60vh; overflow-y: auto; }
+.class-item { border: 0; padding: 0; gap: 0; color: var(--navy); }
+.class-item.is-active { background: #e9f0ff; }
+.class-item .ci-select {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  min-height: 51px;
+  color: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 9px;
+}
+.ci-select:focus-visible { outline-offset: -3px; }
+.class-item .ci-name { font-size: inherit; font-weight: 600; overflow-wrap: anywhere; }
+.ci-count { white-space: nowrap; font-size: 13px; color: var(--text-2); }
+.is-active .ci-count { color: inherit; font-weight: 600; }
+.class-item .ci-actions { gap: 0; padding-right: 3px; }
+.class-item .ci-act { width: 30px; height: 38px; justify-content: center; color: var(--text-2); }
+.directory-roster .table { min-width: 0; table-layout: fixed; }
+.directory-roster .table th, .directory-roster .table td {
+  font-size: 14px;
+  padding: 10px 12px;
+  height: 53px;
+  overflow-wrap: anywhere;
+  border-color: var(--line);
+}
+.directory-roster .table th { background: var(--bg); height: 44px; color: var(--navy); font-weight: 600; }
+.directory-roster th:first-child { width: 28%; }
+.directory-roster th:nth-child(2) { width: 18%; }
+.directory-roster th:last-child { width: 158px; }
+.directory-roster :is(th,td):last-child { text-align: right; }
+.directory-roster td a, .directory-roster td button { font-size: 14px; padding-block: 6px; color: var(--brand); }
+.directory-roster td a + a { margin-left: 12px; }
+.directory-roster td .link-danger { color: var(--red); }
+.directory-roster td button:hover { text-decoration: underline; }
+.directory-roster .t-foot { font-size: 14px; color: var(--text-2); }
+.directory-note { margin: 16px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.7; }
+.directory-score { padding: 18px; background: var(--bg); border-radius: 12px; overflow-wrap: anywhere; }
+.directory-score strong { color: var(--brand); font-size: 22px; margin-left: 10px; }
+.directory-score p { margin: 8px 0 0; }
+@media (max-width: 940px) {
+  .directory-grid { grid-template-columns: minmax(0, 1fr); }
+  .directory-classes { padding: 6px 8px; }
+  .directory-classes:not(.is-managing) .directory-heading { display: none; }
+  .directory-classes.is-managing { padding-top: 14px; }
+  #classList { display: flex; overflow-x: auto; }
+  #classList .class-item { flex: 1 0 auto; max-width: 100%; }
+  .class-item .ci-select { min-height: 41px; justify-content: center; padding-inline: 7px; }
+  .class-item .ci-name { flex: initial; }
+  .class-item .ci-ico, .class-item .ci-count { display: none; }
+  .directory-classes:not(.is-managing) #classSearch { margin: 6px 0; }
+}
+@media (max-width: 620px) {
+  .directory-header { margin-bottom: 16px; }
+  .directory-header h1 { font-size: 22px; }
+  .directory-scope select { width: 100%; }
+  .directory-scope { gap: 3px; }
+  .directory-actions { gap: 8px; }
+  .directory-header .btn { height: 40px; padding-inline: 13px; }
+  .directory-roster { padding: 13px 12px; }
+  .directory-toolbar { gap: 14px; }
+  .directory-search { width: 100%; font-size: 16px; }
+  .directory-roster :is(th, td):nth-child(3) { display: none; }
+  .directory-roster .table :is(th, td) { font-size: 13px; padding-inline: 5px; }
+  .directory-roster th:first-child { width: 38%; }
+  .directory-roster th:nth-child(2) { width: auto; }
+  .directory-roster th:last-child { width: 29%; }
+  .directory-roster.is-managing th:last-child { width: 116px; }
+  .directory-roster td a, .directory-roster td button { font-size: 13px; }
+  .directory-roster td a + a { margin-left: 7px; }
+  .directory-roster .pager { gap: 6px; justify-content: center; }
+  .directory-roster .pager .btn { padding-inline: 7px; }
+}
+
+.directory-panel { border:1px solid var(--line); box-shadow:var(--shadow) }
+.class-item.is-active { box-shadow:inset 3px 0 var(--brand); color:var(--brand) }
+.directory-roster .table tr:hover td { background:#f5f8ff }
+.directory-heading, .directory-scope, .directory-header > div { min-width:0 }
+#classTitle { font-size:18px }
+#classSub, #directoryHint { overflow-wrap:anywhere }
+@media(min-width:941px){
+  .directory-roster { max-height:max(440px,72vh); overflow:auto }
+  .directory-roster thead th { position:sticky; top:0; z-index:1 }
+}

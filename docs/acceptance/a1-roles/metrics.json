@@ -1,0 +1,2028 @@
+{
+  "rows": [
+    {
+      "role": "teacher",
+      "url": "dashboard.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "你好，张老师",
+          "font": "28px",
+          "current": [
+            "dashboard.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "dashboard.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "你好，张老师",
+          "font": "28px",
+          "current": [
+            "dashboard.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "dashboard.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "你好，张老师",
+          "font": "28px",
+          "current": [
+            "dashboard.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "dashboard.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "你好，张老师",
+          "font": "28px",
+          "current": [
+            "dashboard.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "dashboard.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "你好，张老师",
+          "font": "23px",
+          "current": [
+            "dashboard.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "dashboard.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "你好，张老师",
+          "font": "23px",
+          "current": [
+            "dashboard.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "dashboard.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "你好，张老师",
+          "font": "23px",
+          "current": [
+            "dashboard.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "dashboard.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "你好，张老师",
+          "font": "23px",
+          "current": [
+            "dashboard.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "dashboard.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "teacher",
+      "url": "classes.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "班级与学生目录",
+          "font": "28px",
+          "current": [
+            "classes.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "classes.html?course=1&group=1"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "班级与学生目录",
+          "font": "28px",
+          "current": [
+            "classes.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "classes.html?course=1&group=1"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "班级与学生目录",
+          "font": "28px",
+          "current": [
+            "classes.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "classes.html?course=1&group=1"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "班级与学生目录",
+          "font": "28px",
+          "current": [
+            "classes.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "classes.html?course=1&group=1"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "班级与学生目录",
+          "font": "28px",
+          "current": [
+            "classes.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "classes.html?course=1&group=1"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "班级与学生目录",
+          "font": "22px",
+          "current": [
+            "classes.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "classes.html?course=1&group=1"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "班级与学生目录",
+          "font": "22px",
+          "current": [
+            "classes.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "classes.html?course=1&group=1"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "班级与学生目录",
+          "font": "22px",
+          "current": [
+            "classes.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "classes.html?course=1&group=1"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "teacher",
+      "url": "courses.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "我的课程",
+          "font": "28px",
+          "current": [
+            "courses.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "courses.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "我的课程",
+          "font": "28px",
+          "current": [
+            "courses.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "courses.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "我的课程",
+          "font": "28px",
+          "current": [
+            "courses.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "courses.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "我的课程",
+          "font": "28px",
+          "current": [
+            "courses.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "courses.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "我的课程",
+          "font": "28px",
+          "current": [
+            "courses.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "courses.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "我的课程",
+          "font": "22px",
+          "current": [
+            "courses.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "courses.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "我的课程",
+          "font": "22px",
+          "current": [
+            "courses.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "courses.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "我的课程",
+          "font": "20px",
+          "current": [
+            "courses.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "courses.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "teacher",
+      "url": "workspace.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "JavaWeb应用开发",
+          "font": "22px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "JavaWeb应用开发",
+          "font": "22px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "JavaWeb应用开发",
+          "font": "22px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "teacher",
+      "url": "affairs.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "affairs.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "affairs.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "affairs.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "affairs.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "affairs.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "通知与申请",
+          "font": "22px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "affairs.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "通知与申请",
+          "font": "22px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "affairs.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "通知与申请",
+          "font": "22px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "affairs.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "teacher",
+      "url": "workspace.html?course=1",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "JavaWeb应用开发",
+          "font": "28px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "JavaWeb应用开发",
+          "font": "22px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "JavaWeb应用开发",
+          "font": "22px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "JavaWeb应用开发",
+          "font": "22px",
+          "current": [
+            "workspace.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "workspace.html?course=1"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "teacher",
+      "url": "account.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "account.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "account.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "account.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "account.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "account.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "account.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "account.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "teacher",
+          "route": "account.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "student",
+      "url": "my-grades.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "我的课程与成绩",
+          "font": "28px",
+          "current": [
+            "my-grades.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "my-grades.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "我的课程与成绩",
+          "font": "28px",
+          "current": [
+            "my-grades.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "my-grades.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "我的课程与成绩",
+          "font": "28px",
+          "current": [
+            "my-grades.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "my-grades.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "我的课程与成绩",
+          "font": "28px",
+          "current": [
+            "my-grades.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "my-grades.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "我的课程与成绩",
+          "font": "24px",
+          "current": [
+            "my-grades.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "my-grades.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "我的课程与成绩",
+          "font": "22px",
+          "current": [
+            "my-grades.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "my-grades.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "我的课程与成绩",
+          "font": "22px",
+          "current": [
+            "my-grades.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "my-grades.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "我的课程与成绩",
+          "font": "22px",
+          "current": [
+            "my-grades.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "my-grades.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "student",
+      "url": "affairs.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "affairs.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "affairs.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "affairs.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "affairs.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "通知与申请",
+          "font": "28px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "affairs.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "通知与申请",
+          "font": "22px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "affairs.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "通知与申请",
+          "font": "22px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "affairs.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "通知与申请",
+          "font": "22px",
+          "current": [
+            "affairs.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "affairs.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "student",
+      "url": "profile.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "个人信息",
+          "font": "28px",
+          "current": [
+            "profile.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "profile.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "个人信息",
+          "font": "28px",
+          "current": [
+            "profile.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "profile.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "个人信息",
+          "font": "28px",
+          "current": [
+            "profile.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "profile.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "个人信息",
+          "font": "28px",
+          "current": [
+            "profile.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "profile.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "个人信息",
+          "font": "28px",
+          "current": [
+            "profile.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "profile.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "个人信息",
+          "font": "22px",
+          "current": [
+            "profile.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "profile.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "个人信息",
+          "font": "22px",
+          "current": [
+            "profile.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "profile.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "个人信息",
+          "font": "22px",
+          "current": [
+            "profile.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "profile.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "student",
+      "url": "account.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "account.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "account.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "account.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "account.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "account.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "account.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "account.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "student",
+          "route": "account.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "registrar",
+      "url": "registrar.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "教务工作台",
+          "font": "28px",
+          "current": [
+            "registrar.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "教务工作台",
+          "font": "28px",
+          "current": [
+            "registrar.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "教务工作台",
+          "font": "28px",
+          "current": [
+            "registrar.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "教务工作台",
+          "font": "28px",
+          "current": [
+            "registrar.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "教务工作台",
+          "font": "28px",
+          "current": [
+            "registrar.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "教务工作台",
+          "font": "22px",
+          "current": [
+            "registrar.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "教务工作台",
+          "font": "22px",
+          "current": [
+            "registrar.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "教务工作台",
+          "font": "22px",
+          "current": [
+            "registrar.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "registrar",
+      "url": "registrar.html?view=courses",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "课程进度",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "课程进度",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "课程进度",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "课程进度",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "课程进度",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "课程进度",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "课程进度",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "课程进度",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "registrar",
+      "url": "registrar.html?view=corrections",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "更正审批",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=corrections"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=corrections"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "更正审批",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=corrections"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=corrections"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "更正审批",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=corrections"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=corrections"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "更正审批",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=corrections"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=corrections"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "更正审批",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=corrections"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=corrections"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "更正审批",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=corrections"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=corrections"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "更正审批",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=corrections"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=corrections"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "更正审批",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=corrections"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=corrections"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "registrar",
+      "url": "account.html",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "account.html"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "account.html"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "account.html"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "account.html"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "账号设置",
+          "font": "28px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "account.html"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "account.html"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "account.html"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "账号设置",
+          "font": "22px",
+          "current": [
+            "account.html"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "account.html"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "registrar",
+      "url": "registrar.html?view=courses&archive=1",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "课程归档",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&archive=1"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "课程归档",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&archive=1"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "课程归档",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&archive=1"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "课程归档",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&archive=1"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "课程归档",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&archive=1"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "课程归档",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&archive=1"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "课程归档",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&archive=1"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "课程归档",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&archive=1"
+        }
+      ],
+      "menu": true
+    },
+    {
+      "role": "registrar",
+      "url": "registrar.html?view=courses&sheet=2",
+      "widths": [
+        {
+          "w": 1440,
+          "overflow": 0,
+          "side": 232,
+          "gap": 36,
+          "title": "考试结果核定",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&sheet=2"
+        },
+        {
+          "w": 1280,
+          "overflow": 0,
+          "side": 232,
+          "gap": 28,
+          "title": "考试结果核定",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&sheet=2"
+        },
+        {
+          "w": 1080,
+          "overflow": 0,
+          "side": 0,
+          "gap": 28,
+          "title": "考试结果核定",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&sheet=2"
+        },
+        {
+          "w": 900,
+          "overflow": 0,
+          "side": 0,
+          "gap": 22,
+          "title": "考试结果核定",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&sheet=2"
+        },
+        {
+          "w": 768,
+          "overflow": 0,
+          "side": 0,
+          "gap": 18,
+          "title": "考试结果核定",
+          "font": "28px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&sheet=2"
+        },
+        {
+          "w": 480,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "考试结果核定",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&sheet=2"
+        },
+        {
+          "w": 390,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "考试结果核定",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&sheet=2"
+        },
+        {
+          "w": 320,
+          "overflow": 0,
+          "side": 0,
+          "gap": 12,
+          "title": "考试结果核定",
+          "font": "22px",
+          "current": [
+            "registrar.html?view=courses"
+          ],
+          "foot": true,
+          "role": "registrar",
+          "route": "registrar.html?view=courses&sheet=2"
+        }
+      ],
+      "menu": true
+    }
+  ],
+  "errors": []
+}

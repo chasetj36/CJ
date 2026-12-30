@@ -1,0 +1,193 @@
+{
+  "version": "2.28",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "页面 1",
+      "children": [
+        {
+          "type": "frame",
+          "id": "skCpn",
+          "x": 0,
+          "y": 0,
+          "name": "A2 登录与 A1 学生首页",
+          "width": 2112,
+          "height": 2340,
+          "fill": "#F1F5FC",
+          "layout": "none",
+          "children": [
+            {
+              "type": "text",
+              "id": "TxhK9",
+              "x": 64,
+              "y": 36,
+              "fill": "#15285B",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 40,
+              "fontWeight": "bold",
+              "content": "绩枢   /   登录与学生首页"
+            },
+            {
+              "type": "text",
+              "id": "XWNTp",
+              "x": 64,
+              "y": 130,
+              "fill": "#15285B",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 26,
+              "fontWeight": "bold",
+              "content": "A2-01   晨光校园"
+            },
+            {
+              "type": "text",
+              "id": "C03CA",
+              "x": 1088,
+              "y": 130,
+              "fill": "#15285B",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 26,
+              "fontWeight": "bold",
+              "content": "A1   我的课程与成绩"
+            },
+            {
+              "type": "rectangle",
+              "id": "NsHnm",
+              "x": 64,
+              "y": 223,
+              "name": "A2 登录预览",
+              "width": 960,
+              "height": 540,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/XLh2v.png",
+                "mode": "contain"
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "rfU7z",
+              "x": 1088,
+              "y": 186,
+              "name": "A1 实测首页",
+              "width": 960,
+              "height": 613,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/A1-home-reference.png",
+                "mode": "contain"
+              }
+            },
+            {
+              "type": "text",
+              "id": "lUCfM",
+              "x": 64,
+              "y": 860,
+              "fill": "#15285B",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 26,
+              "fontWeight": "bold",
+              "content": "A2-02   云端学府"
+            },
+            {
+              "type": "text",
+              "id": "NALve",
+              "x": 1088,
+              "y": 860,
+              "fill": "#15285B",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 26,
+              "fontWeight": "bold",
+              "content": "A1   我的课程与成绩"
+            },
+            {
+              "type": "rectangle",
+              "id": "CUP7W",
+              "x": 64,
+              "y": 953,
+              "name": "A2 登录预览",
+              "width": 960,
+              "height": 540,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/ElaNV.png",
+                "mode": "contain"
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "cV5Hc",
+              "x": 1088,
+              "y": 916,
+              "name": "A1 实测首页",
+              "width": 960,
+              "height": 613,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/A1-home-reference.png",
+                "mode": "contain"
+              }
+            },
+            {
+              "type": "text",
+              "id": "UnOrn",
+              "x": 64,
+              "y": 1590,
+              "fill": "#15285B",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 26,
+              "fontWeight": "bold",
+              "content": "A2-03   青春学园"
+            },
+            {
+              "type": "text",
+              "id": "Q4dKf",
+              "x": 1088,
+              "y": 1590,
+              "fill": "#15285B",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 26,
+              "fontWeight": "bold",
+              "content": "A1   我的课程与成绩"
+            },
+            {
+              "type": "rectangle",
+              "id": "tfosD",
+              "x": 64,
+              "y": 1683,
+              "name": "A2 登录预览",
+              "width": 960,
+              "height": 540,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/xPtPa.png",
+                "mode": "contain"
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "YLgUC",
+              "x": 1088,
+              "y": 1646,
+              "name": "A1 实测首页",
+              "width": 960,
+              "height": 613,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/A1-home-reference.png",
+                "mode": "contain"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fileToken": "3cb532a6-a641-42c0-93cb-de3357aa2ef8"
+}

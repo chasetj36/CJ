@@ -5,40 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>课程工作台 · 绩枢</title>
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/workspace.css">
 </head>
 <body data-role="teacher" data-nav="workspace">
 
 <div class="shell">
   <div class="main">
 
-    <div class="course-bar">
-      <span class="code-tag" id="courseCode"></span>
-      <span class="course-bar-name" id="courseName">正在读取…</span>
-      <span class="code-tag" id="courseTerm" hidden></span>
-      <span class="code-tag" id="courseEntryState" hidden></span>
-      <button class="btn btn-ghost btn-sm workspace-course-switch" id="workspaceCourseSwitch" type="button" aria-haspopup="dialog">
-        切换课程 <span aria-hidden="true">▾</span>
-      </button>
-      <span class="course-bar-right course-report-actions">
+    <header class="workspace-header">
+      <div class="workspace-title">
+        <h1 id="courseName">正在读取…</h1>
+        <button class="workspace-course-switch btn-text" id="workspaceCourseSwitch" type="button" aria-haspopup="dialog">
+          切换课程 <span aria-hidden="true">▾</span>
+        </button>
+        <div class="workspace-meta">
+          <span id="courseCode"></span>
+          <span id="courseTerm" hidden></span>
+          <span id="courseEntryState" hidden></span>
+        </div>
+      </div>
+      <div class="course-report-actions">
         <button class="btn btn-ghost btn-sm" id="openGradeScheme" type="button" aria-haspopup="dialog" hidden>分项设置</button>
         <button class="btn btn-ghost btn-sm" id="openGradeAnalysis" type="button" aria-haspopup="dialog" hidden>成绩分析</button>
         <button class="btn btn-ghost btn-sm" id="openClassReport" type="button" aria-haspopup="dialog" hidden>导出 PDF</button>
         <a href="courses.html">返回我的课程</a>
-      </span>
-    </div>
+      </div>
+    </header>
 
-    <div class="cols workspace-layout" id="wsBody">
+    <section class="card ws-empty" id="wsNoCourse" hidden>
+      <h2 class="we-title">还没有课程</h2>
+      <p class="we-sub">先在「我的课程」中新建课程，再加入学生并录入成绩。</p>
+      <a class="btn btn-primary" href="courses.html">去我的课程</a>
+    </section>
+
+    <div class="cols workspace-layout" id="wsBody" hidden>
 
       <section class="card workspace-classes" aria-labelledby="workspaceClassTitle">
         <div class="card-head">
           <h2 class="card-title" id="workspaceClassTitle">教学班</h2>
           <span class="card-sub" id="groupLabel"></span>
         </div>
-        <button class="btn btn-ghost btn-sm workspace-batch" id="btnAddBatch" type="button" data-workspace-add-member aria-describedby="workspaceBatchArchiveHint" disabled>按班批量加入</button>
-        <p class="card-sub workspace-archive-hint" id="workspaceBatchArchiveHint" data-workspace-archive-hint hidden></p>
         <div class="group-tabs workspace-class-list" id="groupTabs" role="group" aria-label="选择教学班"></div>
         <div class="workspace-class-picker" id="workspaceClassPicker" hidden>
           <select class="input" id="workspaceClassSelect" aria-label="选择教学班"></select>
+        </div>
+        <div class="workspace-keys">
+          <p>进度按已保存的成绩统计。</p>
+          <p><kbd>Enter</kbd> 下一人</p>
+          <p><kbd>Shift</kbd> + <kbd>Enter</kbd> 上一人</p>
         </div>
       </section>
 
@@ -46,9 +60,9 @@
         <header class="workspace-sheet-head">
           <div class="workspace-sheet-heading">
             <h2 class="card-title" id="sheetTitle">成绩单</h2>
+            <span id="sheetBadge"></span>
             <div class="card-actions" id="sheetStatus"></div>
           </div>
-          <p class="card-sub" id="sheetContext"></p>
         </header>
 
         <div class="workspace-views" role="group" aria-label="工作台视图">
@@ -75,17 +89,20 @@
               <option value="missing">未录入</option>
               <option value="failed">低于及格线</option>
             </select>
-            <button class="btn btn-ghost" id="btnGradeImport" type="button" aria-haspopup="dialog" disabled>批量导入</button>
-            <button class="btn btn-ghost" id="btnGradeTrial" type="button" aria-haspopup="dialog" disabled>分项试算</button>
+            <div class="workspace-grade-tools">
+              <button class="btn btn-ghost" id="btnGradeImport" type="button" aria-haspopup="dialog" disabled>批量导入</button>
+              <button class="btn btn-ghost" id="btnGradeTrial" type="button" aria-haspopup="dialog" disabled>分项试算</button>
+            </div>
           </div>
 
-          <table class="table grade-table">
+          <p id="gradeRule" class="workspace-rule"></p>
+          <table class="table grade-table" aria-describedby="gradeRule">
             <thead>
               <tr>
                 <th scope="col" aria-sort="ascending"><button class="grade-sort" type="button" data-grade-sort="no">学号</button></th>
                 <th scope="col"><button class="grade-sort" type="button" data-grade-sort="name">姓名</button></th>
                 <th scope="col"><button class="grade-sort" type="button" data-grade-sort="score"><span id="scoreHead">总评</span></button></th>
-                <th scope="col">录入状态</th>
+                <th scope="col">状态</th>
               </tr>
             </thead>
             <tbody id="gradeRows"></tbody>
@@ -97,11 +114,11 @@
 
           <footer class="workspace-save-bar">
             <div class="workspace-save-feedback">
-              <button class="workspace-missing-link" id="workspaceMissing" type="button" hidden></button>
               <p class="save-status" id="workspaceSaveStatus" role="status"></p>
             </div>
             <div class="workspace-save-actions">
-              <span class="workspace-confirm-hint" id="workspaceConfirmHint" hidden>补齐必填成绩后可提交</span>
+              <button class="workspace-missing-link" id="workspaceMissing" type="button" hidden>定位未录入</button>
+              <span id="workspaceConfirmHint" hidden>补齐必填成绩后可提交</span>
               <button class="btn btn-ghost" id="btnSave" type="button" disabled>暂存</button>
               <button class="btn btn-primary" id="btnConfirm" type="button" aria-describedby="workspaceConfirmHint" disabled>最终确认</button>
             </div>
@@ -112,12 +129,21 @@
           <div class="card-head">
             <div>
               <h3 class="card-title">本班成员</h3>
-              <p class="card-sub">按加入课程时的班级分组</p>
+              <p class="card-sub" id="sheetContext"></p>
             </div>
-            <button class="btn btn-ghost btn-sm" id="btnAddOne" type="button" data-workspace-add-member aria-describedby="workspaceOneArchiveHint" disabled>单独加入</button>
+            <div class="card-actions">
+              <button class="btn btn-ghost" id="btnAddOne" type="button" data-workspace-add-member aria-describedby="workspaceOneArchiveHint" disabled>单独加入</button>
+              <button class="btn btn-primary" id="btnAddBatch" type="button" data-workspace-add-member aria-describedby="workspaceOneArchiveHint" disabled>按班批量加入</button>
+            </div>
           </div>
           <p class="card-sub" id="workspaceOneArchiveHint" data-workspace-archive-hint hidden></p>
+          <div class="roster-search">
+            <input type="search" class="input" id="memberQuery" placeholder="搜索学号或姓名" aria-label="搜索本教学班成员">
+            <span id="memberMatches" role="status"></span>
+          </div>
+          <div class="roster-columns"><span>学号</span><span>姓名</span><span>操作</span></div>
           <div id="memberList"></div>
+          <div class="pager" id="memberPages" hidden></div>
           <p class="note">移除成员需先解除成绩关联；成绩单确认后，需先解锁才能调整本班成员。</p>
         </div>
       </section>
@@ -351,7 +377,6 @@
   </div>
 </dialog>
 
-<script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/csv-download.js"></script>
 <script src="assets/js/grade-calculation.js"></script>

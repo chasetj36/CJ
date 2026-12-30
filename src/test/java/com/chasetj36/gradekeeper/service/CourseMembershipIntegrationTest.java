@@ -173,7 +173,14 @@ class CourseMembershipIntegrationTest {
   assertNotNull(office.listCourses(registrar).get(0).archivedAt());
   var archivedVersion = scores(sheet,Map.of());
   code("COURSE_ARCHIVED",()->sheets.unlock(teacher,sheet,archivedVersion));
+  office.setArchive(registrar,course,new RegistrarService.ArchiveChange(true,null));
+  assertEquals(400,assertThrows(ApiException.class,()->office.setArchive(registrar,course,new RegistrarService.ArchiveChange(false,"  "))).getStatus());
   office.setArchive(registrar,course,new RegistrarService.ArchiveChange(false,"复查"));
+  var events = office.archiveEvents(registrar);
+  assertEquals(List.of(false,true),events.stream().map(RegistrarService.ArchiveEvent::archived).toList());
+  assertEquals("复查",events.get(0).reason());
+  assertEquals("教务测试",events.get(0).operator());
+  assertTrue(office.archiveEvents(teacher).isEmpty());
   sheets.unlock(teacher,sheet,scores(sheet,Map.of()));
   assertEquals("88.0",ownCourse(s1).getScore());
  }

@@ -224,12 +224,14 @@
     document.getElementById('gradeImportCancel').addEventListener('click', function () { dialog.close(); });
     dialog.addEventListener('close', function () {
       readId++;
+      message.removeAttribute('aria-busy');
       fileInput.value = '';
       resetPreview();
     });
 
     fileInput.addEventListener('change', async function () {
       var request = ++readId;
+      message.removeAttribute('aria-busy');
       resetPreview();
       var file = fileInput.files[0];
       if (!file) {
@@ -242,6 +244,7 @@
       }
       message.textContent = '正在核对文件内容…';
       try {
+        message.setAttribute('aria-busy','true');
         var text = await fileText(file);
         if (request !== readId || !dialog.open) return;
         var result = preview(text, sheet, options.course(), options.validate);
@@ -267,9 +270,11 @@
           values.forEach(function (value) { row.insertCell().textContent = value; });
         });
         scroll.hidden = !result.changes.length;
-        message.textContent = '变更 ' + result.changes.length + ' 人 · 空白或未变 ' + result.skipped +
+        var replaced = result.changes.filter(function (row) { return row.before !== ''; }).length;
+        message.textContent = sheet.className + ' · 变更 ' + result.changes.length + ' 人（含覆盖已有成绩 ' +
+          replaced + ' 人） · 空白或未变 ' + result.skipped +
           ' 人 · 错误 ' + result.errors.length + ' 处。' +
-          (result.errors.length ? '请修正文件后重新选择。' : '');
+          (result.errors.length ? '本次不会写入，请修正文件后重新选择。' : '');
         if (!result.errors.length && result.changes.length) {
           changes = result.changes;
           save.disabled = false;
@@ -277,6 +282,8 @@
       } catch (error) {
         if (request !== readId || !dialog.open) return;
         message.textContent = '无法预览：' + error.message;
+      } finally {
+        if (request === readId) message.removeAttribute('aria-busy');
       }
     });
 

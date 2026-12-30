@@ -13,8 +13,262 @@
   function status(item){if(item.type==='notifications')return isRead(item.data)?'已读':'未读';return ({pending:'待处理',replied:'已答复',approved:'已批准',rejected:'已驳回'})[item.data.status]||'状态未知';}
   function title(item){var r=item.data;return item.type==='notifications'?r.title:item.type==='reviews'?(isTeacher()?r.studentName+' · ':'')+r.courseLabel:(isTeacher()?r.studentName:'我的')+' · '+(fields[r.fieldKey]||'资料')+'更正';}
   function text(item){return item.type==='notifications'?item.data.message:item.type==='reviews'?item.data.message:item.data.reason;}
-  function allItems(){var out=[];Object.keys(sources).forEach(function(type){sources[type].forEach(function(r){out.push({key:type+':'+r.id,type:type,data:r});});});return out.sort(function(a,b){return String(b.data.createdAt||'').localeCompare(String(a.data.createdAt||''))||b.data.id-a.data.id;});}
-  function shownItems(){var q=$('affairsSearch').value.trim().toLowerCase(),state=$('affairsState').value;return allItems().filter(function(i){return (category==='all'||i.type===category)&&(!course||i.type!=='reviews'||String(i.data.courseId)===course)&&(!q||(title(i)+' '+text(i)+' '+(i.data.beforeLabel||'')+' '+(i.data.requestedLabel||'')).toLowerCase().includes(q))&&(state==='all'||state==='pending'&&i.type!=='notifications'&&i.data.status==='pending'||state==='unread'&&i.type==='notifications'&&!isRead(i.data)||state==='processed'&&(i.type==='notifications'?isRead(i.data):i.data.status!=='pending'));});}
+  var inbox, priority, mobileDetail = false;
+  var narrow = window.matchMedia('(max-width: 900px)');
+  var quickReplies = {
+    reviews: [
+      ['核对无误','经核对，已公布的成绩无误。'],
+      ['需要更正','经核对，成绩需要更正。请以更正后重新公布的成绩为准。'],
+      ['补充材料','请补充需要核对的作业或考试信息，以便进一步核实。']
+    ],
+    corrections: [
+      ['资料相符','经核对，申请内容与所提供的材料相符。'],
+      ['信息不符','申请内容与现有材料不符，请核实后重新提交。'],
+      ['补充材料','请补充能够证明该项信息的材料后重新提交。']
+    ]
+  };
+
+  function initInbox() {
+    if (inbox) return;
+    inbox = document.querySelector('.main');
+    inbox.classList.add('a1-inbox', isTeacher() ? 'teacher-inbox' : 'student-inbox');
+    pageSize = 5;
+    var controls = $('teacherInboxControls').content.cloneNode(true);
+    if (!isTeacher()) {
+      controls.querySelector('[data-scope=draft]').remove();
+      const pending = controls.querySelector('[data-scope=pending]');
+      pending.firstChild.textContent = '待教师处理 ';
+      pending.parentNode.append(pending);
+    }
+    $('affairsSubtitle').replaceWith(controls.querySelector('.inbox-counts'));
+    $('affairsRole').hidden = $('affairsCounts').hidden = true;
+    var readAll = $('affairsReadAll');
+    readAll.textContent = '全部通知标为已读';
+    $('affairsRefresh').before(readAll);
+    $('affairsRefresh').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>刷新';
+    var toolbar = inbox.querySelector('.affairs-toolbar');
+    toolbar.prepend(inbox.querySelector('.affairs-tabs'));
+    var search = document.createElement('div');
+    search.className = 'inbox-search';
+    search.innerHTML = window.APP.ICON.search;
+    $('affairsSearch').before(search);
+    search.append($('affairsSearch'));
+    $('affairsSearch').type = 'search';
+    $('affairsSearch').placeholder = '搜索姓名、课程或内容';
+    const listHead = controls.querySelector('.inbox-list-head');
+    $('affairsList').before(listHead);
+    if (isTeacher()) {
+      $('affairsState').add(new Option('有草稿','draft'));
+      priority = $('inboxPriority');
+      priority.addEventListener('change', resetResults);
+    } else {
+      listHead.querySelector('label').remove();
+      listHead.append(readAll, $('affairsRefresh'));
+      readAll.textContent = '全部标为已读';
+      const actions = $('affairsStudentActions');
+      inbox.querySelector('.card-actions').append(actions);
+      const review = actions.querySelector('[data-create=reviews]');
+      review.classList.replace('btn-ghost','btn-primary');
+      actions.append(review);
+      $('affairsSearch').placeholder = '搜索课程、通知或申请内容';
+    }
+    narrow.addEventListener('change', () => showOnPhone(false));
+    inbox.querySelector('.inbox-counts').addEventListener('click', function (event) {
+      var button = event.target.closest('[data-scope]');
+      if (!button || busy) return;
+      var scope = button.dataset.scope;
+      $('affairsState').value = $('affairsState').value === scope ? 'all' : scope;
+      $('affairsSearch').value = '';
+      inbox.querySelector('[data-category="all"]').click();
+    });
+    $('affairsDetail').tabIndex = -1;
+  }
+
+  function pendingItem(item) {
+    return item.type !== 'notifications' && item.data.status === 'pending';
+  }
+  function hasDraft(item) {
+    return pendingItem(item) && !!(drafts[item.key] || '').trim();
+  }
+  // 草稿只留在当前页面。临时进入账号设置时保留原页，避免丢失未发送的答复。
+  document.addEventListener('notifications:loaded', function () {
+    if (inbox && isTeacher()) updateDraftCount(Object.values(drafts).filter(v => v.trim()).length);
+  });
+  function updateDraftCount(count) {
+    $('inboxDrafts').textContent = count;
+    document.querySelectorAll('.side-user, #navNotices a').forEach(function (link) {
+      if (count) {
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.title = '在新标签页打开，保留本页草稿';
+      } else {
+        link.removeAttribute('target');
+        link.removeAttribute('rel');
+        link.title = link.classList.contains('side-user') ? link.getAttribute('aria-label') : '';
+      }
+    });
+  }
+  function updateInboxCounts() {
+    var items = allItems();
+    $('inboxPending').textContent = items.filter(pendingItem).length;
+    $('inboxUnread').textContent = unread;
+    if (priority) {
+      updateDraftCount(items.filter(hasDraft).length);
+      priority.disabled = busy;
+    }
+    inbox.querySelectorAll('[data-scope]').forEach(function (button) {
+      button.disabled = busy;
+      button.setAttribute('aria-pressed', String(button.dataset.scope === $('affairsState').value));
+    });
+  }
+
+  function showOnPhone(open) {
+    if (!inbox) return;
+    if (!open && !mobileDetail) return;
+    mobileDetail = open && !!selected && narrow.matches;
+    inbox.classList.toggle('reading', mobileDetail);
+    if (!narrow.matches) return;
+    var focus = mobileDetail ? $('affairsDetail') : $('affairsList').querySelector('.is-selected');
+    if (focus) focus.focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+
+  function badge(item) {
+    var label = status(item);
+    if (label === '未读') return '<span class="inbox-new">未读</span>';
+    var tone = label === '待处理' ? 'draft' : label === '已答复' || label === '已批准' ? 'done' : label === '已驳回' ? 'danger' : 'plain';
+    return '<span class="chip chip-' + tone + '">' + label + '</span>';
+  }
+
+  function listEntry(item) {
+    var active = item.key === selected;
+    var stamp = item.data.createdAt || '';
+    var date = new Date(), today = [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+    var shortDate = stamp.startsWith(today) ? stamp.slice(11,16) : stamp.slice(0,10);
+    var heading = title(item);
+    if (isTeacher() && item.type === 'reviews') heading = item.data.studentName + ' · ' + courseName(item.data);
+    return `<button type="button" class="affairs-item${active?' is-selected':''}" data-select="${esc(item.key)}"
+      aria-pressed="${active}" ${busy?'disabled':''}>
+      <span class="inbox-line"><span class="affairs-kind">${names[item.type]}</span>
+        <span class="inbox-draft" ${hasDraft(item)?'':'hidden'}>草稿</span>
+        <time title="${esc(stamp)}">${esc(shortDate)}</time></span>
+      <span class="inbox-line"><strong>${esc(heading)}</strong>${badge(item)}</span>
+      <span class="affairs-preview">${esc(text(item))}</span>
+    </button>`;
+  }
+
+  function courseName(row) {
+    var label = row.courseLabel || '';
+    var split = label.indexOf(' · ');
+    return split < 0 ? label : label.slice(split+3);
+  }
+
+  function renderInbox(items, visible, pages, problems) {
+    updateInboxCounts();
+    var done = !loading && !problems.length && !Number($('inboxPending').textContent);
+    var empty = loading ? '正在读取事项…' : problems.length ? '部分事项未能加载，请刷新重试' :
+      done && $('affairsState').value==='pending' ? '全部申请已处理' :
+      $('affairsSearch').value.trim() || $('affairsState').value !== 'all' ? '暂无符合条件的事项' :
+      category === 'notifications' ? '暂无通知' : category === 'all' ? '暂无通知与申请' : '暂无申请';
+    $('affairsList').innerHTML = visible.map(listEntry).join('') || '<div class="affairs-empty">'+empty+'</div>';
+    $('affairsPager').innerHTML = `<span>共 ${items.length} 条</span>
+      <button type="button" data-page="-1" aria-label="上一页" ${page===1||busy?'disabled':''}>‹</button>
+      <span class="current" aria-live="polite">${page} / ${pages}</span>
+      <button type="button" data-page="1" aria-label="下一页" ${page===pages||busy?'disabled':''}>›</button>`;
+    var item = visible.find(function (entry) { return entry.key===selected; });
+    if (!item) {
+      $('affairsDetail').innerHTML = '<div class="affairs-empty">'+(loading?'正在加载…':problems.length?'请刷新后重新读取事项':empty==='全部申请已处理'?'没有待处理的申请了':'请调整筛选条件或选择其他分类')+'</div>';
+      if (mobileDetail) showOnPhone(false);
+      return;
+    }
+    if (isTeacher()) renderTeacherDetail(item, items, done);
+    else renderStudentDetail(item);
+  }
+
+  function replyEditor(item) {
+    var review = item.type === 'reviews';
+    var draft = drafts[item.key] || '';
+    var tools = quickReplies[item.type].map(function (pair, index) {
+      return '<button type="button" data-action="quick" data-index="'+index+'" title="'+esc(pair[1])+'">'+pair[0]+'</button>';
+    }).join('');
+    var actions = review
+      ? `<a href="workspace.html?course=${Number(item.data.courseId)}" class="btn btn-ghost" target="_blank" rel="noopener">进入课程工作台 ↗</a>
+        <button type="button" class="btn btn-primary" data-action="reply">发送答复</button>`
+      : `<button type="button" class="btn btn-ghost" data-action="reject">驳回申请</button>
+        <button type="button" class="btn btn-primary" data-action="approve">批准并更正</button>`;
+    return `<div class="inbox-editor">
+      <label for="affairsReply">处理说明${review?'':'（驳回时必填）'}</label>
+      <div class="inbox-templates">快捷答复 ${tools}</div>
+      <div class="inbox-field">
+        <textarea class="input" id="affairsReply" maxlength="1000" aria-describedby="replyHelp" placeholder="${review?'填写核对结果，说明核对了哪些分项。':'填写核对结果或驳回原因。'}">${esc(draft)}</textarea>
+        <span id="replyLength">${draft.length} / 1000</span>
+      </div>
+      <p id="replyHelp">${review?'答复不会改动成绩。如需改分，请前往课程工作台。':'更正仅影响学生档案，登录名、历史课程分组和成绩不变。'}</p>
+      <p id="replyError" role="alert" hidden></p>
+    </div><div class="affairs-actions">${actions}</div>`;
+  }
+
+  function renderTeacherDetail(item, items, done) {
+    var r = item.data, review = item.type === 'reviews', notice = item.type === 'notifications';
+    var heading = notice ? r.title : review ? '成绩复核申请' : (fields[r.fieldKey] || '资料')+'更正申请';
+    var html = `<button type="button" class="inbox-back" data-action="back">‹ 返回事项列表</button>
+      <header class="inbox-detail-head">
+        <div class="inbox-line"><span>${names[item.type]}</span>${badge(item)}</div>
+        <h2>${esc(heading)}</h2>
+        <p>${notice?'通知时间 ':'申请人 '+esc(r.studentName)+'　·　'}${esc(r.createdAt)}</p>
+      </header>`;
+    if (notice) {
+      html += `<div class="message-text">${esc(r.message)}</div>
+        <p class="affairs-note">共 ${noticeTotal} 条通知，最多展示最近 200 条。全部标为已读也会处理更早的通知。</p>
+        <div class="affairs-actions">${isRead(r)?'':'<button type="button" class="btn btn-ghost" data-action="read">标为已读</button>'}
+        <button type="button" class="btn btn-primary" data-action="related">查看相关事项</button></div>`;
+    } else {
+      html += review
+        ? `<div class="inbox-course"><div><strong>${esc(courseName(r))}</strong><small>${AcademicTerm.label(r.termCode)}</small></div>
+          <div>申请时已公布成绩<strong>${r.publishedScore == null ? '未留存' : esc(r.publishedScore)+' 分'}</strong></div></div>`
+        : `<div class="affairs-diff"><div><span>申请时资料</span><strong>${esc(r.beforeLabel)}</strong></div>
+          <b aria-hidden="true">→</b><div><span>建议更正为</span><strong>${esc(r.requestedLabel)}</strong></div></div>`;
+      html += '<div><h3>学生说明</h3><p class="message-text">'+esc(text(item))+'</p></div>';
+      if (pendingItem(item)) {
+        html += replyEditor(item);
+      } else {
+        var next = items.some(pendingItem);
+        html += `<div class="review-reply"><h3>处理记录</h3>
+          <p>${esc(r.createdAt)}　提交申请</p><p>${esc(r.repliedAt || r.processedAt)}　${status(item)}</p>
+          <p class="message-text">${esc(r.reply || '未填写处理说明')}</p></div>
+          <div class="affairs-actions">${done ? '全部申请已处理' : next ?
+            '<button type="button" class="btn btn-primary" data-action="next">下一条待办 →</button>' : '当前筛选下没有其他待办'}</div>`;
+      }
+    }
+    $('affairsDetail').innerHTML = html;
+    $('affairsDetail').querySelectorAll('button,textarea').forEach(function (el) {
+      el.disabled = busy || loading || (!!failures[item.type] && el.dataset.action !== 'back');
+    });
+  }
+
+  function appendTemplate(item, index) {
+    var input = $('affairsReply'), value = input.value;
+    var result = value + (value && !value.endsWith('\n') ? '\n' : '') + quickReplies[item.type][index][1];
+    if (result.length > input.maxLength) {
+      $('replyError').textContent = '追加后将超过 1000 字，原文已保留。';
+      $('replyError').hidden = false;
+    } else {
+      input.value = result;
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    input.focus();
+  }
+
+  function selectInResults(item) {
+    var items = shownItems();
+    page = Math.floor(items.findIndex(function (row) { return row.key === item.key; })/pageSize)+1;
+    selected = item.key;
+    render();
+    showOnPhone(true);
+  }
+
+  function allItems(){var out=[];Object.keys(sources).forEach(function(type){sources[type].forEach(function(r){out.push({key:type+':'+r.id,type:type,data:r});});});return out.sort(function(a,b){if(priority?.checked && pendingItem(a)!==pendingItem(b))return pendingItem(a)?-1:1;return String(b.data.createdAt||'').localeCompare(String(a.data.createdAt||''))||b.data.id-a.data.id;});}
+  function shownItems(){var q=$('affairsSearch').value.trim().toLowerCase(),state=$('affairsState').value;return allItems().filter(function(i){return (category==='all'||i.type===category)&&(!course||i.type!=='reviews'||String(i.data.courseId)===course)&&(!q||(title(i)+' '+text(i)+' '+(i.data.beforeLabel||'')+' '+(i.data.requestedLabel||'')).toLowerCase().includes(q))&&(state==='all'||state==='draft'&&hasDraft(i)||state==='pending'&&i.type!=='notifications'&&i.data.status==='pending'||state==='unread'&&i.type==='notifications'&&!isRead(i.data)||state==='processed'&&(i.type==='notifications'?isRead(i.data):i.data.status!=='pending'));});}
   function render(){
     var items=shownItems(),pages=Math.max(1,Math.ceil(items.length/pageSize));page=Math.max(1,Math.min(page,pages));
     $('countAll').textContent=allItems().length;Object.keys(names).forEach(function(t){$('count'+t[0].toUpperCase()+t.slice(1)).textContent=sources[t].length;});
@@ -26,37 +280,67 @@
     Object.keys(studentFailures).forEach(function(t){problems.push((t==='grades'?'可复核课程':'纠错选项')+'加载失败：'+studentFailures[t]+'。请点击“刷新”重试。');});
     syncCreate();
     ['affairsErrors','affairsDialogErrors'].forEach(function(id){$(id).textContent=problems.join(' ');$(id).hidden=!problems.length;});$('affairsDialogRefresh').hidden=!problems.length;$('affairsDialogRefresh').disabled=loading||busy;
+    if (inbox && selected) {
+      var index = items.findIndex(function (item) { return item.key === selected; });
+      if (index >= 0) page = Math.floor(index/pageSize)+1;
+    }
+    if (mobileDetail && !items.some(i => i.key === selected)) showOnPhone(false);
     var visible=items.slice((page-1)*pageSize,page*pageSize);
     if(!visible.some(function(i){return i.key===selected;}))selected=visible.length?visible[0].key:null;
-    $('affairsList').innerHTML=visible.map(function(i){var state=status(i);return '<button type="button" class="affairs-item'+(i.key===selected?' is-selected':'')+'" data-select="'+i.key+'" aria-pressed="'+(i.key===selected)+'"'+(busy?' disabled':'')+'><span class="affairs-row-head"><span class="affairs-kind">'+names[i.type]+'</span><strong>'+esc(title(i))+'</strong>'+(state==='未读'?'<i class="affairs-unread" aria-label="未读"></i>':'<span class="chip '+(state==='待处理'?'chip-draft':state==='已答复'||state==='已批准'?'chip-done':'chip-plain')+'">'+state+'</span>')+'</span><span class="affairs-preview">'+esc(text(i))+'</span><time>'+esc(i.data.createdAt||'')+'</time></button>';}).join('')||'<div class="affairs-empty">'+(loading?'正在读取事项…':problems.length?'部分事项未能加载，请刷新重试':'暂无符合条件的事项')+'</div>';
-    $('affairsPager').innerHTML='<button type="button" class="btn btn-ghost btn-sm" data-page="-1"'+(page===1||busy?' disabled':'')+'>上一页</button><span class="current">第 '+page+' / '+pages+' 页 · 共 '+items.length+' 条</span><button type="button" class="btn btn-ghost btn-sm" data-page="1"'+(page===pages||busy?' disabled':'')+'>下一页</button>';
-    renderDetail(items.find(function(i){return i.key===selected;}));
-    var nav=document.querySelector('.side-nav a[href="affairs.html"] span');if(nav)nav.textContent='通知与申请'+(unread?' ('+unread+')':'');
-  }
-  function renderDetail(item){
-    if(!item){$('affairsDetail').innerHTML='<div class="affairs-empty">'+(loading?'正在读取事项…':'选择左侧事项，查看详情与处理进度')+'</div>';return;}
-    var r=item.data,state=status(item),pending=r.status==='pending',html='<div class="affairs-row-head"><span class="affairs-kind">'+names[item.type]+'</span><span class="chip '+(state==='待处理'?'chip-draft':'chip-plain')+'">'+state+'</span></div><h2>'+esc(item.type==='corrections'?(fields[r.fieldKey]||'资料')+'更正申请':item.type==='reviews'?'成绩复核申请':r.title)+'</h2><p class="cell-sub">'+(item.type==='notifications'?'通知时间：':isTeacher()?'申请人：'+esc(r.studentName)+' · 提交时间：':(item.type==='corrections'?'受理教师：'+esc(r.teacherName)+' · ':'')+'提交时间：')+esc(r.createdAt||'')+'</p>';
-    if(item.type==='notifications'){
-      html+='<div class="message-text">'+esc(r.message)+'</div><p class="affairs-note">站内通知仅展示最近 200 条；当前通知总数 '+noticeTotal+' 条。“全部标为已读”也会处理更早通知。</p><div class="affairs-actions">'+(!isRead(r)?'<button type="button" class="btn btn-ghost" data-action="read">标为已读</button>':'')+'<button type="button" class="btn btn-primary" data-action="related">查看相关事项</button></div>';
-    }else if(item.type==='reviews'){
-      html+='<div class="affairs-note"><strong>'+esc(r.courseLabel)+'</strong><p>申请时已公布成绩：'+esc(r.publishedScore)+'</p></div><div><h3>学生说明</h3><p class="message-text">'+esc(r.message)+'</p></div>';
-      if(pending&&isTeacher())html+='<label for="affairsReply"><strong>处理说明</strong><textarea class="input" id="affairsReply" maxlength="1000" placeholder="填写成绩核对结果，最多1000字">'+esc(drafts[item.key]||'')+'</textarea></label><p class="affairs-note">答复不会自动修改成绩。如需改分，请进入课程工作台解锁并重新确认。</p><div class="affairs-actions"><a class="btn btn-ghost" href="workspace.html?course='+r.courseId+'">进入课程核对</a><button type="button" class="btn btn-primary" data-action="reply">提交答复</button></div>';
-      else if(pending)html+='<p class="affairs-note">申请已送达任课教师，请等待答复。</p>';
-      else html+='<div class="review-reply"><h3>教师答复</h3><p class="message-text">'+esc(r.reply||'')+'</p><small>'+esc(r.repliedAt||'')+'</small></div>';
-    }else{
-      html+='<div class="affairs-diff"><div><span>申请时资料</span><strong>'+esc(r.beforeLabel)+'</strong></div><b aria-hidden="true">→</b><div><span>建议更正为</span><strong>'+esc(r.requestedLabel)+'</strong></div></div><div><h3>学生说明</h3><p class="message-text">'+esc(r.reason)+'</p></div>';
-      if(pending&&isTeacher())html+='<label for="affairsReply"><strong>处理说明（驳回时必填）</strong><textarea class="input" id="affairsReply" maxlength="1000" placeholder="填写核对结果或驳回原因，最多1000字">'+esc(drafts[item.key]||'')+'</textarea></label><p class="affairs-note">更正仅影响学生档案，登录名、历史课程分组和成绩保持原有归属。</p><div class="affairs-actions"><button type="button" class="btn btn-ghost" data-action="reject">驳回申请</button><button type="button" class="btn btn-primary" data-action="approve">批准并更正</button></div>';
-      else if(pending)html+='<p class="affairs-note">等待指定教师核对，档案尚未变更。</p>';
-      else html+='<div class="review-reply"><h3>处理说明</h3><p class="message-text">'+esc(r.reply||'未填写处理说明')+'</p><small>'+esc(r.processedAt||'')+'</small></div>';
+    if (inbox) {
+      renderInbox(items, visible, pages, problems);
+      return;
     }
-    $('affairsDetail').innerHTML=html;
-    $('affairsDetail').querySelectorAll('button,textarea').forEach(function(b){b.disabled=busy||loading||!!failures[item.type];});
+  }
+
+  function reviewScores(review) {
+    const grade = !studentFailures.grades && eligible.find(c => String(c.courseId) === String(review.courseId));
+    return `<div class="inbox-course">
+      <div><strong>${esc(review.courseLabel)}</strong><small>${esc(AcademicTerm.label(review.termCode))}</small>
+      <small>申请时成绩　${esc(review.publishedScore ?? '未留存')}</small></div>
+      <div>当前公布成绩<strong>${esc(grade?.score ?? '—')}</strong></div></div>`;
+  }
+
+  function renderStudentDetail(item) {
+    const r = item.data, notice = item.type === 'notifications', review = item.type === 'reviews';
+    const heading = notice ? r.title : review ? '成绩复核申请' : (fields[r.fieldKey] || '资料') + '更正申请';
+    const linked = notice && r.targetType === 'reviews' && !failures.reviews
+      ? sources.reviews.find(row => String(row.id) === String(r.targetId)) : null;
+    const result = linked || (!notice && !pendingItem(item) ? r : null);
+    const back = document.createElement('button');
+    back.className = 'inbox-back';
+    back.textContent = '‹ 返回事项列表';
+    back.onclick = () => showOnPhone(false);
+    let html = `<header class="inbox-detail-head">
+      <div class="inbox-line"><span>${names[item.type]}</span>${badge(item)}</div>
+      <h2>${esc(heading)}</h2><p>${notice ? '通知时间' : '提交时间'}　${esc(r.createdAt)}
+      ${item.type === 'corrections' ? ' · 受理教师 ' + esc(r.teacherName) : ''}</p></header>`;
+    if (review || linked) html += reviewScores(linked || r);
+    if (item.type === 'corrections') html += `<div class="affairs-diff">
+      <div><span>申请时资料</span><strong>${esc(r.beforeLabel)}</strong></div><b>→</b>
+      <div><span>建议更正为</span><strong>${esc(r.requestedLabel)}</strong></div></div>`;
+    html += `<div>${notice ? '' : '<h3>我的说明</h3>'}<p class="message-text">${esc(text(item))}</p></div>`;
+    if (result && result.status !== 'pending') {
+      html += `<div class="review-reply"><h3>${review || linked ? '教师答复' : '处理说明'}</h3>
+        <p class="message-text">${esc(result.reply || '未填写处理说明')}</p>
+        <small>${esc(result.repliedAt || result.processedAt)}</small></div>`;
+      if (review || linked) html += '<p class="cell-sub">教师答复不会直接修改成绩，请以正式公布结果为准。</p>';
+    }
+    if (pendingItem(item)) html += '<p class="affairs-note">' + (review ? '申请已送达任课教师，请等待答复。' : '等待指定教师核对，档案尚未变更。') + '</p>';
+    if (notice) html += `<p class="cell-sub">共 ${noticeTotal} 条通知，最多展示最近 200 条。全部标为已读也会处理更早的通知。</p>
+      <div class="affairs-actions">${isRead(r) ? '' : '<button class="btn btn-ghost" data-action="read">标为已读</button>'}
+      <button class="btn btn-primary" data-action="related">查看相关事项</button></div>`;
+    if (review) html += '<div class="affairs-actions"><a class="btn btn-primary" href="my-grades.html?course=' + encodeURIComponent(r.courseId) + '">查看单科成绩</a></div>';
+    const detail = $('affairsDetail');
+    detail.innerHTML = html;
+    detail.prepend(back);
+    detail.querySelectorAll('[data-action]').forEach(b => b.disabled = busy || loading || !!failures[item.type]);
   }
   function sourcePath(type) {
     return type==='corrections'?'profile-requests':type;
   }
 
-  function openStudentApplication(type, id) {
+  function openApplication(type, id) {
     busy=true;
     say('正在读取申请…');
     render();
@@ -70,11 +354,11 @@
       return false;
     }).then(function(loaded){
       busy=false;
-      showStudentApplication(type,id,loaded);
+      showApplication(type,id,loaded);
     });
   }
 
-  function showStudentApplication(type,id,loaded){
+  function showApplication(type,id,loaded){
     category=type;
     course=null;
     params.delete('course');
@@ -90,6 +374,10 @@
     say(index>=0 ? '' : loaded ? '该申请已失效或无权查看，已返回申请列表。' : '无法读取该申请，请在申请列表刷新重试。');
     render();
 
+    if (inbox) {
+      showOnPhone(index>=0);
+      return;
+    }
     if(index>=0){
       var reply=$('affairsDetail').querySelector('.review-reply')||$('affairsDetail');
       reply.tabIndex=-1;
@@ -98,19 +386,19 @@
   }
 
   function openRelated(notice) {
-    if(!isTeacher()&&/^[1-9][0-9]*$/.test(notice.targetId||'')){
-      if(notice.targetType==='publication'){
-        var params=new URLSearchParams({publication:notice.targetId});
-        if(notice.targetCourseId)params.set('course',notice.targetCourseId);
-        location.href='my-grades.html?'+params;
+    if(/^[1-9][0-9]*$/.test(notice.targetId||'')){
+      if(!isTeacher()&&notice.targetType==='publication'){
+        var targetParams=new URLSearchParams({publication:notice.targetId});
+        if(notice.targetCourseId)targetParams.set('course',notice.targetCourseId);
+        location.href='my-grades.html?'+targetParams;
         return;
       }
-      if(notice.targetType==='grades'){
+      if(!isTeacher()&&notice.targetType==='grades'){
         location.href='my-grades.html?'+new URLSearchParams({course:notice.targetId});
         return;
       }
       if(notice.targetType==='reviews'||notice.targetType==='profile'){
-        openStudentApplication(notice.targetType==='reviews'?'reviews':'corrections', notice.targetId);
+        openApplication(notice.targetType==='reviews'?'reviews':'corrections', notice.targetId);
         return;
       }
     }
@@ -118,6 +406,14 @@
     if(studentTarget&&isTeacher()){location.href='classes.html?studentId='+studentTarget[1];return;}
     if(notice.destination==='grades'){location.href=isTeacher()?'courses.html':'my-grades.html';return;}
     category=notice.destination==='profile'?'corrections':'reviews';
+    if (inbox) {
+      $('affairsSearch').value = '';
+      params.delete('course');
+      params.set('tab',category);
+      history.replaceState(null,'','affairs.html?'+params);
+      showOnPhone(false);
+      say('这条通知未关联具体申请，已打开对应分类。');
+    }
     course=null;
     $('affairsState').value='all';
     page=1;
@@ -134,7 +430,17 @@
       jobs.push(API.get('my/grades').then(function(data){eligible=(data||[]).filter(function(c){return c.published;});delete studentFailures.grades;}).catch(function(e){studentFailures.grades=e.message;}));
       jobs.push(API.get('profile-requests/options').then(function(data){options=data;delete studentFailures.options;}).catch(function(e){studentFailures.options=e.message;}));
     }
-    return Promise.all(jobs).then(function(){loading=false;render();});
+    return Promise.all(jobs).then(function(){
+      if (inbox) {
+        var pending = new Set(allItems().filter(pendingItem).map(function (item) { return item.key; }));
+        Object.keys(drafts).forEach(function (key) {
+          if (!failures[key.split(':')[0]] && !pending.has(key)) delete drafts[key];
+        });
+      }
+      loading=false;
+      window.APP.renderNotices(failures.notifications ? null : { unread, items: sources.notifications });
+      render();
+    });
   }
   function write(path,body,key,message,success){
     if(busy||loading)return;busy=true;say('正在提交…');render();
@@ -142,30 +448,93 @@
       if(key)delete drafts[key];
       if(success)success();
       say(message);
-      return load();
+      return load().then(function () {
+        if (!inbox || !key || failures[key.split(':')[0]]) return;
+        if ($('affairsState').value === 'pending' && !shownItems().length) {
+          say(message + (allItems().some(pendingItem) || Object.keys(failures).length ? '。当前筛选下没有其他待办。' : '。全部申请已处理。'));
+        }
+        if (mobileDetail && narrow.matches) window.scrollTo(0,0);
+      });
     }).catch(function(e){
       say(e.message||'提交失败，请重试');
       if(path==='profile-requests'&&e.code==='PROFILE_PENDING')return load();
     }).then(function(){busy=false;render();if(!creating&&createOpener){createOpener.focus();createOpener=null;}});
   }
   $('affairsRefresh').addEventListener('click',function(){if(!busy){if(user)load();else initialize();}});
-  $('affairsSearch').addEventListener('input',function(){page=1;render();});$('affairsState').addEventListener('change',function(){page=1;render();});
-  document.querySelector('.affairs-tabs').addEventListener('click',function(e){var b=e.target.closest('[data-category]');if(!b||busy)return;category=b.dataset.category;page=1;selected=null;course=null;params.delete('course');params.set('tab',category);history.replaceState(null,'','affairs.html?'+params);render();});
-  $('affairsList').addEventListener('click',function(e){var b=e.target.closest('[data-select]');if(b&&!busy){selected=b.dataset.select;render();}});
+  function resetResults() {
+    page=1;
+    selected=null;
+    if (inbox) say('');
+    render();
+  }
+  $('affairsSearch').addEventListener('input',resetResults);
+  $('affairsState').addEventListener('change',resetResults);
+  document.querySelector('.affairs-tabs').addEventListener('click',function(e){var b=e.target.closest('[data-category]');if(!b||busy)return;category=b.dataset.category;
+    if (inbox) {
+      var filter = $('affairsState');
+      if ((category==='notifications' && ['pending','draft'].includes(filter.value)) ||
+          (['reviews','corrections'].includes(category) && filter.value==='unread')) filter.value='all';
+      showOnPhone(false);
+      say('');
+    }
+    page=1;selected=null;course=null;params.delete('course');params.set('tab',category);history.replaceState(null,'','affairs.html?'+params);render();});
+  $('affairsList').addEventListener('click',function(e){var b=e.target.closest('[data-select]');if(b&&!busy){selected=b.dataset.select;if(inbox)say('');render();showOnPhone(true);}});
   $('affairsPager').addEventListener('click',function(e){var b=e.target.closest('[data-page]');if(b&&!b.disabled){page+=Number(b.dataset.page);selected=null;render();}});
-  $('affairsDetail').addEventListener('input',function(e){if(e.target.id==='affairsReply')drafts[selected]=e.target.value;});
+  $('affairsDetail').addEventListener('input',function(e){
+    if(e.target.id!=='affairsReply')return;
+    drafts[selected]=e.target.value;
+    $('replyLength').textContent=e.target.value.length+' / 1000';
+    $('replyError').hidden=true;
+    var marker=$('affairsList').querySelector('.is-selected .inbox-draft');
+    if(marker)marker.hidden=!e.target.value.trim();
+    updateDraftCount(Object.values(drafts).filter(function (v) {return v.trim();}).length);
+  });
   $('affairsReadAll').addEventListener('click',function(){write('notifications/read-all',{},null,'通知已全部标为已读');});
   $('affairsDetail').addEventListener('click',function(e){
     var button=e.target.closest('[data-action]'),item=allItems().find(function(i){return i.key===selected;});if(!button||!item||busy||loading||failures[item.type])return;
     var action=button.dataset.action,r=item.data,message=(drafts[item.key]||'').trim();
+    if (action==='back') { showOnPhone(false); return; }
+    if (action==='quick' && isTeacher() && pendingItem(item)) {
+      appendTemplate(item, Number(button.dataset.index));
+      return;
+    }
+    if (action==='next' && isTeacher()) {
+      var next = shownItems().find(pendingItem);
+      if(next) { say(''); selectInResults(next); }
+      return;
+    }
     if(action==='related'){openRelated(r);return;}
     if(action==='read'){write('notifications/'+r.id+'/read',{},null,'已标为已读');return;}
     if(!isTeacher())return;
-    if(action==='reply'){if(!message){say('请先填写处理说明');$('affairsReply').focus();return;}write('reviews/'+r.id+'/reply',{message:message},item.key,'答复已发送，学生将收到站内通知');return;}
+    if((action==='reply'||action==='reject')&&!message){
+      $('replyError').textContent=action==='reply'?'请先填写处理说明':'驳回时请填写处理说明';
+      $('replyError').hidden=false;
+      $('affairsReply').focus();
+      return;
+    }
+    if(action==='reply'){write('reviews/'+r.id+'/reply',{message:message},item.key,'答复已发送，学生将收到站内通知');return;}
     if(action!=='approve'&&action!=='reject')return;
-    if(action==='reject'&&!message){say('驳回时请填写处理说明');$('affairsReply').focus();return;}
-    if(action==='approve'&&!window.confirm('批准后将'+(fields[r.fieldKey]||'资料')+'由“'+r.beforeLabel+'”改为“'+r.requestedLabel+'”，请确认已核对。'))return;
-    write('profile-requests/'+r.id+'/process',{decision:action==='approve'?'approve':'reject',reply:message},item.key,action==='approve'?'资料已更正，学生将收到通知':'已驳回并发送处理说明');
+    function submitDecision(){
+      write('profile-requests/'+r.id+'/process',{decision:action,reply:message},item.key,action==='approve'?'资料已更正，学生将收到通知':'已驳回并发送处理说明');
+    }
+    if(action==='approve') return window.GKFeedback.confirmCorrection(fields[r.fieldKey]||'资料',r,submitDecision);
+    submitDecision();
+  });
+  // 按开课隔离输入，仅保留到本页关闭。
+  const reviewDrafts = new Map();
+  const reviewText = $('affairsReviewMessage');
+  function countReview(){
+    $('reviewCount').textContent = reviewText.value.length + ' / 1000';
+  }
+  reviewText.addEventListener('input',function(){
+    reviewDrafts.set($('affairsReviewCourse').value,reviewText.value);
+    countReview();
+  });
+  window.addEventListener('beforeunload',function(event){
+    if (Array.from(reviewDrafts.values()).some(text=>text.trim()) || $('affairsCorrectionReason').value.trim()) {
+      event.preventDefault();
+      event.returnValue='';
+    }
   });
   function syncCreate(){
     var student=user&&!isTeacher();$('affairsStudentActions').hidden=!student;
@@ -179,11 +548,17 @@
     document.querySelectorAll('[data-create]').forEach(function(b){b.disabled=busy;});$('affairsCreateClose').disabled=busy;
     var courses=$('affairsReviewCourse'),courseKey=JSON.stringify(eligible.map(function(c){return [c.courseId,c.code,c.name,c.termCode];}));
     if(courses.dataset.options!==courseKey){var chosen=courses.value||course;courses.innerHTML=eligible.map(function(c){return '<option value="'+Number(c.courseId)+'">'+esc(AcademicTerm.offeringName(c))+'</option>';}).join('');if(eligible.some(function(c){return String(c.courseId)===String(chosen);}))courses.value=chosen;courses.dataset.options=courseKey;}
+    const chosenCourse = eligible.find(c=>String(c.courseId)===courses.value);
+    if (reviewText.dataset.course !== courses.value) {
+      reviewText.value = reviewDrafts.get(courses.value) || '';
+      reviewText.dataset.course = courses.value;
+    }
+    countReview();
     var reviewBlocked=loading||busy||!!failures.reviews||!!studentFailures.grades||!eligible.length;
     $('affairsReviewForm').querySelectorAll('input,select,textarea,button').forEach(function(el){el.disabled=reviewBlocked;});
     var reviewPending=sources.reviews.some(function(r){return r.status==='pending'&&String(r.courseId)===courses.value;});
     $('affairsReviewSubmit').disabled=reviewBlocked||reviewPending;$('affairsReviewSubmit').textContent=reviewPending?'该课程已有待处理申请':'提交复核申请';
-    $('affairsReviewHint').textContent=studentFailures.grades?'课程读取失败，请刷新重试':!eligible.length?'已有公布成绩后，可在这里提交复核申请。':'';
+    $('affairsReviewHint').textContent=studentFailures.grades?'课程读取失败，请刷新重试':!eligible.length?'已有公布成绩后，可在这里提交复核申请。':chosenCourse ? '当前正式成绩 · '+(chosenCourse.score ?? '无数值成绩')+(reviewPending?' · 复核处理中':'') : '';
     var correctionBlocked=loading||busy||!options||!!failures.corrections||!!studentFailures.options;
     $('affairsCorrectionForm').querySelectorAll('input,select,textarea,button').forEach(function(el){el.disabled=correctionBlocked;});
     if(!options)return;
@@ -239,7 +614,7 @@
       return row.fieldKey===field&&(requestId===null ? row.status==='pending' : String(row.id)===requestId);
     });
     if(request||requestId!==null){
-      showStudentApplication('corrections',request?.id,true);
+      showApplication('corrections',request?.id,true);
       return;
     }
     if(studentFailures.options||!options?.profile){
@@ -272,7 +647,7 @@
     e.preventDefault();syncCreate();if(!user||isTeacher()||$('affairsReviewSubmit').disabled)return;
     var id=Number($('affairsReviewCourse').value),message=$('affairsReviewMessage').value.trim();
     if(!id||!message){say('请选择课程并填写复核说明');return;}
-    write('reviews',{courseId:id,message:message},null,'申请已提交，请等待任课教师答复',function(){$('affairsReviewMessage').value='';finishCreate('reviews');});
+    write('reviews',{courseId:id,message:message},null,'申请已提交，请等待任课教师答复',function(){reviewDrafts.delete(String(id));reviewText.value='';countReview();finishCreate('reviews');});
   });
   $('affairsCorrectionForm').addEventListener('submit',function(e){
     e.preventDefault();syncCreate();if(!user||isTeacher()||$('affairsCorrectionSubmit').disabled)return;
@@ -282,7 +657,27 @@
   });
   function initialize(){
     loading=true;$('affairsRefresh').disabled=true;
-    return API.get('me').then(function(me){user=me;$('affairsRole').textContent=isTeacher()?'教师端':'学生端';$('affairsSubtitle').textContent=isTeacher()?'集中查看通知、处理成绩复核与资料纠错':'集中查看通知、提交申请与跟进教师处理结果';$('affairsSearch').placeholder=isTeacher()?'搜索学生、课程或申请内容':'搜索课程或申请内容';return load().then(openProfileCorrection);}).catch(function(e){loading=false;say(e.message||'身份确认失败，请刷新重试');render();});
+    return API.get('me').then(function(me) {
+      user=me;
+      initInbox();
+      return load().then(function () {
+        var id = params.get('notice');
+        if (!id || category !== 'notifications') return openProfileCorrection();
+        var item = shownItems().find(row => row.key === 'notifications:' + id);
+        if (item) selectInResults(item);
+        else say('暂时无法查看该通知，请刷新通知列表。');
+      });
+    }).catch(function(e) {
+      loading=false;
+      window.APP.renderNotices(null);
+      say(e.message||'身份确认失败，请刷新重试');
+      render();
+    });
+  }
+  // 看板快捷入口仅接受已有状态，后续筛选沿用事项页自身行为。
+  if (['pending','unread'].includes(params.get('state'))) {
+    $('affairsState').value = params.get('state');
+    params.delete('state');
   }
   initialize();
 })();

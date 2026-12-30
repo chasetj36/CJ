@@ -5,41 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>教师看板 · 绩枢</title>
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
 </head>
 <body data-role="teacher" data-nav="dashboard">
 
 <div class="shell">
-  <div class="main">
-
-    <div class="greet-head">
+  <main class="main">
+    <header class="board-intro">
       <div>
-        <h1 class="greet-title">你好，张老师</h1>
-        <p class="greet-sub">正在读取今日待办…</p>
+        <h1 class="greet-title">你好，老师</h1>
+        <p class="greet-sub" id="boardSummary">正在读取教学任务…</p>
       </div>
-      <div class="greet-right">
-        <select class="input dashboard-filter dashboard-term-filter" id="dashboardTermFilter" aria-label="看板学期" disabled>
+      <div class="board-tools">
+        <select class="input" id="dashboardTermFilter" aria-label="看板学期" disabled>
           <option value="all">全部学期</option>
         </select>
-        <div class="search">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-          <input placeholder="搜索课程或学生">
-        </div>
-        <div class="greet-user">
-          <span class="avatar">张</span>
-          <div class="row-main">
-            <div class="greet-user-name" data-me="name">张伟</div>
-            <div class="greet-user-role" data-me="role-line">教师 · zhangwei</div>
-          </div>
-          <a class="btn btn-ghost btn-sm" href="index.html"
-             title="退出后，已暂存的成绩会保留；页面上还没提交的输入会作废。">退出</a>
-        </div>
+        <a class="board-link" href="courses.html"><span data-icon="book"></span>我的课程</a>
       </div>
+    </header>
+    <div class="card board-message" id="boardStatus" role="status">
+      <span>正在加载看板…</span>
+      <button type="button" class="btn btn-ghost" id="boardRetry" hidden>重新加载</button>
     </div>
 
-    <div class="stats" id="stats"></div>
-
-    <!-- 无课程空态（原型 S11）：整页只有一个引导块，不显示 0 值统计卡与空表格。
-         0 值卡片看着像"有课但都没录"，与"一门课都还没有"是两件事，不能共用一套版式。 -->
     <section class="card dash-empty" id="dashEmpty" hidden>
       <div class="de-ico">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -51,59 +39,99 @@
       </div>
       <h2 class="de-title">您还没有创建课程</h2>
       <p class="de-sub">创建课程后，就能按班加入学生、登记并公布成绩。</p>
-      <a class="btn btn-primary" href="courses.html">创建课程</a>
+      <a class="btn btn-primary" href="courses.html?new=1">创建课程</a>
       <p class="de-note">课程只归创建它的教师管理，其他教师看不到您的数据。</p>
     </section>
 
-<div class="dashboard-layout">
-<div class="dashboard-primary">
-      <section class="card dashboard-courses">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">课程成绩一览</h2>
-            <p class="card-sub">每门课的录入进度、人数统计与各班状态</p>
-          </div>
+    <div id="board" hidden>
+      <section id="stats" class="board-metrics" aria-label="教学与消息概览">
+        <a href="#progressPanel" class="board-metric">
+          <span>教学班</span><span data-icon="folder"></span>
+          <strong id="classCount"></strong>
+        </a>
+        <a href="#entrySummary" class="board-metric metric-blue">
+          <span>已录入</span><span data-icon="layout"></span>
+          <strong id="entryCount"></strong>
+        </a>
+        <a href="affairs.html?state=pending" class="board-metric">
+          <span>待处理申请 · 全部学期</span><span data-icon="book"></span>
+          <strong id="requestCount">—</strong>
+        </a>
+        <a href="affairs.html?tab=notifications&amp;state=unread" class="board-metric">
+          <span>未读通知 · 全部学期</span><span data-icon="bell"></span>
+          <strong id="noticeCount">—</strong>
+        </a>
+      </section>
+      <div class="board-panels">
+        <div class="board-primary">
+          <section class="card" id="progressPanel">
+            <div class="board-heading">
+              <h2>教学班录分进度</h2>
+              <span id="courseMatch" role="status"></span>
+            </div>
+            <div class="board-search">
+              <label><span data-icon="search"></span><input type="search" class="input" id="boardSearch" placeholder="搜索课程或班级" aria-label="搜索课程代码、名称或班级"></label>
+              <select class="input" id="boardState" aria-label="课程处理状态">
+                <option value="all">全部课程</option>
+                <option value="pending">待处理</option>
+                <option value="done">已完成确认</option>
+              </select>
+            </div>
+            <div id="courseRows"></div>
+            <button class="board-link" type="button" id="moreCourses" hidden>显示更多课程</button>
+            <p class="insight-note">按加入课程时的班级分组。统计包含已保存的草稿，未录入不计入不及格。</p>
+          </section>
+          <section class="card" id="entrySummary">
+            <div class="board-heading"><h2>登记状态概览</h2><span id="journeyCount"></span></div>
+            <div id="entryJourney"></div>
+          </section>
         </div>
-
-        <table class="table">
-          <thead>
-            <tr>
-              <th style="width:24%">课程</th>
-              <th style="width:10%;white-space:nowrap">录入进度</th>
-              <th style="width:20%">人数统计</th>
-              <th>各班状态<span class="class-state-column-label">班级 · 状态 · 已录 / 人数</span></th>
-              <!-- 操作列用固定宽度：「查看成绩」比「去录入」宽，按百分比分到的列宽
-                   在窄窗口下装不下它，按钮会溢到单元格外面 -->
-              <th style="width:96px">操作</th>
-            </tr>
-          </thead>
-          <tbody id="courseRows"></tbody>
-        </table>
-
-        <p class="insight-note">按已保存成绩统计，包含未确认成绩；未录入不计入不及格。各班按加入课程时的分组显示。</p>
-<div class="journey-head"><strong>登记状态概览</strong><span id="journeyCount">正在读取…</span></div>
-<div id="entryJourney"><p class="list-hint">正在整理登记状态…</p></div>
-</section>
-<section class="card"><div class="map-heading"><div><h2 class="card-title">班级任务总览</h2><p class="card-sub">按班级查看跨课程待办，优先处理尚未完成的班级</p></div><span id="groupMapCount"></span></div>
-<div class="class-overview-grid" id="groupProgressMap"><p class="list-hint">正在整理班级任务…</p></div><p class="insight-note class-overview-note">按加入课程时的班级归拢；补录项按课程分别计数。各班状态的逐项明细见上方课程表。</p></section>
+        <div class="board-side">
+          <section class="card">
+            <div class="board-heading"><h2>下一步处理</h2><span id="todoCount"></span></div>
+            <div id="pendingList"></div>
+            <a class="board-task" href="affairs.html?state=pending">
+              <span><b>待处理申请 <span id="taskRequests"></span></b><small>成绩复核与资料纠错 · 全部学期</small></span>
+              <span class="board-link">查看 ›</span>
+            </a>
+            <a class="board-task" href="affairs.html?tab=notifications&amp;state=unread">
+              <span><b>未读通知 <span id="taskNotices"></span></b><small>站内通知 · 全部学期</small></span>
+              <span class="board-link">查看 ›</span>
+            </a>
+          </section>
+          <section class="card">
+            <div class="board-heading"><h2>教学关注建议</h2><span>规则辅助</span></div>
+            <div id="attentionList"></div>
+            <p class="insight-note">根据登记状态和低于及格线的人数提示核对。</p>
+          </section>
+        </div>
+      </div>
+      <section class="card">
+        <div class="board-heading"><h2>班级任务总览</h2><span id="groupMapCount"></span></div>
+        <div class="class-overview-grid" id="groupProgressMap"></div>
+        <p class="insight-note">按加入课程时的班级归拢，补录项按课程分别计数。</p>
+      </section>
+      <div class="board-panels">
+        <section class="card">
+          <div class="board-heading"><h2>近期操作</h2><span>全部学期 · 最近 5 组</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="activityRefresh">刷新</button>
+          </div>
+          <ul class="activity-list" id="recentActivity"><li>正在读取操作记录…</li></ul>
+        </section>
+        <section class="card">
+          <div class="board-heading"><h2>成绩复核</h2><a href="affairs.html?tab=reviews&amp;state=pending">处理复核 →</a></div>
+          <p class="insight-note">全部学期 · <span id="reviewInboxCount">正在读取…</span></p>
+          <div id="reviewInbox"></div>
+        </section>
+      </div>
+    </div>
+  </main>
 </div>
-<aside class="dashboard-side">
-<section class="card"><div class="card-head"><div><h2 class="card-title">下一步处理</h2><p class="card-sub">先核对已录齐的班级，再继续补录</p></div></div><div id="pendingList"></div>
-<div class="review-inbox-head"><strong>成绩复核（全部学期） <span id="reviewInboxCount"></span></strong><a href="affairs.html?tab=reviews">处理复核 →</a></div><div id="reviewInbox"><p class="insight-note">正在读取复核待办…</p></div></section>
-<section class="card"><div class="card-head"><h2 class="card-title">教学关注建议</h2><span class="dashboard-subtle-tag">规则辅助</span></div>
-<div id="attentionList"><p class="list-hint">正在整理建议…</p></div><p class="insight-note">根据登记状态和低于课程及格线的人数提示核对，不作学业预测。</p></section>
 
-</aside>
-<section class="card dashboard-activity"><div class="card-head"><div><h2 class="card-title">近期操作</h2><p class="card-sub">全部学期 · 最近 5 组操作</p></div><button type="button" class="btn btn-ghost btn-sm" id="activityRefresh">刷新</button></div>
-<ul class="activity-list" id="recentActivity"><li class="list-hint">正在加载操作记录…</li></ul></section>
-</div>
-  </div>
-</div>
-
-<script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/academic-term.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/dashboard-insights.js"></script>
+<script src="assets/js/dashboard.js"></script>
 </body>
 </html>

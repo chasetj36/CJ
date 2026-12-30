@@ -50,6 +50,7 @@ public class MyDao {
                     + "       t.display_name AS teacher_name, cl.name AS class_name, "
                     + "       DATE_FORMAT(cm.joined_at, '%Y-%m-%d') AS joined_at, "
                     + "       DATE_FORMAT(COALESCE(effective.exam_published_at, gs.confirmed_at), '%Y-%m-%d') AS published_at, "
+                    + "       TIME_FORMAT(COALESCE(effective.exam_published_at, gs.confirmed_at), '%H:%i:%s') AS published_time, "
                     + "       effective.score AS published_score, effective.exam_source, gs.leaderboard_visible, "
                     + "       ranking.participants, ranking.higher_scores, ranking.equal_scores "
                     + "FROM course_member cm "
@@ -135,6 +136,7 @@ public class MyDao {
                     if (publishedAt != null && (published != null || source != null)) {
                         c.setPublished(true);
                         c.setPublishedAt(publishedAt);
+                        c.setPublishedTime(rs.getString("published_time"));
                         c.setExamSource(source);
                         if (published != null) c.setScore(format(published, rs.getInt("display_decimals")));
                         if (source == null) c.setComponents(GradeSheetDao.readComponents(rs));

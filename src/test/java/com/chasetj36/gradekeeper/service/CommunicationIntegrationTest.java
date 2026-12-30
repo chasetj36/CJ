@@ -45,6 +45,9 @@ class CommunicationIntegrationTest {
 
     @Test void submitReplyAndNotificationsStayScoped() throws Exception {
         service.submit(student,form("Please check question 2"));
+        var notice=(Map<?,?>)((List<?>)service.notifications(teacher).get("items")).get(0);
+        assertEquals("reviews",notice.get("targetType"));
+        assertEquals(String.valueOf(reviewId()),notice.get("targetId"));
         var own=service.reviews(student).stream().filter(r->((Number)r.get("courseId")).longValue()==course).findFirst().orElseThrow();
         assertEquals(0,new java.math.BigDecimal("80").compareTo((java.math.BigDecimal)own.get("publishedScore")));
         assertTrue(service.reviews(otherTeacher).isEmpty());

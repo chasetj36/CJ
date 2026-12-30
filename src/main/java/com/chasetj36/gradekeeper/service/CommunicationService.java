@@ -33,6 +33,7 @@ public class CommunicationService {
         return transaction(c -> query(c,
             "SELECT id, course_id AS courseId, course_label AS courseLabel, student_name AS studentName, "
             + "published_score AS publishedScore, message, reply, status, "
+            + "(SELECT term_code FROM course WHERE course.id=grade_review.course_id) AS termCode, "
             + "DATE_FORMAT(created_at,'%Y-%m-%d %H:%i') AS createdAt, "
             + "DATE_FORMAT(replied_at,'%Y-%m-%d %H:%i') AS repliedAt "
             + "FROM grade_review WHERE " + (user.isTeacher() ? "teacher_id" : "student_id")
@@ -60,11 +61,11 @@ public class CommunicationService {
                     form.courseId, user.getAccountId()).isEmpty())
                 throw ApiException.conflict("REVIEW_PENDING", "这门课已有待处理申请，请等待教师答复");
             Map<String, Object> row = eligible.get(0);
-            execute(c, "INSERT INTO grade_review(course_id,student_id,teacher_id,course_label,student_name,published_score,message) "
+            long requestId = insertRequest(c, "INSERT INTO grade_review(course_id,student_id,teacher_id,course_label,student_name,published_score,message) "
                     + "VALUES(?,?,?,?,?,?,?)", form.courseId, user.getAccountId(), row.get("teacherId"),
                     row.get("label"), row.get("studentName"), row.get("score"), message);
             notify(c, ((Number)row.get("teacherId")).longValue(), "收到成绩复核申请",
-                    row.get("studentName") + " 对 " + row.get("label") + " 提交了复核申请", "reviews");
+                    row.get("studentName") + " 对 " + row.get("label") + " 提交了复核申请", "reviews", requestId);
             return Map.of("submitted", true);
         });
     }
@@ -172,6 +173,18 @@ public class CommunicationService {
                 if (inserted != 1 && inserted != Statement.SUCCESS_NO_INFO) {
                     throw new SQLException("成绩公布通知缺少对应的公布记录");
                 }
+            }
+        }
+    }
+
+    // 使用本次插入的主键关联通知，避免同名学生或同一课程的多次申请相互混淆。
+    static long insertRequest(Connection c, String sql, Object... args) throws SQLException {
+        try (PreparedStatement p = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            bind(p, args);
+            p.executeUpdate();
+            try (ResultSet keys = p.getGeneratedKeys()) {
+                if (!keys.next()) throw new SQLException("申请编号读取失败");
+                return keys.getLong(1);
             }
         }
     }

@@ -36,6 +36,8 @@ public class RegistrarServlet extends BaseServlet {
         String[] parts = path == null ? new String[0] : path.split("/");
         if (parts.length == 3 && "exam-records".equals(parts[1])) {
             JsonUtil.write(resp, ApiResult.ok(exams.records(accountId, parseId(parts[2], "成绩单 id"), true)));
+        } else if ("/archive-events".equals(path)) {
+            JsonUtil.write(resp, ApiResult.ok(service.archiveEvents(accountId)));
         } else if ("/courses".equals(path)) {
             JsonUtil.write(resp, ApiResult.ok(service.listCourses(accountId)));
         } else if ("/corrections".equals(req.getPathInfo())) {

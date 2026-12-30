@@ -32,6 +32,12 @@ public class MyCourse {
     /** 最近一次确认的日期，形如 2026-10-29；从未公布为 null */
     private String publishedAt;
 
+    /** 与公布日期配对，用于区分同日多次公布，保留原有日期字段格式。 */
+    private String publishedTime;
+
+    public String getPublishedTime() { return publishedTime; }
+    public void setPublishedTime(String publishedTime) { this.publishedTime = publishedTime; }
+
     /** 已公布的分数，已按课程小数位格式化；未公布为 null */
     private String score;
     private String examSource;

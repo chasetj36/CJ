@@ -1,0 +1,79 @@
+{
+  "events": [
+    [
+      "/grade-keeper/api/session",
+      200
+    ],
+    [
+      "deadline",
+      "2029-06-01 10:30:00"
+    ],
+    [
+      "history",
+      2
+    ],
+    {
+      ".sidebar": [
+        "rgb(255, 255, 255)",
+        "rgb(21, 40, 88)",
+        "0px",
+        "13px",
+        "232px",
+        "0px 14px 20px",
+        "none"
+      ],
+      ".main": [
+        "rgb(21, 40, 88)",
+        "rgba(0, 0, 0, 0)",
+        "0px",
+        "13px",
+        "1134px",
+        "26px 36px",
+        "none"
+      ],
+      ".btn-primary": [
+        "rgb(255, 255, 255)",
+        "rgb(16, 79, 232)",
+        "9px",
+        "14px",
+        "100.172px",
+        "0px 13px",
+        "none"
+      ],
+      "#courseSearch": [
+        "rgb(21, 40, 88)",
+        "rgb(255, 255, 255)",
+        "9px",
+        "14px",
+        "310px",
+        "1px 13px",
+        "none"
+      ],
+      ".course-state": [
+        "rgb(0, 124, 102)",
+        "rgb(236, 246, 244)",
+        "7px",
+        "13px",
+        "61px",
+        "4px 11px",
+        "none"
+      ],
+      ".page-title": null
+    },
+    [
+      "before",
+      "32\t0.00"
+    ],
+    [
+      "after",
+      "32\t0.00",
+      1
+    ],
+    [
+      "double",
+      "32\t76.00",
+      1
+    ]
+  ],
+  "errors": []
+}

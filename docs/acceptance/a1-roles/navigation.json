@@ -1,0 +1,35 @@
+[
+  [
+    "teacher",
+    "rgb(20, 38, 92)",
+    "rgb(16, 79, 232)",
+    "rgb(255, 255, 255)",
+    "\"Microsoft YaHei\", \"PingFang SC\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    true,
+    84,
+    "rgb(234, 241, 255)",
+    2
+  ],
+  [
+    "student",
+    "rgb(20, 38, 92)",
+    "rgb(16, 79, 232)",
+    "rgb(255, 255, 255)",
+    "\"Microsoft YaHei\", \"PingFang SC\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    true,
+    84,
+    "rgba(0, 0, 0, 0)",
+    3
+  ],
+  [
+    "registrar",
+    "rgb(20, 38, 92)",
+    "rgb(16, 79, 232)",
+    "rgb(255, 255, 255)",
+    "\"Microsoft YaHei\", \"PingFang SC\", \"Hiragino Sans GB\", \"Segoe UI\", system-ui, sans-serif",
+    true,
+    84,
+    "rgba(0, 0, 0, 0)",
+    3
+  ]
+]

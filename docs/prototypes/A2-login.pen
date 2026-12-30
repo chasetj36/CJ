@@ -1,0 +1,1406 @@
+{
+  "version": "2.28",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "页面 1",
+      "children": [
+        {
+          "type": "frame",
+          "id": "XLh2v",
+          "x": 0,
+          "y": 0,
+          "name": "A2-01 晨光校园",
+          "width": 1920,
+          "height": 1080,
+          "fill": "#E4F4FF",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "FHemD",
+              "x": 0,
+              "y": 0,
+              "name": "校园原画",
+              "width": 1920,
+              "height": 1080,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-art/1.png",
+                "mode": "cover"
+              },
+              "layout": "none"
+            },
+            {
+              "type": "frame",
+              "id": "DyKwU",
+              "x": 94,
+              "y": 58,
+              "name": "绩枢 · 品牌标识",
+              "width": 52,
+              "height": 52,
+              "fill": "#FFFFFF00",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "path",
+                  "id": "it67n",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#104FE8",
+                  "geometry": "M2 52q0-2 2-1 24 4 43 27 1 1 1 3l0 15q0 2-2 1-17-11-42-13-2 0-2-2z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "BDtT9",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#389CF9",
+                  "geometry": "M52 81q0-2 1-4 20-27 43-33 2-1 2 2l0 36q0 2-2 2-24 2-42 13-2 1-2-1z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "TAchB",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#13CFAD",
+                  "geometry": "M6 47q18-10 38 5 24-36 54-44-28 27-49 66-19-21-43-27z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "AOnOl",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#1285F6",
+                  "geometry": "M31 42q3-5 9-7 7 2 12-2l3 1-12 13z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "ellipse",
+                  "id": "amuq7",
+                  "x": 8.112,
+                  "y": 14.352000000000002,
+                  "width": 6.656000000000001,
+                  "height": 6.656000000000001,
+                  "fill": "#1285F6"
+                },
+                {
+                  "type": "ellipse",
+                  "id": "xedRt",
+                  "x": 19.448,
+                  "y": 6.968000000000001,
+                  "width": 8.943999999999999,
+                  "height": 8.943999999999999,
+                  "fill": "#1285F6"
+                },
+                {
+                  "type": "ellipse",
+                  "id": "FYdOA",
+                  "x": 30.784000000000002,
+                  "y": 0,
+                  "width": 10.4,
+                  "height": 10.4,
+                  "fill": "#104FE8"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "Ew9I7",
+              "x": 160,
+              "y": 60,
+              "name": "绩枢",
+              "fill": "#102F65",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 34,
+              "fontWeight": "bold",
+              "content": "绩枢"
+            },
+            {
+              "type": "text",
+              "id": "aP3gn",
+              "x": 146,
+              "y": 276,
+              "name": "高校成绩管理系统",
+              "fill": "#103363",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 54,
+              "fontWeight": "bold",
+              "content": "高校成绩管理系统"
+            },
+            {
+              "type": "text",
+              "id": "JkQrr",
+              "x": 150,
+              "y": 370,
+              "name": "教师录分 · 学生查分 · 教务审核",
+              "fill": "#254F79",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 25,
+              "fontWeight": "normal",
+              "content": "教师录分 · 学生查分 · 教务审核"
+            },
+            {
+              "type": "frame",
+              "id": "HmTT1",
+              "x": 1264,
+              "y": 248,
+              "name": "登录卡片",
+              "width": 464,
+              "height": 584,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#15366930",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 56
+              },
+              "stroke": "#FFFFFF",
+              "strokeWidth": 1,
+              "fill": "#FFFFFF",
+              "cornerRadius": 22,
+              "layout": "none",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Uzelr",
+                  "x": 44,
+                  "y": 44,
+                  "name": "欢迎登录",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 32,
+                  "fontWeight": "bold",
+                  "content": "欢迎登录"
+                },
+                {
+                  "type": "text",
+                  "id": "ZmgE6",
+                  "x": 45,
+                  "y": 100,
+                  "name": "请使用学校发放的账号与口令",
+                  "fill": "#506886",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "content": "请使用学校发放的账号与口令"
+                },
+                {
+                  "type": "text",
+                  "id": "R3Bf2i",
+                  "x": 44,
+                  "y": 154,
+                  "name": "账号",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "bold",
+                  "content": "账号"
+                },
+                {
+                  "type": "frame",
+                  "id": "C9Wb4",
+                  "x": 44,
+                  "y": 188,
+                  "name": "账号输入框",
+                  "width": 376,
+                  "height": 54,
+                  "stroke": "#CCD8E8",
+                  "strokeWidth": 1,
+                  "fill": "#FAFCFF",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "Eu8Ri",
+                      "x": 16,
+                      "y": 16,
+                      "name": "线性图标",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-12 14v-2q0-5 8-5t8 5v2",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "snnsq",
+                      "x": 50,
+                      "y": 15,
+                      "name": "请输入账号",
+                      "fill": "#778BA6",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "content": "请输入账号"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "KIQGe",
+                  "x": 44,
+                  "y": 262,
+                  "name": "登录口令",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "bold",
+                  "content": "登录口令"
+                },
+                {
+                  "type": "frame",
+                  "id": "qAf6s",
+                  "x": 44,
+                  "y": 296,
+                  "name": "口令输入框",
+                  "width": 376,
+                  "height": 54,
+                  "stroke": "#CCD8E8",
+                  "strokeWidth": 1,
+                  "fill": "#FAFCFF",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "mfcnF",
+                      "x": 16,
+                      "y": 16,
+                      "name": "线性图标",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M7 10v-3a5 5 0 0 1 10 0v3m-11 0h12q2 0 2 2v8q0 2-2 2h-12q-2 0-2-2v-8q0-2 2-2z m6 5v2",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Y065Y3",
+                      "x": 50,
+                      "y": 15,
+                      "name": "请输入登录口令",
+                      "fill": "#778BA6",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "content": "请输入登录口令"
+                    },
+                    {
+                      "type": "path",
+                      "id": "U4D9a",
+                      "x": 337,
+                      "y": 16,
+                      "name": "显示或隐藏口令",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M2 12q10-15 20 0-10 15-20 0z m13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "QOZVd",
+                  "x": 343,
+                  "y": 364,
+                  "name": "忘记口令？",
+                  "fill": "#104FE8",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "content": "忘记口令？"
+                },
+                {
+                  "type": "frame",
+                  "id": "adHYs",
+                  "x": 44,
+                  "y": 412,
+                  "name": "登录按钮",
+                  "width": 376,
+                  "height": 54,
+                  "fill": "#104FE8",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PHedE",
+                      "x": 170,
+                      "y": 14,
+                      "name": "登录",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "content": "登录"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "w6FMem",
+                  "x": 44,
+                  "y": 500,
+                  "name": "分隔线",
+                  "width": 376,
+                  "height": 1,
+                  "fill": "#DFE8F3",
+                  "layout": "none"
+                },
+                {
+                  "type": "text",
+                  "id": "m65CDR",
+                  "x": 44,
+                  "y": 526,
+                  "name": "演示账号",
+                  "fill": "#506886",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "content": "演示账号"
+                },
+                {
+                  "type": "path",
+                  "id": "URMmk",
+                  "x": 398,
+                  "y": 526,
+                  "name": "展开演示账号",
+                  "width": 22,
+                  "height": 22,
+                  "stroke": "#67809F",
+                  "strokeWidth": 1.65,
+                  "geometry": "M6 9l6 6 6-6",
+                  "viewBox": [
+                    0,
+                    0,
+                    24,
+                    24
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ElaNV",
+          "x": 2010,
+          "y": 0,
+          "name": "A2-02 云端学府",
+          "width": 1920,
+          "height": 1080,
+          "fill": "#E4F4FF",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "jXIsh",
+              "x": 0,
+              "y": 0,
+              "name": "校园原画",
+              "width": 1920,
+              "height": 1080,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-art/2.png",
+                "mode": "cover"
+              },
+              "layout": "none"
+            },
+            {
+              "type": "frame",
+              "id": "VQGCt",
+              "x": 94,
+              "y": 58,
+              "name": "绩枢 · 品牌标识",
+              "width": 52,
+              "height": 52,
+              "fill": "#FFFFFF00",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "path",
+                  "id": "pzPMs",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#104FE8",
+                  "geometry": "M2 52q0-2 2-1 24 4 43 27 1 1 1 3l0 15q0 2-2 1-17-11-42-13-2 0-2-2z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "ldsSJ",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#389CF9",
+                  "geometry": "M52 81q0-2 1-4 20-27 43-33 2-1 2 2l0 36q0 2-2 2-24 2-42 13-2 1-2-1z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "mzHxf",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#13CFAD",
+                  "geometry": "M6 47q18-10 38 5 24-36 54-44-28 27-49 66-19-21-43-27z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "B7Qb3",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#1285F6",
+                  "geometry": "M31 42q3-5 9-7 7 2 12-2l3 1-12 13z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "ellipse",
+                  "id": "YuIeB",
+                  "x": 8.112,
+                  "y": 14.352000000000002,
+                  "width": 6.656000000000001,
+                  "height": 6.656000000000001,
+                  "fill": "#1285F6"
+                },
+                {
+                  "type": "ellipse",
+                  "id": "GXZUt",
+                  "x": 19.448,
+                  "y": 6.968000000000001,
+                  "width": 8.943999999999999,
+                  "height": 8.943999999999999,
+                  "fill": "#1285F6"
+                },
+                {
+                  "type": "ellipse",
+                  "id": "K1MJ2",
+                  "x": 30.784000000000002,
+                  "y": 0,
+                  "width": 10.4,
+                  "height": 10.4,
+                  "fill": "#104FE8"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "a2lp9u",
+              "x": 160,
+              "y": 60,
+              "name": "绩枢",
+              "fill": "#102F65",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 34,
+              "fontWeight": "bold",
+              "content": "绩枢"
+            },
+            {
+              "type": "text",
+              "id": "LZZaD",
+              "x": 146,
+              "y": 264,
+              "name": "高校成绩管理系统",
+              "fill": "#103363",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 54,
+              "fontWeight": "bold",
+              "content": "高校成绩管理系统"
+            },
+            {
+              "type": "text",
+              "id": "ddClk",
+              "x": 150,
+              "y": 358,
+              "name": "教师录分 · 学生查分 · 教务审核",
+              "fill": "#254F79",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 25,
+              "fontWeight": "normal",
+              "content": "教师录分 · 学生查分 · 教务审核"
+            },
+            {
+              "type": "frame",
+              "id": "q14WH",
+              "x": 1264,
+              "y": 248,
+              "name": "登录卡片",
+              "width": 464,
+              "height": 584,
+              "effect": [
+                {
+                  "type": "background_blur",
+                  "radius": 24
+                },
+                {
+                  "type": "shadow",
+                  "shadowType": "outer",
+                  "color": "#15366930",
+                  "offset": {
+                    "x": 0,
+                    "y": 18
+                  },
+                  "blur": 56
+                }
+              ],
+              "stroke": "#FFFFFF",
+              "strokeWidth": 1,
+              "fill": "#FFFFFFDC",
+              "cornerRadius": 28,
+              "layout": "none",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "xyphP",
+                  "x": 44,
+                  "y": 44,
+                  "name": "欢迎登录",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 32,
+                  "fontWeight": "bold",
+                  "content": "欢迎登录"
+                },
+                {
+                  "type": "text",
+                  "id": "obzj6",
+                  "x": 45,
+                  "y": 100,
+                  "name": "请使用学校发放的账号与口令",
+                  "fill": "#506886",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "content": "请使用学校发放的账号与口令"
+                },
+                {
+                  "type": "text",
+                  "id": "U0Khy",
+                  "x": 44,
+                  "y": 154,
+                  "name": "账号",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "bold",
+                  "content": "账号"
+                },
+                {
+                  "type": "frame",
+                  "id": "A4Zyl",
+                  "x": 44,
+                  "y": 188,
+                  "name": "账号输入框",
+                  "width": 376,
+                  "height": 54,
+                  "stroke": "#CCD8E8",
+                  "strokeWidth": 1,
+                  "fill": "#FAFCFF",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "QyIcx",
+                      "x": 16,
+                      "y": 16,
+                      "name": "线性图标",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-12 14v-2q0-5 8-5t8 5v2",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "DDzHL",
+                      "x": 50,
+                      "y": 15,
+                      "name": "请输入账号",
+                      "fill": "#778BA6",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "content": "请输入账号"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "LGjhp",
+                  "x": 44,
+                  "y": 262,
+                  "name": "登录口令",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "bold",
+                  "content": "登录口令"
+                },
+                {
+                  "type": "frame",
+                  "id": "bLxeL",
+                  "x": 44,
+                  "y": 296,
+                  "name": "口令输入框",
+                  "width": 376,
+                  "height": 54,
+                  "stroke": "#CCD8E8",
+                  "strokeWidth": 1,
+                  "fill": "#FAFCFF",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "Meddh",
+                      "x": 16,
+                      "y": 16,
+                      "name": "线性图标",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M7 10v-3a5 5 0 0 1 10 0v3m-11 0h12q2 0 2 2v8q0 2-2 2h-12q-2 0-2-2v-8q0-2 2-2z m6 5v2",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "GYfeO",
+                      "x": 50,
+                      "y": 15,
+                      "name": "请输入登录口令",
+                      "fill": "#778BA6",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "content": "请输入登录口令"
+                    },
+                    {
+                      "type": "path",
+                      "id": "hEcF9",
+                      "x": 337,
+                      "y": 16,
+                      "name": "显示或隐藏口令",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M2 12q10-15 20 0-10 15-20 0z m13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "a8zAhc",
+                  "x": 343,
+                  "y": 364,
+                  "name": "忘记口令？",
+                  "fill": "#104FE8",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "content": "忘记口令？"
+                },
+                {
+                  "type": "frame",
+                  "id": "QaA1D",
+                  "x": 44,
+                  "y": 412,
+                  "name": "登录按钮",
+                  "width": 376,
+                  "height": 54,
+                  "fill": "#104FE8",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "bQoOO",
+                      "x": 170,
+                      "y": 14,
+                      "name": "登录",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "content": "登录"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zgBuE",
+                  "x": 44,
+                  "y": 500,
+                  "name": "分隔线",
+                  "width": 376,
+                  "height": 1,
+                  "fill": "#DFE8F3",
+                  "layout": "none"
+                },
+                {
+                  "type": "text",
+                  "id": "zzaU4",
+                  "x": 44,
+                  "y": 526,
+                  "name": "演示账号",
+                  "fill": "#506886",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "content": "演示账号"
+                },
+                {
+                  "type": "path",
+                  "id": "fb4MM",
+                  "x": 398,
+                  "y": 526,
+                  "name": "展开演示账号",
+                  "width": 22,
+                  "height": 22,
+                  "stroke": "#67809F",
+                  "strokeWidth": 1.65,
+                  "geometry": "M6 9l6 6 6-6",
+                  "viewBox": [
+                    0,
+                    0,
+                    24,
+                    24
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "xPtPa",
+          "x": 4020,
+          "y": 0,
+          "name": "A2-03 青春学园",
+          "width": 1920,
+          "height": 1080,
+          "fill": "#E4F4FF",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "SJifR",
+              "x": 0,
+              "y": 0,
+              "name": "校园原画",
+              "width": 1920,
+              "height": 1080,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-art/3.png",
+                "mode": "cover"
+              },
+              "layout": "none"
+            },
+            {
+              "type": "frame",
+              "id": "f0AFE",
+              "x": 94,
+              "y": 58,
+              "name": "绩枢 · 品牌标识",
+              "width": 52,
+              "height": 52,
+              "fill": "#FFFFFF00",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "path",
+                  "id": "B5G1s",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#104FE8",
+                  "geometry": "M2 52q0-2 2-1 24 4 43 27 1 1 1 3l0 15q0 2-2 1-17-11-42-13-2 0-2-2z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "UXGNA",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#389CF9",
+                  "geometry": "M52 81q0-2 1-4 20-27 43-33 2-1 2 2l0 36q0 2-2 2-24 2-42 13-2 1-2-1z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "D68Shy",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#13CFAD",
+                  "geometry": "M6 47q18-10 38 5 24-36 54-44-28 27-49 66-19-21-43-27z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "path",
+                  "id": "xnMHf",
+                  "x": 0,
+                  "y": 0,
+                  "width": 52,
+                  "height": 52,
+                  "fill": "#1285F6",
+                  "geometry": "M31 42q3-5 9-7 7 2 12-2l3 1-12 13z",
+                  "viewBox": [
+                    0,
+                    0,
+                    100,
+                    100
+                  ]
+                },
+                {
+                  "type": "ellipse",
+                  "id": "ymorm",
+                  "x": 8.112,
+                  "y": 14.352000000000002,
+                  "width": 6.656000000000001,
+                  "height": 6.656000000000001,
+                  "fill": "#1285F6"
+                },
+                {
+                  "type": "ellipse",
+                  "id": "vYSpW",
+                  "x": 19.448,
+                  "y": 6.968000000000001,
+                  "width": 8.943999999999999,
+                  "height": 8.943999999999999,
+                  "fill": "#1285F6"
+                },
+                {
+                  "type": "ellipse",
+                  "id": "oNFfP",
+                  "x": 30.784000000000002,
+                  "y": 0,
+                  "width": 10.4,
+                  "height": 10.4,
+                  "fill": "#104FE8"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "oTbzG",
+              "x": 160,
+              "y": 60,
+              "name": "绩枢",
+              "fill": "#102F65",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 34,
+              "fontWeight": "bold",
+              "content": "绩枢"
+            },
+            {
+              "type": "text",
+              "id": "aSsW9",
+              "x": 146,
+              "y": 221,
+              "name": "高校成绩管理系统",
+              "fill": "#103363",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 54,
+              "fontWeight": "bold",
+              "content": "高校成绩管理系统"
+            },
+            {
+              "type": "text",
+              "id": "JA70s",
+              "x": 150,
+              "y": 315,
+              "name": "教师录分 · 学生查分 · 教务审核",
+              "fill": "#254F79",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 25,
+              "fontWeight": "normal",
+              "content": "教师录分 · 学生查分 · 教务审核"
+            },
+            {
+              "type": "frame",
+              "id": "P582B",
+              "x": 1264,
+              "y": 248,
+              "name": "登录卡片",
+              "width": 464,
+              "height": 584,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#15366930",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 56
+              },
+              "stroke": "#FFFFFF",
+              "strokeWidth": 1,
+              "fill": "#FFFFFF",
+              "cornerRadius": 22,
+              "layout": "none",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "aEEDg",
+                  "x": 44,
+                  "y": 44,
+                  "name": "欢迎登录",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 32,
+                  "fontWeight": "bold",
+                  "content": "欢迎登录"
+                },
+                {
+                  "type": "text",
+                  "id": "UgoyK",
+                  "x": 45,
+                  "y": 100,
+                  "name": "请使用学校发放的账号与口令",
+                  "fill": "#506886",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "content": "请使用学校发放的账号与口令"
+                },
+                {
+                  "type": "text",
+                  "id": "o89aA",
+                  "x": 44,
+                  "y": 154,
+                  "name": "账号",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "bold",
+                  "content": "账号"
+                },
+                {
+                  "type": "frame",
+                  "id": "f3AOVG",
+                  "x": 44,
+                  "y": 188,
+                  "name": "账号输入框",
+                  "width": 376,
+                  "height": 54,
+                  "stroke": "#CCD8E8",
+                  "strokeWidth": 1,
+                  "fill": "#FAFCFF",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "W5l9W",
+                      "x": 16,
+                      "y": 16,
+                      "name": "线性图标",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-12 14v-2q0-5 8-5t8 5v2",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "p9t38",
+                      "x": 50,
+                      "y": 15,
+                      "name": "请输入账号",
+                      "fill": "#778BA6",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "content": "请输入账号"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Y5XKM4",
+                  "x": 44,
+                  "y": 262,
+                  "name": "登录口令",
+                  "fill": "#142B50",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 16,
+                  "fontWeight": "bold",
+                  "content": "登录口令"
+                },
+                {
+                  "type": "frame",
+                  "id": "e0D7sN",
+                  "x": 44,
+                  "y": 296,
+                  "name": "口令输入框",
+                  "width": 376,
+                  "height": 54,
+                  "stroke": "#CCD8E8",
+                  "strokeWidth": 1,
+                  "fill": "#FAFCFF",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "H1a8d2",
+                      "x": 16,
+                      "y": 16,
+                      "name": "线性图标",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M7 10v-3a5 5 0 0 1 10 0v3m-11 0h12q2 0 2 2v8q0 2-2 2h-12q-2 0-2-2v-8q0-2 2-2z m6 5v2",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "eicVd",
+                      "x": 50,
+                      "y": 15,
+                      "name": "请输入登录口令",
+                      "fill": "#778BA6",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "content": "请输入登录口令"
+                    },
+                    {
+                      "type": "path",
+                      "id": "zxUGB",
+                      "x": 337,
+                      "y": 16,
+                      "name": "显示或隐藏口令",
+                      "width": 22,
+                      "height": 22,
+                      "stroke": "#67809F",
+                      "strokeWidth": 1.65,
+                      "geometry": "M2 12q10-15 20 0-10 15-20 0z m13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "hWJCE",
+                  "x": 343,
+                  "y": 364,
+                  "name": "忘记口令？",
+                  "fill": "#104FE8",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "content": "忘记口令？"
+                },
+                {
+                  "type": "frame",
+                  "id": "G920Zp",
+                  "x": 44,
+                  "y": 412,
+                  "name": "登录按钮",
+                  "width": 376,
+                  "height": 54,
+                  "fill": "#104FE8",
+                  "cornerRadius": 10,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RV09X",
+                      "x": 170,
+                      "y": 14,
+                      "name": "登录",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Noto Sans SC",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "content": "登录"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n4nGe",
+                  "x": 44,
+                  "y": 500,
+                  "name": "分隔线",
+                  "width": 376,
+                  "height": 1,
+                  "fill": "#DFE8F3",
+                  "layout": "none"
+                },
+                {
+                  "type": "text",
+                  "id": "mQI3l",
+                  "x": 44,
+                  "y": 526,
+                  "name": "演示账号",
+                  "fill": "#506886",
+                  "fontFamily": "Noto Sans SC",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "content": "演示账号"
+                },
+                {
+                  "type": "path",
+                  "id": "upnrM",
+                  "x": 398,
+                  "y": 526,
+                  "name": "展开演示账号",
+                  "width": 22,
+                  "height": 22,
+                  "stroke": "#67809F",
+                  "strokeWidth": 1.65,
+                  "geometry": "M6 9l6 6 6-6",
+                  "viewBox": [
+                    0,
+                    0,
+                    24,
+                    24
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "m0gkvp",
+          "x": 0,
+          "y": 1320,
+          "name": "A2 横向对比",
+          "width": 5904,
+          "height": 1240,
+          "fill": "#EFF4FC",
+          "layout": "none",
+          "children": [
+            {
+              "type": "text",
+              "id": "oaI3H",
+              "x": 36,
+              "y": 34,
+              "fill": "#103363",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 38,
+              "fontWeight": "bold",
+              "content": "A2-01 晨光校园"
+            },
+            {
+              "type": "rectangle",
+              "id": "VLMyv",
+              "x": 36,
+              "y": 114,
+              "width": 1920,
+              "height": 1080,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/XLh2v.png",
+                "mode": "cover"
+              }
+            },
+            {
+              "type": "text",
+              "id": "J5pETP",
+              "x": 1992,
+              "y": 34,
+              "fill": "#103363",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 38,
+              "fontWeight": "bold",
+              "content": "A2-02 云端学府"
+            },
+            {
+              "type": "rectangle",
+              "id": "sVBZS",
+              "x": 1992,
+              "y": 114,
+              "width": 1920,
+              "height": 1080,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/ElaNV.png",
+                "mode": "cover"
+              }
+            },
+            {
+              "type": "text",
+              "id": "r7hHr",
+              "x": 3948,
+              "y": 34,
+              "fill": "#103363",
+              "fontFamily": "Noto Sans SC",
+              "fontSize": 38,
+              "fontWeight": "bold",
+              "content": "A2-03 青春学园"
+            },
+            {
+              "type": "rectangle",
+              "id": "MaqCE",
+              "x": 3948,
+              "y": 114,
+              "width": 1920,
+              "height": 1080,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "A2-preview/xPtPa.png",
+                "mode": "cover"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fileToken": "8efd0283-ecf2-4f35-a939-b114c175251b"
+}

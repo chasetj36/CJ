@@ -28,6 +28,8 @@ public class DashboardInsightsDao {
                 // Separate count from list to avoid presenting the first five as the total backlog.
                 out.put("pendingReviewCount", query(c,
                     "SELECT COUNT(*) AS count FROM grade_review WHERE teacher_id=? AND status='pending'",teacherId).get(0).get("count"));
+                out.put("pendingCorrectionCount", query(c,
+                    "SELECT COUNT(*) AS count FROM profile_request WHERE teacher_id=? AND status='pending'",teacherId).get(0).get("count"));
                 out.put("pendingReviews",query(c,
                     "SELECT id,course_id AS courseId,course_label AS courseLabel,student_name AS studentName,"
                     + "DATE_FORMAT(created_at,'%Y-%m-%d %H:%i') AS createdAt "

@@ -144,3 +144,35 @@ td:nth-child(3) { font-weight: 600; font-variant-numeric: tabular-nums; }
   .class-report-title, .class-report-jump { display: none !important; }
   .class-report-section + .class-report-section { break-before: page; margin-top: 0; }
 }
+
+/* 学生个人成绩报告 */
+.student-report { color: #152858; }
+.student-report td, .student-report dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.student-report thead { display: table-header-group; }
+@media screen {
+  .student-report .report-header { border-top: 4px solid #104fe8; padding-top: 20px; }
+  .student-report .report-identity { background: #f1f5fc; padding: 14px; border-radius: 10px; }
+  .student-report th { background: #edf4ff; color: #152858; }
+  .student-report #printReport { background: #104fe8; border-radius: 9px; }
+}
+@media screen and (max-width: 480px) {
+  .student-report th { text-wrap: balance; }
+  .student-report th:nth-child(1) { width: 30%; }
+  .student-report th:nth-child(2), .student-report th:nth-child(3) { width: 6em; }
+}
+@media print {
+  .student-report .report-actions { display: none; }
+  .student-report tr { break-inside: avoid; }
+  .student-report .report-header { break-after: avoid; }
+}
+
+.class-report td { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.class-report tbody td:last-child { font-weight:600 }
+@media screen {
+  .class-report .report-identity { background:#f1f5fc; border-radius:12px; padding:16px }
+  .class-report tbody tr:nth-child(even) { background:#f7faff }
+}
+@media print {
+  .class-report table { width:100%; table-layout:fixed }
+  .class-report th,.class-report td { padding:5pt 7pt }
+}

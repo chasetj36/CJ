@@ -84,9 +84,9 @@ public class StudentExtensionService {
                 requestedValue=String.valueOf(((Number)rows.get(0).get("id")).longValue());
             }
             if(before.equals(requestedValue)) throw ApiException.badRequest("建议值与当前资料一致");
-            execute(c,"INSERT INTO profile_request(student_id,teacher_id,field_key,before_value,before_label,requested_value,requested_label,reason) "
+            long requestId=CommunicationService.insertRequest(c,"INSERT INTO profile_request(student_id,teacher_id,field_key,before_value,before_label,requested_value,requested_label,reason) "
                 + "VALUES(?,?,?,?,?,?,?,?)",u.getAccountId(),f.teacherId,f.fieldKey,before,beforeLabel,requestedValue,requestedLabel,reason);
-            CommunicationService.notify(c,f.teacherId,"收到资料纠错申请",p.get("name")+" 申请更正"+FIELDS.get(f.fieldKey),"profile");
+            CommunicationService.notify(c,f.teacherId,"收到资料纠错申请",p.get("name")+" 申请更正"+FIELDS.get(f.fieldKey),"profile",requestId);
             return Map.of("submitted",true);
         });
     }

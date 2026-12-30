@@ -1,0 +1,120 @@
+/* 绩枢 A1 · 账号设置。首次改密沿用登录页的独立布局。 */
+#accountLoading { margin: 20vh auto; text-align: center; color: var(--text-2); }
+.acct-wrap, #accountLeave { font-size: 14px; line-height: 1.6; color: var(--text-2); }
+.acct-title h1, .acct-wrap h2, #accountLeave h2 { margin: 0; color: var(--navy); }
+.acct-title h1 { font-size: 28px; }
+.acct-title p { margin: 7px 0 22px; color: var(--text-2); font-size: 14px; }
+.acct-wrap { display: grid; grid-template-columns: minmax(0, 1.92fr) minmax(294px, 1fr); gap: 16px; align-items: start; }
+.acct-wrap .card { padding: 20px; box-shadow: none; min-width: 0; }
+.acct-wrap svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--brand); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.acct-heading, .acct-person, .acct-name, .acct-status, .acct-tip, .acct-actions, .pwd-rules {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.acct-heading { font-size: 21px; }
+.acct-heading span { display: grid; place-items: center; background: var(--brand-soft); border-radius: 12px; width: 40px; height: 40px; }
+.acct-desc { margin: 16px 0 20px; }
+.acct-form .field { margin-bottom: 18px; }
+.acct-form .field label { color: var(--navy); font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.pwd-control { position: relative; }
+.pwd-control .input { height: 50px; width: 100%; border: 1px solid #ccdaef; background: white; padding: 0 48px 0 14px; border-radius: var(--radius-sm); font-size: 14px; }
+.pwd-control .input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px #104fe81a; }
+.acct-form .is-err .input { border-color: #ac233c; }
+.acct-form .field-err, #acctNote { color: #ac233c; font-size: 13px; margin: 7px 0 0; }
+.pwd-control .password-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 48px;
+  height: 100%;
+  border-radius: 9px;
+  background: center / 20px no-repeat url("../eye.svg");
+}
+.pwd-control .password-toggle[aria-pressed="true"]::after {
+  content: ""; display: block; width: 22px; height: 2px; background: #526480; transform: rotate(45deg); margin: auto;
+}
+.pwd-rules { flex-wrap: wrap; gap: 6px 14px; margin-top: 9px; font-size: 13px; }
+.pwd-rules span { display: inline-flex; align-items: center; gap: 6px; }
+.pwd-rules span::before {
+  content: ""; width: 13px; height: 13px; border: 1px solid var(--muted); border-radius: 50%;
+  font: bold 11px/13px sans-serif; text-align: center;
+}
+.pwd-rules .passed { color: #08755e; }
+.pwd-rules .passed::before { content: "✓"; color: white; border-color: #08755e; background: #08755e; }
+.acct-actions { justify-content: space-between; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.acct-submit, .acct-success-action { min-width: 150px; height: 46px; font-size: 15px; font-weight: 600; }
+.acct-side { min-width: 0; overflow-wrap: anywhere; }
+.acct-side .card + .card { margin-top: 16px; }
+.acct-side h2, #accountLeave h2 { font-size: 18px; }
+.acct-person { gap: 16px; margin: 20px 0; }
+.acct-person .avatar { display: grid; place-items: center; width: 60px; height: 60px; flex: none; font-size: 23px; border-radius: 50%; font-weight: 700; }
+.acct-name { flex-wrap: wrap; gap: 4px 12px; margin-bottom: 4px; }
+.acct-name strong { font-size: 20px; color: var(--navy); }
+.acct-name span, .acct-status span { padding: 4px 12px; font-size: 13px; font-weight: 600; color: var(--brand); background: var(--brand-soft); border-radius: 7px; }
+.acct-status, .acct-tip + .acct-tip { border-top: 1px solid var(--line); padding-top: 18px; }
+.acct-status { justify-content: space-between; }
+.acct-status span { color: #08755e; background: #e4f7f1; }
+.acct-tip { align-items: flex-start; color: var(--navy); margin-top: 20px; }
+.acct-tip svg { margin-top: 2px; }
+.acct-tip strong { font-size: 16px; }
+.acct-tip p { margin: 8px 0 0; line-height: 1.8; color: var(--text-2); }
+body:not([data-role="student"]) .student-login-tip { display: none; }
+.acct-side .card:first-child {
+  background: linear-gradient(125deg, #fff 15%, #eef5ff);
+}
+.acct-person .avatar {
+  color: white;
+  background: linear-gradient(135deg, #71aeff, #104fe8);
+  border: 3px solid white;
+  box-shadow: 0 5px 14px #2355a824;
+}
+.acct-person > div { min-width: 0; }
+.ok-box { text-align: center; padding: 64px 0; }
+.ok-ico { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 18px; background: #ddf7ee; border-radius: 50%; }
+.ok-ico svg { width: 36px; height: 36px; stroke: #08755e; }
+.ok-title { font-size: 24px; outline: none; }
+.ok-sub { margin: 8px 0 24px; }
+.done-link { display: block; margin: 18px auto 0; color: var(--brand); font-size: 14px; }
+.done-link:hover { text-decoration: underline; }
+#accountLeave { width: min(400px, 100% - 28px); padding: 22px; border: 0; border-radius: var(--radius); }
+#accountLeave::backdrop { background: rgba(12, 24, 60, .42); }
+#accountLeave form { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.auth-panel .acct-actions { display: block; border: 0; padding: 0; }
+.auth-panel .acct-wrap .acct-card { padding: 0; }
+@media (max-width: 830px) {
+  .acct-wrap { grid-template-columns: minmax(0, 1fr); }
+  .acct-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .acct-side .card + .card { margin-top: 0; }
+}
+@media (max-width: 650px) {
+  .acct-title h1 { font-size: 22px; margin-bottom: 18px; }
+  .acct-title p { display: none; }
+  .acct-wrap .card { padding: 16px; }
+  .acct-heading { font-size: 18px; }
+  .acct-desc { font-size: 13px; margin-bottom: 14px; }
+  .pwd-control .input { height: 46px; font-size: 16px; }
+  .pwd-rules { gap: 6px 10px; font-size: 12px; }
+  .acct-actions { flex-direction: column; align-items: stretch; margin-top: 20px; padding-top: 14px; }
+  .acct-side { grid-template-columns: minmax(0, 1fr); }
+  .ok-box { padding: 30px 0; }
+  #accountLeave { padding: 16px; }
+}
+
+body:not([data-role="registrar"]) .registrar-login-tip { display:none; }
+[data-role="registrar"] .acct-side .card:first-child {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 110' fill='none' stroke='%23e5efff' stroke-width='8'%3E%3Cpath d='M50 7Q30 20 10 21V51Q11 87 50 103Q89 87 90 51V21Q70 20 50 7Z M31 52L45 66L70 39'/%3E%3C/svg%3E") right 14px top 12px / 90px auto no-repeat, linear-gradient(125deg,#fff,#eef5ff);
+}
+
+/* 教师常规设置，首次改密页保持原样 */
+[data-role="teacher"] .acct-wrap:has(.regular-only) .acct-status { border-top:1px solid var(--line); padding-top:16px }
+[data-role="teacher"] .acct-person .avatar { background:var(--brand); box-shadow:none }
+[data-role="teacher"] .acct-side .card { background:var(--card); border:1px solid var(--line) }
+[data-role="teacher"] .acct-form .input:focus { box-shadow:0 0 0 3px #104fe81a }
+
+.teacher-records { display:none }
+[data-role="teacher"] .shell:not([hidden]) .regular-only .teacher-records { display:inline-block; margin-top:14px; color:var(--brand); font-size:14px }
+
+[data-role="registrar"] .acct-side .card { background:var(--card); border:1px solid var(--line) }
+[data-role="registrar"] .acct-person .avatar { background:var(--brand); box-shadow:none }
+[data-role="registrar"] .acct-status { border-top:1px solid var(--line); padding-top:16px }
+[data-role="registrar"] .registrar-login-tip { padding:12px; border-radius:10px; background:var(--bg) }

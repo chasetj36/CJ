@@ -5,66 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的课程 · 绩枢</title>
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/courses.css">
 </head>
 <body data-role="teacher" data-nav="courses">
-
 <div class="shell">
-  <div class="main">
+  <main class="main">
+    <header class="catalog-header">
+      <h1>我的课程</h1>
+      <p id="courseSub"></p>
+    </header>
 
-    <div class="page-head">
-      <div>
-        <h1 class="page-title">我的课程</h1>
-        <p class="page-sub">维护课程基本信息；学生与成绩在课程工作台管理</p>
+    <div class="catalog-tools">
+      <input type="search" id="courseSearch" aria-label="搜索课程代码或名称" placeholder="搜索课程代码或名称">
+      <select id="courseTermFilter" aria-label="按学期筛选"><option value="all">全部学期</option></select>
+      <div class="catalog-switch" role="group" aria-label="课程展示方式">
+        <button type="button" data-view="cards" aria-pressed="true" aria-label="卡片视图" title="卡片视图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>卡片</span>
+        </button>
+        <button type="button" data-view="list" aria-pressed="false" aria-label="列表视图" title="列表视图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></svg><span>列表</span>
+        </button>
+      </div>
+      <div class="catalog-actions">
+        <button type="button" class="btn btn-ghost" id="btnSettings" disabled>录分设置</button>
+        <button type="button" class="btn btn-primary" id="btnNewCourse">＋ 新建课程</button>
       </div>
     </div>
 
-    <section class="card card-fill">
-      <div class="card-head">
-        <div>
-          <h2 class="card-title">课程列表</h2>
-          <p class="card-sub" id="courseSub">正在加载…</p>
-        </div>
-        <div class="card-actions">
-          <div class="search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg>
-            <input id="courseSearch" placeholder="搜索课程代码或名称">
-          </div>
-          <select class="input term-filter" id="courseTermFilter" aria-label="按学期筛选"><option value="all">全部学期</option></select>
-          <button class="btn btn-ghost" id="btnSettings">录分设置</button>
-          <button class="btn btn-primary" id="btnNewCourse">新建课程</button>
-        </div>
-      </div>
-
-      <table class="table">
-        <thead>
-          <tr>
-            <th style="width:34%">课程</th>
-            <th style="width:14%">当前成员数</th>
-            <th style="width:34%">成绩单状态（按加入时的班级）</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="courseRows"></tbody>
-      </table>
-
-      <div class="t-foot">
-        <span id="courseTotal">—</span>
-        <div class="pager">
-          <span class="disabled">上一页</span>
-          <span class="current">1 / 1</span>
-          <span class="disabled">下一页</span>
-        </div>
-      </div>
-
-      <div class="note">
-        删除课程需先移除全部成员（成员数为 0 才可删除）；点「进入课程」打开课程工作台（界面 5），成绩按加入时的班级分组呈现。
-      </div>
-    </section>
-
-  </div>
+    <div id="catalogMessage" role="status">正在加载课程…</div>
+    <table class="catalog" data-mode="cards" aria-label="我的课程" hidden>
+      <thead>
+        <tr>
+          <th scope="col">课程</th>
+          <th scope="col">学期</th>
+          <th scope="col">成员</th>
+          <th scope="col">录入进度</th>
+          <th scope="col">班级与成绩单状态</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody id="courseRows"></tbody>
+    </table>
+    <div class="t-foot catalog-footer">
+      <span id="courseTotal" role="status"></span>
+      <div class="pager" hidden></div>
+    </div>
+  </main>
 </div>
-
-<script src="assets/js/mock.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/academic-term.js"></script>
 <script src="assets/js/app.js"></script>

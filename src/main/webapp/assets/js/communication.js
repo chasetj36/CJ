@@ -15,8 +15,7 @@
   function paintNotifications(data) {
     notifications = data.items || [];
     $('unreadCount').textContent = '未读 ' + data.unread + ' 条';
-    var nav = document.querySelector('.side-nav a[href="communication.html"] span');
-    if (nav) nav.textContent = '通知与成绩复核' + (Number(data.unread) ? ' (' + data.unread + ')' : '');
+    window.APP.renderNotices(data);
     $('notificationList').innerHTML = notifications.length ? notifications.map(function (n) {
       var read = n.isRead === true || Number(n.isRead) === 1;
       return '<article class="message-item' + (read ? '' : ' is-unread') + '"><strong>' + esc(n.title) + '</strong>' +
@@ -61,7 +60,7 @@
     $('communicationRefresh').disabled = true;
     return Promise.all([window.API.get('reviews'), window.API.get('notifications')]).then(function (data) {
       reviews = data[0] || []; paintReviews(); paintNotifications(data[1]); syncReviewAvailability();
-    }).catch(error).then(function () { loading = false; $('communicationRefresh').disabled = false; });
+    }).catch(function(e){ window.APP.renderNotices(null); error(e); }).then(function () { loading = false; $('communicationRefresh').disabled = false; });
   }
   function write(path, body, success) {
     if (busy) return;

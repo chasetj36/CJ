@@ -1,0 +1,93 @@
+.ra-grid {display:grid;grid-template-columns:minmax(285px,29%) minmax(0,1fr);gap:20px;align-items:start}
+.ra-grid small,.ra-grid p {color:var(--text-2);font-size:13px;line-height:1.65}
+.ra-grid em.chip { font-style: normal; padding: 3px 7px; }
+.ra-list #officeTabs {display:block;margin:0;border-bottom:1px solid var(--line)}
+.ra-list #registrarViews {display:flex;justify-content:space-evenly}
+.ra-list #registrarViews button:not([hidden]) {border:0;border-bottom:3px solid transparent;background:none;color:var(--text-2);height:58px;border-radius:0}
+.ra-list #registrarViews button[aria-pressed=true] {border-color:var(--brand);color:var(--brand)}
+.ra-tools {padding:15px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.ra-tools .input {width:100%;background:var(--bg)}
+.ra-items {max-height:60vh;overflow:auto;padding:0 12px}
+.ra-items button {display:grid;gap:12px;padding:14px;width:100%;color:inherit;background:white;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;text-align:left;overflow-wrap:anywhere;font-size:14px}
+.ra-items button[aria-pressed=true] {background:#f2f6ff;border-color:var(--brand);box-shadow:inset 3px 0 var(--brand)}
+.ra-items b,.ra-grid h3,.ra-items small {display:flex;gap:8px;align-items:center}
+.ra-items small,.ra-grid h3 {justify-content:space-between;flex-wrap:wrap}
+.ra-items .subject-icon {width:34px;height:34px}
+.ra-items svg {stroke:currentColor;stroke-width:1.6;fill:none}
+.ra-note {margin:16px}
+.ra-detail {overflow-wrap:anywhere}
+.ra-detail>header,.ra-detail>section,.ra-detail>footer {padding:24px}
+.ra-detail h2,.ra-detail h3 {margin:0 0 12px;font-size:18px}
+.ra-detail h2 {font-size:22px}
+.ra-detail small {font-weight:400}
+.ra-reason {background:var(--bg);padding:14px;margin-top:14px;white-space:pre-wrap;line-height:1.7;border-radius:10px}
+.ra-detail>section {border-block:1px solid var(--line)}
+.ra-detail table {width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.ra-detail th,.ra-detail td {padding:14px 9px;text-align:left;border-bottom:1px solid var(--line);line-height:1.7}
+.ra-detail th {font-size:13px;font-weight:500;background:var(--bg)}
+.ra-detail td small {display:block}
+.ra-detail .ra-down,.ra-detail h2 em {color:#995006;background:#fff1dc}
+.ra-detail .ra-up {color:#0754cd;background:#e3efff}
+.ra-detail textarea {width:100%;min-height:94px;resize:vertical;padding:12px}
+.ra-detail [role=alert] {color:#b22c38}
+.ra-detail footer>div:not(.ra-reason) {display:flex;justify-content:flex-end;gap:12px}
+.ra-reject {color:#b22c38;border:1px solid #f3c2c8}
+.ra-back {display:none}
+@media(max-width:1050px){
+ .ra-detail>header,.ra-detail>section,.ra-detail>footer {padding:16px}
+ .ra-grid {gap:12px}
+ .ra-detail th,.ra-detail td {padding:10px 4px}
+}
+@media(max-width:850px){
+ .ra-grid {display:block}
+ .ra-back {display:block;margin:16px 16px 0;color:var(--brand)}
+ .ra-grid:not(.ra-reading) .ra-detail,.ra-reading .ra-list {display:none}
+ .ra-items {max-height:none}
+}
+@media(max-width:570px){
+ .ra-detail thead {display:none}
+ .ra-detail table,.ra-detail tbody {display:block}
+ .ra-detail tr {display:grid;grid-template-columns:1fr 1fr 1fr .8fr;border-bottom:1px solid var(--line);align-items:center}
+ .ra-detail td {border:none;font-size:12px;min-width:0}
+ .ra-detail td:first-child {grid-column:1/-1;background:var(--bg)}
+ .ra-detail td:first-child:empty {display:none}
+ .ra-detail td small {display:inline;margin-left:8px}
+ .ra-detail td:nth-child(3):before,.ra-detail td:nth-child(4):before {display:block;color:var(--muted);content:'原公布'}
+ .ra-detail td:nth-child(4):before {content:'申请值'}
+ .ra-detail em {padding:3px}
+ .ra-detail footer .btn {padding-inline:12px}
+}
+
+.ra-count,.ra-pages { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap }
+.ra-count button,.ra-pages button { color:var(--brand); font-size:13px; min-height:32px }
+.ra-pages { padding:6px 16px; font-size:13px }
+.ra-pages button:disabled { color:var(--muted) }
+.ra-items button { gap:7px }
+.ra-items button>span:first-of-type { color:var(--text-2); font-size:13px }
+.ra-reason { overflow-wrap:anywhere; line-height:1.65; margin-top:10px; padding:12px }
+.ra-detail td { font-variant-numeric:tabular-nums }
+.ra-detail tbody tr:first-child td:nth-child(4) { color:var(--brand); font-size:16px }
+.ra-detail textarea { background:#f6f9ff; min-height:80px }
+.ra-detail textarea:focus { background:white }
+.ra-detail .ra-reject { background:white }
+@media(min-width:851px){
+  .ra-detail>header,.ra-detail>section,.ra-detail>footer { padding:16px 20px }
+  .ra-detail h2,.ra-detail h3 { margin-bottom:6px }
+  .ra-detail p { margin:6px 0 }
+  .ra-detail th,.ra-detail td { padding:9px 8px }
+  .ra-table { max-height:39dvh; overflow:auto }
+  .ra-table th { position:sticky; top:0; z-index:1 }
+  .ra-items { max-height:50dvh }
+}
+@media(max-width:570px){
+  .ra-detail tr { grid-template-columns:1fr 1fr 1fr .85fr }
+  .ra-detail td:nth-child(5):before { content:'变化'; display:block; color:var(--muted) }
+  .ra-detail footer>div { flex-wrap:wrap }
+}
+
+.ra-scroll-hint { display:block; padding-top:6px; color:var(--brand) }
+.ra-table:focus-visible { outline:2px solid var(--brand); outline-offset:2px }
+.ra-table em { font-style:normal; font-weight:600 }
+.ra-detail h2 .chip-done { color:var(--green-fg); background:#e2f7ef }
+.ra-detail h2 .chip-danger { color:var(--red); background:var(--red-bg) }
+@media(min-width:851px){.ra-table { max-height:max(350px,42dvh) }}

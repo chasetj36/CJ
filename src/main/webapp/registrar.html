@@ -5,22 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>教务工作台 · 绩枢</title>
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/registrar.css">
+<link rel="stylesheet" href="assets/css/registrar-approval.css">
+<link rel="stylesheet" href="assets/css/registrar-exams.css">
 </head>
 <body data-role="registrar" data-nav="registrar">
 <div class="shell">
   <div class="main">
-    <header class="page-head">
-      <div><h1 class="page-title">教务工作台</h1><p class="page-sub">查看管理范围内的成绩提交进度和更正申请</p></div>
+    <header class="office-heading">
+      <div><h1 id="officeTitle">教务工作台</h1><p><span data-me="name"></span>　·　教务　·　<time id="officeDate"></time></p></div>
+      <select class="input" id="registrarTerm" aria-label="学期"><option value="all">全部学期</option></select>
       <button type="button" class="btn btn-ghost" id="registrarRefresh">刷新</button>
     </header>
-    <section class="card">
-      <div class="card-head">
+    <section id="officePanel">
+      <div class="card-head" id="officeTabs" hidden>
         <div class="card-actions" id="registrarViews" aria-label="教务事项">
           <button type="button" class="btn btn-primary btn-sm" data-view="courses" aria-pressed="true">课程进度</button>
           <button type="button" class="btn btn-ghost btn-sm" data-view="corrections" aria-pressed="false">待审批更正</button>
           <button type="button" class="btn btn-ghost btn-sm" data-view="history" aria-pressed="false">审批历史</button>
         </div>
-        <select class="input" id="registrarTerm" aria-label="学期"><option value="all">全部学期</option></select>
+
       </div>
       <p role="status" class="save-status" id="registrarStatus"></p>
       <div id="registrarContent"></div>
@@ -41,6 +45,10 @@
 <script src="assets/js/academic-term.js"></script>
 <script src="assets/js/grade-exams.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/registrar-home.js"></script>
+<script src="assets/js/registrar-approval.js"></script>
+<script src="assets/js/registrar-exams.js"></script>
+<script src="assets/js/registrar-archive.js"></script>
 <script src="assets/js/registrar.js"></script>
 </body>
 </html>

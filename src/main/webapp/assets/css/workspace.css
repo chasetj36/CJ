@@ -1,0 +1,313 @@
+/* 绩枢 A1 · 教师课程工作台 */
+.workspace-header, .workspace-title, .workspace-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px 14px;
+  flex-wrap: wrap;
+}
+.workspace-header { justify-content: space-between; align-items: flex-start; margin-bottom: 21px; }
+.workspace-title { min-width: 0; max-width: 100%; }
+.workspace-title h1 { align-self: flex-start; font-size: 28px; color: var(--navy); margin: 0; overflow-wrap: anywhere; }
+.workspace-course-switch { padding: 6px 0; color: var(--brand); }
+.workspace-meta { flex-basis: 100%; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+#courseTerm::before { content: '/'; margin-right: 14px; }
+#courseEntryState { color: var(--amber-fg); }
+.workspace-header .btn, .workspace-detail .btn { border-radius: 9px; }
+.workspace-header .btn { height: 36px; }
+.workspace-grade-pane .grade-table .input { scroll-margin-block: 54px 96px; }
+.workspace-grade-pane .grade-table th { position: sticky; top: 0; z-index: 1; }
+.workspace-grade-pane .table-scroll { max-height: max(280px, 52dvh); }
+.workspace-grade-pane.is-editable tr[data-entry-state="entered"] .workspace-row-status { color: var(--brand); }
+.workspace-grade-pane:not(.is-editable) tr[data-entry-state="entered"] .workspace-row-status { color: var(--green-fg); }
+.workspace-header a { color: var(--text-2); }
+#wsBody.workspace-layout {
+  grid-template-columns: 224px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  flex: none;
+}
+#wsBody > .card { min-height: 0; box-shadow: none; }
+#wsBody .workspace-classes { padding: 20px 14px; }
+#wsBody .workspace-detail { padding: 20px 22px; }
+.workspace-classes .card-head { justify-content: space-between; margin: 0 5px 16px; }
+.workspace-classes .card-title { font-size: 16px; }
+.workspace-class-list { gap: 12px; margin: 0; }
+.workspace-class-list .group-tab {
+  min-height: 96px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 12px 10px;
+  gap: 5px;
+  color: var(--navy);
+  font-size: 14px;
+  border-radius: 10px;
+}
+.workspace-class-list .group-tab.is-active { background: #eef4ff; border-color: var(--brand); color: var(--navy); }
+.workspace-class-list .gt-status { grid-column: 2; grid-row: 1; }
+.workspace-class-list .workspace-class-progress, .workspace-class-list progress { grid-column: 1 / -1; }
+.workspace-class-list .workspace-class-progress { font-size: 13px; }
+.workspace-class-list progress {
+  display: block;
+  appearance: none;
+  border: 0;
+  height: 7px;
+  border-radius: 7px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 0;
+}
+.workspace-class-list progress::-webkit-progress-bar { background: var(--line); }
+.workspace-class-list progress::-webkit-progress-value { background: var(--brand); border-radius: 7px; }
+.workspace-class-list progress::-moz-progress-bar { background: var(--brand); border-radius: 7px; }
+#wsBody .chip { font-size: 12px; padding: 4px 8px; border-radius: 9px; font-weight: 500; white-space: nowrap; }
+#wsBody .chip-done { background: #e0f6ef; color: #007561; }
+.workspace-keys { font-size: 13px; color: var(--text-2); margin: 15px 4px 0; }
+.workspace-keys p { margin: 5px 0; }
+.workspace-keys p:first-child { margin-bottom: 14px; }
+.workspace-keys kbd { font: inherit; }
+#wsBody:has(#workspaceMembers:not([hidden])) .workspace-keys { display: none; }
+#sheetTitle { font-size: 22px; color: var(--navy); }
+#sheetBadge .chip { padding: 6px 12px; font-size: 14px; }
+#sheetStatus { margin-left: auto; justify-content: flex-end; gap: 8px; }
+#sheetStatus .btn { min-height: 36px; font-size: 13px; }
+.workspace-records summary { cursor: pointer; }
+.workspace-record-options { top: 100%; box-shadow: 0 8px 24px #152d611c; }
+.workspace-record-options .btn { justify-content: start; border-color: transparent; }
+.workspace-views { margin: 6px 0 13px; gap: 24px; }
+.workspace-view { font-size: 14px; padding: 11px 2px 13px; border-bottom-width: 3px; }
+.workspace-grade-pane .grade-toolbar { gap: 10px; margin: 0 0 10px; }
+.workspace-grade-pane .grade-toolbar .search {
+  flex: 0 1 196px;
+  padding: 0 10px;
+  min-width: 0;
+  height: 37px;
+  border-radius: 9px;
+  background: white;
+  border-color: #d1ddf3;
+}
+.workspace-grade-pane .search:focus-within { border-color: var(--brand); }
+.workspace-grade-pane .search input { font-size: 14px; min-width: 0; }
+.workspace-grade-pane .grade-toolbar :is(.input,.btn) { height: 38px; font-size: 14px; padding-inline: 12px; }
+#workspaceGradeFilter { width: 123px; }
+.workspace-grade-tools { display: flex; gap: 10px; margin-left: auto; }
+.workspace-rule { margin: 0 0 12px; font-size: 13px; color: var(--text-2); line-height: 1.6; }
+.workspace-grade-pane .grade-table { min-width: 0; color: var(--navy); }
+.workspace-grade-pane .grade-table th {
+  padding: 8px 14px;
+  height: 44px;
+  font-size: 14px;
+  color: var(--text-2);
+  background: var(--bg);
+  font-weight: 600;
+}
+.workspace-grade-pane .grade-table th:first-child { border-radius: 8px 0 0 0; width: 30%; }
+.workspace-grade-pane .grade-table th:nth-child(2) { width: 19%; }
+.workspace-grade-pane .grade-table th:nth-child(3) { width: 33%; }
+.workspace-grade-pane .grade-table th:last-child { border-radius: 0 8px 0 0; }
+.workspace-grade-pane .grade-table td {
+  height: 53px;
+  padding: 7px 14px;
+  font: 14px var(--font);
+  border-bottom: 1px solid var(--line);
+}
+.workspace-grade-pane .grade-table .input {
+  max-width: 96px;
+  min-width: 0;
+  height: 37px;
+  font-size: 15px;
+  color: var(--navy);
+  padding-inline: 10px;
+  border-radius: 9px;
+  scroll-margin-block: 80px 110px;
+}
+.workspace-grade-pane .grade-table .cell-sub { white-space: normal; overflow-wrap: anywhere; }
+.workspace-grade-pane .grade-table .input::placeholder { color: var(--muted); }
+.workspace-grade-pane .grade-table tr[data-entry-state="missing"] td { background: transparent; }
+.workspace-grade-pane.is-editable .grade-table tr[data-entry-state="missing"] .input:not(:focus) { border-color: #e8ba6b; }
+#wsBody .workspace-grade-pane .t-foot { margin: 0; padding: 12px 0; }
+.workspace-save-bar { padding: 14px 0 5px; border: 0; background: white; box-shadow: 0 -4px 6px -6px #14265c44; }
+.workspace-save-feedback { color: var(--text-2); }
+.workspace-save-actions .btn { min-height: 40px; }
+.workspace-save-actions .btn:disabled { background: #edf1f8; color: #697d9e; border-color: transparent; opacity: 1; }
+.workspace-missing-link { font-size: 14px; font-weight: 600; padding-block: 9px; text-decoration: none; }
+.workspace-missing-link:hover { text-decoration: underline; }
+.workspace-member-pane .card-head { flex-wrap: wrap; gap: 12px; }
+.workspace-member-pane .member-row { font-size: 14px; min-height: 50px; padding-inline: 12px; gap: 18px; }
+.workspace-member-pane .member-row .m-no { width: 26%; overflow-wrap: anywhere; }
+.workspace-member-pane .member-row .m-name { min-width: 0; overflow-wrap: anywhere; }
+.workspace-member-pane .member-row > :last-child { flex: none; }
+.workspace-member-pane .member-row:hover { background: #f6f9ff; }
+@media (max-width: 960px) {
+  #wsBody.workspace-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #wsBody .workspace-classes { padding: 5px; }
+  .workspace-classes .card-head, .workspace-keys { display: none; }
+  .workspace-classes .workspace-class-list:not(.use-picker) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .workspace-class-list .group-tab {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 78px;
+    padding: 7px 9px;
+    justify-items: center;
+    text-align: center;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .workspace-class-list .gt-status { grid-area: auto; }
+  .workspace-class-list .workspace-class-progress { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #wsBody .workspace-class-picker { margin: 0; }
+  .workspace-header { gap: 12px; }
+}
+@media (max-width: 760px) {
+  .workspace-header { margin-bottom: 18px; }
+  .workspace-title h1 { font-size: 22px; }
+  .workspace-title { width: 100%; }
+  .workspace-course-switch { margin-left: auto; }
+  .workspace-meta { font-size: 13px; gap: 6px 11px; }
+  .workspace-header .course-report-actions { gap: 7px; }
+  .workspace-header .btn { padding-inline: 9px; font-size: 13px; }
+  .workspace-header a { font-size: 12px; }
+  #wsBody .workspace-detail { padding: 12px; }
+  .workspace-sheet-heading { gap: 7px; }
+  #sheetTitle { font-size: 18px; }
+  #sheetBadge .chip { font-size: 12px; padding: 5px 8px; }
+  #sheetStatus .btn { font-size: 12px; padding-inline: 9px; }
+  .workspace-views { margin-top: 4px; }
+  .workspace-view { padding-block: 10px; }
+  .workspace-grade-pane .grade-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .workspace-grade-pane .grade-toolbar .search { width: 100%; }
+  .workspace-grade-pane .search svg { display: none; }
+  #workspaceGradeFilter { width: 116px; }
+  .workspace-grade-tools { grid-column: 1 / -1; margin: 0; gap: 8px; }
+  .workspace-grade-pane .grade-table :is(th,td) { padding-inline: 4px; font-size: 12px; }
+  .workspace-grade-pane .grade-table th { height: 36px; }
+  .workspace-grade-pane .grade-table td { height: 45px; }
+  .workspace-grade-pane .grade-table .input { font-size: 14px; height: 32px; max-width: 70px; padding-inline: 6px; }
+  .workspace-grade-pane .grade-table .grade-sort { gap: 1px; }
+  .workspace-grade-pane .grade-table th:nth-child(1) { width: 33% !important; }
+  .workspace-grade-pane .grade-table th:nth-child(2) { width: 19% !important; }
+  .workspace-grade-pane .grade-table th:nth-child(3) { width: 29%; }
+  .workspace-grade-pane .grade-table th:last-child { width: 19%; }
+  .workspace-save-bar { position: sticky; padding: 9px 0 7px; gap: 5px; }
+  .workspace-save-actions { gap: 6px; margin-left: auto; }
+  .workspace-save-actions .btn { padding-inline: 9px; min-height: 36px; }
+  .workspace-save-actions :is(.btn,button), .workspace-save-feedback .save-status { font-size: 13px; }
+  .workspace-member-pane .member-row { padding-inline: 4px; gap: 8px; }
+  .workspace-member-pane .member-row .m-no { flex-basis: 34%; }
+  .workspace-grade-pane .pager { gap: 6px; justify-content: center; }
+  .workspace-grade-pane .pager .btn { padding-inline: 6px; }
+}
+@media (max-width: 380px) {
+  .workspace-header .btn { padding-inline: 6px; font-size: 12px; }
+  .workspace-header .course-report-actions { gap: 5px; }
+  .workspace-save-actions .btn { padding-inline: 6px; }
+  .workspace-class-list .group-tab { padding-inline: 4px; font-size: 12px; }
+  .workspace-grade-pane .grade-table :is(th,td) { font-size: 11.5px; }
+}
+
+/* A3 录分和教学班成员共用同一工作区。 */
+.workspace-header #openClassReport { background:var(--brand); color:white }
+#wsBody .group-tab.is-active { background:#eaf1ff; border-color:transparent; box-shadow:inset 3px 0 var(--brand) }
+.workspace-class-name, .change-summary, .workspace-rule { overflow-wrap:anywhere }
+.workspace-grade-pane .grade-table tr:focus-within td { background:#edf4ff }
+.workspace-grade-pane .grade-table .input { text-align:right; font-variant-numeric:tabular-nums }
+.workspace-grade-pane .grade-table .input:focus { border-color:var(--brand); background:white; box-shadow:0 0 0 3px #104fe820 }
+.workspace-grade-pane .grade-table .input[aria-invalid=true] { border-color:var(--red) }
+.workspace-grade-pane .grade-table th { background:#f1f5fc }
+.workspace-save-bar { background:white }
+.roster-search, .roster-columns, .change-summary header, .change-summary > div {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.roster-search { margin:10px 0; color:var(--text-2); font-size:14px }
+#memberQuery { width:min(70%,300px); height:42px }
+#memberPages { justify-content:flex-end; padding-top:8px }
+.roster-columns, #memberList .member-row {
+  display:grid; grid-template-columns:minmax(0, 30%) minmax(0, 1fr) auto;
+  gap:8px; padding:9px 12px; font-size:14px; color:var(--navy);
+}
+.roster-columns { background:var(--bg); border-radius:8px; color:var(--text-2) }
+#memberList .m-no { width:auto; font-variant-numeric:tabular-nums }
+#memberList .member-row:hover { background:#f5f8ff }
+#memberList .link-danger { padding:5px 0 }
+#memberList { max-height:52dvh; overflow:auto }
+.change-list { max-height:36dvh; overflow:auto; margin:14px 0 }
+.change-summary { padding:14px; border-radius:12px; background:var(--bg); color:var(--text-2); font-size:13px }
+.change-summary + .change-summary { margin-top:8px }
+.change-summary header { flex-wrap:wrap; margin-bottom:12px }
+.change-summary header b { color:var(--brand); margin-left:auto }
+.change-summary section { flex:1; min-width:0 }
+.change-summary section strong { display:block; font-size:22px; margin:4px 0; color:var(--navy) }
+.change-summary section:last-child strong { color:var(--brand) }
+.change-summary > div { align-items:flex-start }
+.change-summary > div > span { align-self:center; font-size:20px }
+#correctionNote, #publicationNote { width:100%; margin-top:6px; min-height:76px; resize:vertical }
+:is(#gradeAnalysisDialog,#gradeTrialDialog,#gradeImportDialog,#sheetPublicationsDialog) .table th {
+  position:sticky; top:0; background:var(--bg); z-index:1;
+}
+@media(min-width:961px) and (min-height:680px){
+  body[data-nav="workspace"] .main:has(#wsBody:not([hidden])) { height:calc(100dvh - var(--bar-height)); padding-block:14px }
+  .workspace-header { margin-bottom:12px; flex:none; align-items:center }
+  .workspace-title { row-gap:2px }
+  .workspace-title h1 { font-size:23px }
+  #wsBody.workspace-layout { flex:1; min-height:460px; align-items:stretch; grid-template-rows:minmax(0,1fr) }
+  #wsBody .workspace-classes { overflow:auto; padding:15px 12px }
+  #wsBody .workspace-detail { display:flex; flex-direction:column; padding:12px 18px }
+  #wsBody :is(.workspace-grade-pane,.workspace-member-pane):not([hidden]) {
+    display:flex; flex-direction:column; flex:1; min-height:0;
+  }
+  #wsBody :is(#workspaceGrades,#workspaceMembers) > :not(.table-scroll,#memberList) { flex-shrink:0 }
+  #wsBody #workspaceGrades > .table-scroll,#wsBody #memberList { min-height:130px; max-height:none; flex:1; overflow:auto }
+  #sheetTitle { font-size:19px }
+  .workspace-views { margin:0 0 8px }
+  .workspace-view { padding-block:7px }
+  .workspace-rule, .workspace-grade-pane .grade-toolbar { margin-bottom:6px }
+  .workspace-grade-pane .grade-table td { padding-block:2px; height:42px }
+  .workspace-grade-pane .grade-table th { height:36px; padding-block:5px }
+  #wsBody .workspace-grade-pane .t-foot { padding:5px 0 }
+  .workspace-save-bar { padding:7px 0 0; position:static }
+  #wsBody:has(#workspaceConflictInputs:not([hidden])) { overflow:auto; grid-template-rows:auto }
+}
+@media(max-width:760px){
+  #workspaceGrades .grade-table { min-width:360px }
+  #workspaceGrades .grade-table td { padding-inline:7px }
+  #workspaceGrades .table-scroll { overflow:auto }
+  .roster-columns,#memberList .member-row { grid-template-columns:40% 1fr auto; padding-inline:4px; font-size:13px }
+  .change-summary { padding:10px }
+}
+
+#gradeImportStatus { line-height:1.65; overflow-wrap:anywhere; color:var(--navy) }
+#gradeImportErrors:not([hidden]) { background:var(--red-bg); padding:10px 26px; border-radius:8px }
+dialog:has(#examTitle) :is(select,textarea) { max-width:100% }
+dialog:has(#examTitle) li { padding-block:6px; overflow-wrap:anywhere }
+@media(max-width:760px){
+  .workspace-header { margin-bottom:10px; row-gap:6px }
+  .workspace-views { margin-bottom:6px }
+  .workspace-grade-tools { justify-content:flex-end }
+  .workspace-grade-pane .grade-table .input { scroll-margin-block:48px 88px }
+  #workspaceGrades .grade-table th:nth-child(1) { width:27% !important }
+  #workspaceGrades .grade-table td { padding-inline:4px }
+}
+@media(max-width:380px){
+  #wsBody .workspace-class-picker:not([hidden]) { display:block }
+  #wsBody .workspace-class-list.use-picker { display:none }
+  .workspace-class-picker select { width:100%; height:42px }
+}
+
+.workspace-title { flex:1 1 380px }
+#courseName { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+@media(max-width:760px){
+  .workspace-title { flex-basis:100% }
+  #courseName { max-width:calc(100% - 88px); font-size:19px }
+  .workspace-class-picker { max-width:100% }
+}
+@media(max-height:630px) and (max-width:760px){
+  .workspace-save-bar { position:static }
+  #workspaceGrades .table-scroll { max-height:60dvh }
+}

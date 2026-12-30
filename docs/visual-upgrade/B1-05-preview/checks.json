@@ -1,0 +1,5532 @@
+{
+  "rows": [
+    {
+      "name": "student",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "student",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "student",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "student",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "student",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "student",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "student",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "student",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "student",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "student",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 42",
+        "btn btn-primary 42",
+        "btn btn-ghost 38"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请，1 条未读通知",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程与成绩"
+      ],
+      "crumb": "我的课程与成绩",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "affairs",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 42",
+        "btn btn-primary btn-sm affairs-create-trigger 42",
+        "input 42",
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "affairs",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 42",
+        "btn btn-primary btn-sm affairs-create-trigger 42",
+        "input 42",
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "affairs",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 42",
+        "btn btn-primary btn-sm affairs-create-trigger 42",
+        "input 42",
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "affairs",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 42",
+        "btn btn-primary btn-sm affairs-create-trigger 42",
+        "input 42",
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "affairs",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 42",
+        "btn btn-primary btn-sm affairs-create-trigger 42",
+        "input 42",
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "affairs",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 40",
+        "btn btn-primary btn-sm affairs-create-trigger 40",
+        "input 42",
+        "btn btn-ghost btn-sm 40",
+        "btn btn-ghost 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "affairs",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 40",
+        "btn btn-primary btn-sm affairs-create-trigger 40",
+        "input 42",
+        "btn btn-ghost btn-sm 40",
+        "btn btn-ghost 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "affairs",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 40",
+        "btn btn-primary btn-sm affairs-create-trigger 40",
+        "input 42",
+        "btn btn-ghost btn-sm 40",
+        "btn btn-ghost 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "affairs",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 42",
+        "btn btn-primary btn-sm affairs-create-trigger 42",
+        "input 42",
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "affairs",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm affairs-create-trigger 42",
+        "btn btn-primary btn-sm affairs-create-trigger 42",
+        "input 42",
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "profile",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "profile",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "profile",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "profile",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "profile",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "profile",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "profile",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "profile",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "profile",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "profile",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-sm 32"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "个人信息"
+      ],
+      "crumb": "个人信息",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "studentAccount",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "我的课程与成绩",
+        "通知与申请",
+        "个人信息",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "学生端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacher",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacher",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacher",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacher",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacher",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacher",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacher",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacher",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacher",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacher",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 40",
+        "btn btn-ghost btn-sm 32"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请，1 条未读通知",
+        "账号设置"
+      ],
+      "active": [
+        "教师看板"
+      ],
+      "crumb": "教师看板",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "classes",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "classes",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "classes",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "classes",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "classes",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "classes",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "classes",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "classes",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "classes",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "classes",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        " 29",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "班级目录"
+      ],
+      "crumb": "班级目录",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "courses",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-primary 42",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "courses",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-primary 42",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "courses",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-primary 42",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "courses",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-primary 42",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "courses",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-primary 42",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "courses",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 36",
+        "btn btn-primary 36",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "courses",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 36",
+        "btn btn-primary 36",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "courses",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 36",
+        "btn btn-primary 36",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "courses",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-primary 42",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "courses",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost 42",
+        "btn btn-primary 42",
+        " 42",
+        "btn btn-soft 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "我的课程"
+      ],
+      "crumb": "我的课程",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "232px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "232px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "0px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "0px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "JavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "0px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 27",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 32",
+        "btn btn-primary 38"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "JavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 32,
+      "side": "0px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 27",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 32",
+        "btn btn-primary 38"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "JavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 32,
+      "side": "0px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 27",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 32",
+        "btn btn-primary 38"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "JavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 32,
+      "side": "0px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "232px"
+    },
+    {
+      "name": "defaultWorkspace",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "232px"
+    },
+    {
+      "name": "workspace",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "232px"
+    },
+    {
+      "name": "workspace",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "232px"
+    },
+    {
+      "name": "workspace",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "0px"
+    },
+    {
+      "name": "workspace",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "0px"
+    },
+    {
+      "name": "workspace",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "JavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "0px"
+    },
+    {
+      "name": "workspace",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 27",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 32",
+        "btn btn-primary 38"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "JavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 32,
+      "side": "0px"
+    },
+    {
+      "name": "workspace",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 27",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 32",
+        "btn btn-primary 38"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "JavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 32,
+      "side": "0px"
+    },
+    {
+      "name": "workspace",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 27",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 32",
+        "btn btn-primary 38"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "JavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 32,
+      "side": "0px"
+    },
+    {
+      "name": "workspace",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "232px"
+    },
+    {
+      "name": "workspace",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 36",
+        "chip chip-blue 25",
+        "chip chip-blue 32",
+        "input grade-mode 38",
+        "btn btn-ghost 38",
+        "input 37",
+        "btn btn-ghost 40",
+        "btn btn-primary 40"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "课程工作台"
+      ],
+      "crumb": "课程工作台\nJavaWeb应用开发",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "score": 37,
+      "side": "232px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 40",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 40",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 40",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacherAffairs",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "btn btn-ghost btn-sm 42",
+        "btn btn-ghost 42",
+        "input 42",
+        "chip chip-plain 25",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "通知与申请"
+      ],
+      "crumb": "通知与申请",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "teacherAccount",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教师看板",
+        "班级目录",
+        "我的课程",
+        "课程工作台",
+        "通知与申请",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教师端",
+      "topAvatar": false,
+      "alert": "消息通知，未读 0 条",
+      "dot": false,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "registrar",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "registrar",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "registrar",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "registrar",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "registrar",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "registrar",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "registrar",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "registrar",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "registrar",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "registrar",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "教务工作台"
+      ],
+      "crumb": "教务工作台",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "progress",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "progress",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "progress",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "progress",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "progress",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "progress",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "progress",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "progress",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "progress",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "progress",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "archive",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "archive",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "archive",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "archive",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "archive",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "archive",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "archive",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "archive",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "archive",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "archive",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n课程归档",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "approvals",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23",
+        "chip chip-draft 23",
+        "input 98",
+        "btn ra-reject 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "approvals",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23",
+        "chip chip-draft 23",
+        "input 98",
+        "btn ra-reject 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "approvals",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23",
+        "chip chip-draft 23",
+        "input 98",
+        "btn ra-reject 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "approvals",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23",
+        "chip chip-draft 23",
+        "input 98",
+        "btn ra-reject 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "approvals",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "approvals",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "approvals",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "approvals",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "approvals",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23",
+        "chip chip-draft 23",
+        "input 98",
+        "btn ra-reject 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "approvals",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-sm btn-primary 58",
+        "btn btn-ghost btn-sm 58",
+        "chip chip-blue 23",
+        "chip chip-draft 23",
+        "input 98",
+        "btn ra-reject 42",
+        "btn btn-primary 42"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "history",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批\n审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "history",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批\n审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "history",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批\n审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "history",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批\n审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "history",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "history",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "history",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "history",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "history",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批\n审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "history",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "btn btn-ghost btn-sm 58",
+        "btn btn-sm btn-primary 58"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "更正审批"
+      ],
+      "crumb": "更正审批\n审批历史",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "officeAccount",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 48",
+        "btn btn-primary acct-submit 46"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "账号设置"
+      ],
+      "crumb": "账号设置",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "exams",
+      "width": 1440,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "exams",
+      "width": 1280,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "exams",
+      "width": 1080,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "exams",
+      "width": 900,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "exams",
+      "width": 768,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "exams",
+      "width": 480,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "exams",
+      "width": 390,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "exams",
+      "width": 320,
+      "height": 940,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "0px"
+    },
+    {
+      "name": "exams",
+      "width": 1366,
+      "height": 768,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    },
+    {
+      "name": "exams",
+      "width": 1920,
+      "height": 1080,
+      "unnamed": [],
+      "clip": [],
+      "sizes": [
+        "input 42",
+        "btn btn-ghost 42",
+        "input 36"
+      ],
+      "menu": [
+        "教务工作台",
+        "课程进度",
+        "更正审批",
+        "账号设置"
+      ],
+      "active": [
+        "课程进度"
+      ],
+      "crumb": "课程进度\n考试结果核定",
+      "role": "教务端",
+      "topAvatar": false,
+      "alert": "更正审批，全部学期待审批 1 条",
+      "dot": true,
+      "overflow": 0,
+      "overlap": 0,
+      "side": "232px"
+    }
+  ],
+  "errors": [],
+  "events": [
+    "student notice read",
+    "student logout",
+    "teacher notice read",
+    "teacher logout",
+    "approval link",
+    "history breadcrumb",
+    "registrar logout"
+  ]
+}

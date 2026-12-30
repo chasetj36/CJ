@@ -1,0 +1,176 @@
+/* 绩枢 A1 · 我的课程与成绩 */
+.grades-home { color: var(--text); font-size: 14px; }
+.grades-heading, .grades-actions, .grades-summary, .grades-progress, .grades-latest button,
+.grades-tools, #myCourseState, .grades-search, .grades-subject, .grades-open button, .grades-note,
+#courseDetail header { display: flex; align-items: center; gap: 12px; }
+.grades-heading, .grades-tools, #courseDetail header { justify-content: space-between; }
+.grades-heading { margin-bottom: 22px; flex-wrap: wrap; }
+.grades-heading h1 { margin: 0; color: var(--navy); }
+#gradeIdentity { margin: 7px 0 0; color: var(--text-2); overflow-wrap: anywhere; }
+.grades-actions { min-width: 0; }
+.grades-actions .btn, #myTermFilter { height: 42px; font-size: 14px; }
+.grades-actions .btn { gap: 7px; white-space: nowrap; }
+#myTermFilter { min-width: 0; width: 210px; border: 1px solid var(--line); padding: 0 10px; border-radius: 10px; background: white; }
+.grades-home svg, #courseDetail .subject-icon svg {
+  width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round; flex: none;
+}
+.grades-summary {
+  min-height: 126px; position: relative; isolation: isolate; border: 1px solid #d6e5ff;
+  background: linear-gradient(112deg,#fbfdff,#dceaff); border-radius: var(--radius);
+  padding: 18px clamp(170px,20vw,292px) 18px 30px; margin-bottom: 20px; gap: 42px;
+}
+.grades-summary img { position: absolute; z-index: -1; right: 0; bottom: 0; width: min(29%, 292px); border-bottom-right-radius: var(--radius); }
+.grades-progress { gap: 20px; flex: none; }
+.grades-ring { position: relative; display: grid; place-items: center; width: 78px; height: 78px; color: var(--brand); font-size: 20px; }
+.grades-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #dce8ff; stroke-width: 7px; transform: rotate(-90deg); }
+#gradeArc { stroke: var(--brand); }
+#summaryText strong { font-size: 18px; }
+#summaryText b { font-size: 24px; color: var(--brand); }
+#summaryText small, .grades-subject small, .grades-score small, .grades-state small {
+  display: block; color: var(--text-2); font-size: 13px; margin-top: 4px; font-weight: 400;
+}
+.grades-latest { border-left: 1px solid #c9dbff; padding-left: 42px; font-size: 13px; color: var(--text-2); min-width: 0; }
+.grades-latest time { margin-left: 14px; }
+.grades-latest button { padding: 0; margin-top: 8px; text-align: left; max-width: 100%; color: var(--text); font-size: 17px; font-weight: bold; }
+.grades-latest button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grades-latest button b { flex: none; }
+.grades-latest button:hover, .grades-latest svg { color: var(--brand); }
+#courseCard { background: white; border-radius: var(--radius); border: 1px solid #dce6f8; overflow: clip; }
+.grades-tools { padding: 0 24px; border-bottom: 1px solid var(--line); gap: 16px; }
+#myCourseState { gap: 26px; flex: none; }
+#myCourseState button { color: var(--text-2); padding: 0; font-weight: 600; font-size: 16px; height: 70px; position: relative; }
+#myCourseState button[aria-pressed="true"], #myCourseState button:hover { color: var(--brand); }
+#myCourseState button[aria-pressed="true"]::after { content: ""; position: absolute; height: 3px; inset: auto 0 0; background: currentColor; }
+#myCourseState span { display: inline-block; min-width: 21px; padding: 2px 5px; margin-left: 3px; border-radius: 6px; font-size: 12px; vertical-align: 2px; background: var(--bg); }
+#myCourseState [aria-pressed="true"] span { background: var(--brand-soft); }
+.grades-search { background: var(--bg); border-radius: 10px; color: var(--text-2); padding: 0 12px; width: 268px; height: 38px; gap: 8px; min-width: 0; }
+.grades-search input { width: 100%; min-width: 0; background: transparent; padding: 0; border: 0; height: 100%; }
+.grades-search input:focus-visible { outline: 0; }
+.grades-search:focus-within { outline: 2px solid var(--brand); }
+#myGradeRefresh { padding: 0 13px; height: 38px; flex: none; font-size: 13px; }
+.grades-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.grades-table { border-collapse: collapse; width: 100%; table-layout: fixed; text-align: left; }
+.grades-table :is(th,td) { padding: 12px 8px; font-weight: normal; overflow-wrap: anywhere; }
+.grades-table tr > :first-child { padding-left: 24px; }
+.grades-table tr > :last-child { padding-right: 24px; text-align: right; }
+.grades-table thead { background: #f7f9fd; font-size: 13px; color: var(--text-2); }
+.grades-table thead th:nth-child(1) { width: 29%; }
+.grades-table thead th:nth-child(2) { width: 12%; }
+.grades-table thead th:nth-child(4) { width: 13%; }
+.grades-table thead th:nth-child(5) { width: 17%; }
+.grades-table tbody tr { height: 76px; }
+.grades-table tbody tr + tr { border-top: 1px solid #e9effa; }
+.grades-table tbody tr:hover { background: #fafcff; }
+.grades-subject strong { font-size: 16px; }
+.grades-subject .subject-icon svg, #courseDetail .subject-icon svg { width: 22px; height: 22px; }
+.grades-score strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.grades-score small, .grades-state small { font-size: 12px; }
+.grades-state > span { background: var(--green-bg); color: var(--green-fg); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-badge); }
+.grades-state > span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pending .grades-state > span { color: var(--muted); background: var(--disabled-bg); }
+.grades-state .pending { color: #985000; }
+.grades-state .replied { color: var(--brand); }
+.grades-open, .grades-date { font-size: 13px; color: var(--text-2); }
+.grades-open button { justify-content: flex-end; font-weight: 600; margin-left: auto; padding: 5px 0; gap: 3px; color: var(--brand); }
+.grades-open [data-course-leaderboard] { border: none; height: auto; font-size: 12px; color: var(--text-2); }
+.grades-open button:hover { text-decoration: underline; }
+.grades-note { color: var(--text-2); gap: 8px; font-size: 13px; margin: 15px 0 0; align-items: flex-start; line-height: 1.6; }
+.grades-note svg { margin-top: 2px; }
+#myGradeTargetNotice { margin: 0 0 14px; color: var(--amber-fg); }
+#courseList .list-hint { padding: 56px 12px; text-align: center; font-size: 14px; }
+body:has(#courseDetail[open]) { overflow: hidden; }
+#courseDetail { width: min(640px,100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; border: 0; padding: 0; color: var(--text); border-radius: 20px 0 0 20px; }
+#courseDetail::backdrop { background: rgba(18,34,66,.36); }
+#courseDetail header { position: sticky; top: 0; z-index: 1; background: white; padding: 15px 24px; border-bottom: 1px solid var(--line); }
+#courseDetail h2 { margin: 0; font-size: 18px; }
+#closeCourseDetail { background: var(--bg); color: var(--navy); border-radius: 50%; width: 36px; height: 36px; font-size: 22px; }
+#resultCard { padding: 24px; overflow-wrap: anywhere; }
+#resultCard .result-card { flex-wrap: wrap; padding: 0; border: 0; margin: 0 0 22px; }
+#resultCard .row-main { flex: 1 1 65%; min-width: 0; }
+#resultCard .result-name { font-size: 18px; }
+#resultCard .result-score { background: var(--brand-soft); border-radius: 14px; padding: 16px; margin: 0; width: 100%; text-align: left; }
+#resultCard .student-rank { white-space: normal; }
+#resultCard .result-components progress { display: block; width: 100%; height: 9px; accent-color: var(--brand); margin-top: 6px; }
+#resultCard .publication-list { padding-left: 13px; border-left: 2px solid var(--line); }
+#resultCard .publication-item { position: relative; }
+#resultCard .publication-item::before { content: ""; position: absolute; left: -18px; top: 18px; background: var(--brand); border-radius: 50%; width: 8px; height: 8px; }
+.grade-review { border: 1px solid var(--line); border-radius: 14px; padding: 18px; font-size: 14px; line-height: 1.6; }
+.grade-review h3 { margin: 0 0 12px; font-size: 17px; }
+.grade-review textarea { display: block; width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: 8px; resize: vertical; font: inherit; color: inherit; }
+.grade-review small { display: block; color: var(--muted); }
+.grade-review [role=alert] { color: #af263a; margin: 8px 0; }
+.grade-review details { padding: 12px 0; margin-top: 14px; border-top: 1px solid var(--line); }
+.grade-review summary, .grade-review a { cursor: pointer; color: var(--brand); font-weight: 600; }
+.grade-review a { display: inline-block; margin-top: 14px; }
+.grade-review .message-text { white-space: pre-wrap; margin: 4px 0 12px; }
+.review-scores { display: flex; flex-wrap: wrap; gap: 8px 24px; background: var(--brand-soft); padding: 12px; border-radius: 10px; margin: 12px 0; }
+.review-scores b { color: var(--brand); }
+@media (max-width: 1050px) {
+  .grades-summary { gap: 22px; padding-left: 18px; }
+  .grades-latest { padding-left: 22px; }
+  .grades-table tr > :first-child { padding-left: 16px; }
+  .grades-table tr > :last-child { padding-right: 16px; }
+  .grades-tools { padding: 0 16px; }
+  #myCourseState { gap: 18px; }
+}
+@media (max-width: 850px) {
+  .grades-summary { padding-right: 18px; }
+  .grades-summary img { display: none; }
+  .grades-table thead th:nth-child(5) { width: 15%; }
+  .grades-subject { gap: 8px; }
+  .grades-tools { flex-wrap: wrap; gap: 0; }
+  .grades-search { width: 214px; }
+}
+@media (max-width: 740px) {
+  .grades-heading { align-items: flex-start; margin-bottom: 14px; gap: 14px; }
+  .grades-actions { width: 100%; gap: 8px; }
+  .grades-actions .btn { padding: 0 10px; font-size: 13px; gap: 5px; }
+  #myTermFilter, .grades-search { flex: 1; }
+  #myTermFilter { font-size: 13px; padding: 0 8px; }
+  #gradeIdentity { font-size: 13px; }
+  .grades-summary { display: block; padding: 14px 16px 12px; margin-bottom: 12px; }
+  .grades-progress { gap: 14px; }
+  .grades-summary img { display: block; width: 32%; max-width: 128px; top: 14px; bottom: auto; border-radius: 0; }
+  .grades-ring { width: 58px; height: 58px; font-size: 15px; }
+  #summaryText strong { font-size: 16px; }
+  #summaryText b { font-size: 19px; }
+  #summaryText small { font-size: 12px; }
+  .grades-latest { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 0 0; border: 0; border-top: 1px solid #d6e4fc; font-size: 12px; }
+  .grades-latest > span { flex: none; }
+  .grades-latest button { margin: 0 0 0 auto; min-width: 0; font-size: 13px; gap: 8px; }
+  .grades-teacher:not([data-has-title])::after { content: "老师"; }
+  .grades-latest time, .grades-date span, .grades-score small span { display: none; }
+  .grades-tools { padding: 0 14px 12px; gap: 10px; }
+  #myCourseState { width: 100%; gap: 4px; justify-content: space-between; }
+  #myCourseState button { height: 49px; font-size: 13px; }
+  #myCourseState span { min-width: 17px; padding: 2px 4px; margin: 0; vertical-align: 1px; }
+  .grades-table, .grades-table tbody { display: block; }
+  .grades-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .grades-table tbody tr { display: grid; grid-template-columns: minmax(0,max-content) minmax(78px,1fr) auto; align-items: center; gap: 8px; height: auto; padding: 14px; }
+  .grades-table tr > :is(th,td):nth-child(n) { padding: 0; }
+  .grades-table th { grid-column: 1 / 3; grid-row: 1; }
+  .grades-subject .subject-icon { width: 36px; height: 36px; }
+  .grades-subject strong { font-size: 15px; }
+  .grades-subject small { font-size: 12px; }
+  .grades-score, .pending .grades-state { grid-area: 1 / 3; text-align: right; }
+  .grades-score strong { font-size: 20px; }
+  .grades-score small { font-size: 11px; }
+  .grades-teacher, .grades-date { font-size: 12px; color: var(--text-2); }
+  .grades-teacher { grid-area: 2 / 1; }
+  .grades-date { grid-area: 2 / 2; justify-self: start; }
+  .grades-open { grid-area: 2 / 3; }
+  .published .grades-state { grid-column: 1 / -1; }
+  .published .grades-state > span, .published .grades-state:not(:has(small)), .pending .grades-score { display: none; }
+  .grades-state small { margin: 0; }
+  #courseDetail { border-radius: 0; }
+  #courseDetail header, #resultCard { padding: 14px; }
+}
+@media (max-width: 370px) {
+  .grades-summary img { width: 24%; top: 28px; }
+  #myTermFilter { font-size: 12px; padding: 0; }
+  #gradeReportLink svg { display: none; }
+  #gradeReportLink { padding: 0 6px; }
+  .grades-table tbody tr, .grades-tools { padding-inline: 10px; }
+  .grades-score { max-width: 94px; }
+}

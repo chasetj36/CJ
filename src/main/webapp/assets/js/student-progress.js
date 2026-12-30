@@ -74,13 +74,16 @@
 
   function publicationItem(record, previous, index) {
     var baseline = record.source === 'baseline';
+    var sameResult = previous && Number(record.score) === Number(previous.score) &&
+      JSON.stringify(record.components) === JSON.stringify(previous.components);
     var totalChange = previous && Number(record.score) !== Number(previous.score)
       ? changeLabel('总评由 ' + totalScore(previous) + ' 变为 ' + totalScore(record)) : '';
 
     return '<article class="publication-item" data-publication-id="' + esc(record.id) + '"><div><strong>' +
       esc(totalScore(record)) + '</strong>' +
       '<span class="chip ' + (baseline ? 'chip-plain' : 'chip-blue') + '">' +
-      (baseline ? '启用时留存' : index === 0 ? '最近公布' : '正式公布') + '</span>' + totalChange + '</div>' +
+      (baseline ? '启用时留存' : !previous ? '首次公布' : sameResult ? '再次公布' :
+        index === 0 ? '最新正式更正' : '正式更正') + '</span>' + totalChange + '</div>' +
       '<p>' + esc(record.teacherName) + ' · ' + esc(record.publishedAt) + '</p>' +
       '<p class="message-text">' + esc(record.note || (previous ? '教师确认公布' : '首次留存的正式公布结果')) + '</p>' +
       componentDetails(record, previous) + '</article>';

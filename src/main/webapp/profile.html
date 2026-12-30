@@ -6,32 +6,21 @@
 <title>个人信息 · 绩枢</title>
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/profile.css">
+<link rel="stylesheet" href="assets/css/student.css">
 </head>
 <body data-role="student" data-nav="profile">
 
 <div class="shell">
   <div class="main">
 
-    <div class="page-head">
-      <div>
-        <h1 class="page-title">个人信息</h1>
-        <p class="page-sub">查看本人档案，维护联系电话和电子邮箱</p>
-      </div>
-      <span class="page-head-right">学生端</span>
-    </div>
-
+    <header class="profile-heading">
+      <h1>个人信息</h1>
+      <nav id="relatedCard" aria-label="相关入口">
+        <a href="my-grades.html">我的课程与成绩</a>
+        <a class="btn btn-ghost" href="account.html">账号设置</a>
+      </nav>
+    </header>
     <div id="profileBody"></div>
-
-    <section class="card" id="relatedCard">
-      <div class="card-head">
-        <div><h2 class="card-title">相关入口</h2></div>
-      </div>
-      <div class="related-grid">
-        <a class="related-link" href="affairs.html?tab=corrections">资料纠错<span>—— 提交问题并查看教师处理结果</span></a>
-        <a class="related-link" href="account.html">账号设置<span>—— 修改本人登录口令</span></a>
-        <a class="related-link" href="my-grades.html">我的课程与成绩<span>—— 查看已公布成绩</span></a>
-      </div>
-    </section>
 
   </div>
 </div>
@@ -46,10 +35,10 @@
 <p id="contactMessage" role="status" aria-live="polite" hidden></p>
 <div id="contactLatest" class="profile-contact-note" hidden></div>
 <button type="button" class="btn btn-ghost" id="contactReload" hidden>读取最新资料</button>
-<div class="profile-dialog-actions"><button type="submit" class="btn btn-primary" id="contactSave">保存联系方式</button></div>
+<div class="profile-dialog-actions"><button type="button" class="btn btn-ghost" id="contactDiscard">放弃修改</button><button type="submit" class="btn btn-primary" id="contactSave">保存联系方式</button></div>
 </form></dialog>
 
-<script src="assets/js/mock.js"></script>
+
 <script src="assets/js/api.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/profile.js"></script>

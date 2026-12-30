@@ -1,147 +1,55 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="login-page">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>登录 · 绩枢</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/login.css">
 </head>
-<body class="login-body">
-
-<div class="login-card">
-
-  <aside class="login-side">
-    <div class="login-brand">
-      <span class="login-badge">绩</span>
-      <span>绩枢</span>
-    </div>
-
-    <h1 class="login-headline">成绩管理<br>一手掌握</h1>
-    <p class="login-desc">教师录入 · 学生查看 · 双角色协同<br>暂存、确认、只读，每一步都有据可循</p>
-
-    <div class="login-feats">
-      <div class="login-feat">
-        <span class="fi"><svg viewBox="0 0 24 24"><path d="M6 19v-6M12 19V8M18 19v-8"/><path d="M4 19h16"/></svg></span>
-        <span>成绩录入 · 暂存 · 确认发布</span>
+<body class="academy">
+  <header><img src="assets/logo.svg" width="52" height="52" alt="">绩枢</header>
+  <section class="intro">
+    <h1>高校成绩管理系统</h1>
+    <p>教师录分 · 学生查分 · 教务审核</p>
+  </section>
+  <main class="glass">
+    <h2>欢迎登录</h2>
+    <p>请使用学校发放的账号与口令</p>
+    <div id="err" role="alert"></div>
+    <form id="loginForm" method="post">
+      <label for="account">账号</label>
+      <div class="entry">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>
+        <input id="account" name="loginName" autocomplete="username" placeholder="请输入账号" aria-describedby="err">
       </div>
-      <div class="login-feat">
-        <span class="fi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M8.5 12.2 11 14.7l4.6-5"/></svg></span>
-        <span>确认后锁定 · 修改留痕</span>
+      <label for="password">登录口令</label>
+      <div class="entry">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入登录口令" aria-describedby="err">
+        <button id="eye" type="button" aria-label="显示口令" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4L20 20"/></svg>
+        </button>
       </div>
-      <div class="login-feat">
-        <span class="fi"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3.5 19c.6-3 3-4.6 5.5-4.6S14 16 14.6 19"/><path d="M16 6.2a3 3 0 0 1 0 5.6M17 14.6c2 .5 3.3 2 3.7 4.4"/></svg></span>
-        <span>教师 / 学生双角色分流</span>
-      </div>
-    </div>
-  </aside>
-
-  <section class="login-main">
-    <h2 class="login-title">欢迎登录</h2>
-    <p class="login-sub">使用教师下发的账号与口令</p>
-
-    <div class="login-error" id="err">账号或口令不正确。请检查后重新输入，账号与口令都不会保留。</div>
-
-    <form id="loginForm" autocomplete="off">
-      <div class="field">
-        <label for="account">账号</label>
-        <input class="input" id="account" placeholder="学号 / 姓名全拼">
-      </div>
-
-      <div class="field">
-        <label for="password">登录口令</label>
-        <div class="input-wrap">
-          <input class="input" id="password" type="password" placeholder="请输入口令" style="padding-right:34px">
-          <span class="eye" id="eye">
-            <svg viewBox="0 0 24 24"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.4"/></svg>
-          </span>
-        </div>
-      </div>
-
-      <button class="login-btn" type="submit">登录</button>
+      <button id="help" type="button" aria-haspopup="dialog">忘记口令？</button>
+      <button class="btn btn-primary login-btn" type="submit">登录</button>
     </form>
-
-    <p class="login-help"><strong>忘记口令？</strong> 请联系发放账号的教师或学校负责账号管理的工作人员，核验身份后申请重置。</p>
-
-    <div class="login-demo">
-      <b>演示账号（初始口令 123456）</b>
+    <details class="login-demo">
+      <summary>演示账号</summary>
+      初始口令 123456<br>
       教师：zhangwei（姓名全拼）<br>
       学生：2026010101（学号即登录名）
-    </div>
-  </section>
-
-</div>
-
-<script>
-(function () {
-  var form = document.getElementById('loginForm');
-  var err = document.getElementById('err');
-  var eye = document.getElementById('eye');
-  var pwd = document.getElementById('password');
-  var accountInput = document.getElementById('account');
-  var submitBtn = form.querySelector('.login-btn');
-
-  function showError(message) {
-    err.textContent = message;
-    err.classList.add('is-on');
-  }
-
-  eye.addEventListener('click', function () {
-    pwd.type = pwd.type === 'password' ? 'text' : 'password';
-  });
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var account = accountInput.value.trim();
-    var password = pwd.value;
-
-    if (!account || !password) {
-      showError('请输入账号与登录口令。');
-      return;
-    }
-
-    err.classList.remove('is-on');
-    submitBtn.disabled = true;
-    submitBtn.textContent = '登录中…';
-
-    fetch('api/session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ loginName: account, password: password })
-    })
-      .then(function (res) {
-        return res.json().then(function (body) {
-          return { status: res.status, body: body };
-        });
-      })
-      .then(function (r) {
-        if (!r.body || !r.body.success) {
-          showError((r.body && r.body.message) || '账号或口令不正确，请检查后重新输入。');
-          return;
-        }
-        var user = r.body.data;
-        // 角色与"是否须改密"都由服务端给出，前端不按登录名格式猜测（BR01 / BR16）
-        if (user.mustChangePwd) {
-          window.location.href = 'account.html';
-        } else {
-          window.location.href = user.role === 'REGISTRAR' ? 'registrar.html' : user.role === 'TEACHER' ? 'dashboard.html' : 'my-grades.html';
-        }
-      })
-      .catch(function () {
-        // file:// 打开时浏览器会直接拦掉 fetch，表现与"服务没起"一模一样。
-        // 分开提示，避免把打开方式的问题误判成后端故障。
-        if (location.protocol === 'file:') {
-          showError('当前是本地文件方式打开的，浏览器会拦截接口请求。请改用 http://127.0.0.1:8080/grade-keeper/ 访问。');
-        } else {
-          showError('无法连接服务器，请确认服务已启动后重试。');
-        }
-      })
-      .then(function () {
-        submitBtn.disabled = false;
-        submitBtn.textContent = '登录';
-      });
-  });
-})();
-</script>
-
+    </details>
+  </main>
+  <dialog class="modal" id="resetHelp" aria-labelledby="helpTitle">
+    <h2 class="modal-title" id="helpTitle">忘记口令？</h2>
+    <p class="modal-sub">请联系发放账号的教师或学校负责账号管理的工作人员，核验身份后申请重置。</p>
+    <form method="dialog" class="modal-foot">
+      <button class="btn btn-primary" autofocus>知道了</button>
+      <button class="feedback-close" aria-label="关闭">×</button>
+    </form>
+  </dialog>
+  <script src="assets/js/login.js"></script>
 </body>
 </html>

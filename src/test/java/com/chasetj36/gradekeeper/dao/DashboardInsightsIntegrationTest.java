@@ -43,6 +43,15 @@ class DashboardInsightsIntegrationTest {
   assertTrue(((List<?>)result.get("pendingReviews")).isEmpty());
   assertEquals(0,((Number)result.get("pendingReviewCount")).intValue());
  }
+ @Test void pendingCorrectionsExcludeOtherTeachersAndProcessedRequests() throws Exception {
+  long baseline=((Number)dao.load(teacher).get("pendingCorrectionCount")).longValue();
+  String sql="INSERT INTO profile_request(student_id,teacher_id,field_key,before_value,before_label,requested_value,requested_label,reason,status) VALUES(?,?,'name','Old','Old','New','New','Check',?)";
+  long student=number("SELECT COALESCE(MAX(student_id),0)+1 FROM profile_request");
+  insert(sql,student,teacher,"pending");
+  insert(sql,student+1,teacher+1,"pending");
+  insert(sql,student+2,teacher,"rejected");
+  assertEquals(baseline+1,((Number)dao.load(teacher).get("pendingCorrectionCount")).longValue());
+ }
  @Test void pendingReviewCountIsIndependentOfPreviewLimit() throws Exception {
   long baseline=((Number)dao.load(teacher).get("pendingReviewCount")).longValue();
   for(int i=0;i<4;i++)insert("INSERT INTO grade_review(course_id,student_id,teacher_id,course_label,student_name,published_score,message) VALUES(?,?,?,'Temporary','Student',80,'Check')",course,900000+i,teacher);

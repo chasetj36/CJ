@@ -47,6 +47,9 @@
       options.body = JSON.stringify(body);
     }
 
+    var reading = method === 'GET';
+    var uncertain = '提交结果尚未确认，请先查看最新状态，核实后再决定是否重试。';
+    if (window.AbortSignal && AbortSignal.timeout) options.signal = AbortSignal.timeout(45000);
     return fetch(BASE + path, options).then(function (res) {
 
       // 未登录或会话已失效：留在原页面没有任何意义，直接回登录页
@@ -62,8 +65,12 @@
           throw apiError(payload.message, payload.code);
         }
         if (!res.ok || !payload || payload.success !== true) {
+          var detail = payload && payload.message;
+          if (res.status >= 500 || res.status === 408 || /SQLException|SQLSTATE|java[.](lang|sql)|jdbc:|select .+ from |Exception:|at com[.]/i.test(detail)) {
+            detail = reading ? '服务暂时不可用，请稍后重新加载。' : uncertain;
+          }
           var failure = apiError(
-            (payload && payload.message) || ('请求失败（HTTP ' + res.status + '）'),
+            detail || (res.status === 403 ? '当前账号无权访问此内容。' : '请求失败（HTTP ' + res.status + '）'),
             payload && payload.code,
             payload && payload.data
           );
@@ -73,12 +80,12 @@
         return payload.data;
       }, function () {
         // 响应不是 JSON：多半是容器直接回了错误页（500、404 或部署路径不对）
-        throw apiError('服务返回的不是有效数据（HTTP ' + res.status + '）', 'BAD_RESPONSE');
+        throw apiError(reading ? '服务响应异常，请稍后重新加载。' : uncertain, 'BAD_RESPONSE');
       });
 
     }, function () {
       // fetch 本身失败：后端没起、断网、跨域被拒
-      throw apiError('无法连接服务，请确认后端已启动', 'NETWORK');
+      throw apiError(reading ? '连接中断或超时，请检查网络后重新加载。' : uncertain, 'NETWORK');
     });
   }
 

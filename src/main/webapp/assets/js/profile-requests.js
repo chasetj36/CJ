@@ -53,8 +53,11 @@
   var id=button.dataset.process,decision=button.dataset.decision,reply=$('correctionReply-'+id).value.trim();
   if(decision==='reject'&&!reply){say('驳回时请填写处理说明');$('correctionReply-'+id).focus();return;}
   var record=rows.find(function(r){return String(r.id)===id;});
-  if(decision==='approve'&&!window.confirm('批准后将'+labels[record.fieldKey]+'由“'+record.beforeLabel+'”改为“'+record.requestedLabel+'”，请确认已核对。'))return;
-  write('profile-requests/'+id+'/process',{decision:decision,reply:reply},function(){delete drafts[id];say(decision==='approve'?'资料已更正，学生将收到通知':'已驳回并发送处理说明');});
+  function submitDecision(){
+    write('profile-requests/'+id+'/process',{decision:decision,reply:reply},function(){delete drafts[id];say(decision==='approve'?'资料已更正，学生将收到通知':'已驳回并发送处理说明');});
+  }
+  if(decision==='approve') return window.GKFeedback.confirmCorrection(labels[record.fieldKey],record,submitDecision);
+  submitDecision();
  });
  $('correctionForm').addEventListener('submit',function(e){
   e.preventDefault();var field=$('correctionField').value,value=field==='classId'?$('correctionClass').value:$('correctionValue').value.trim();

@@ -1,0 +1,61 @@
+{
+  "out": [
+    [
+      "focus",
+      true
+    ],
+    [
+      "decisions",
+      "approved\t1",
+      "测试甲同学"
+    ],
+    [
+      "approve",
+      "ok"
+    ],
+    [
+      "decisions",
+      "approved\t1\r\nrejected\t1",
+      "测试甲同学"
+    ],
+    [
+      "reject",
+      "ok"
+    ]
+  ],
+  "events": [
+    [
+      "/grade-keeper/api/session",
+      200
+    ],
+    [
+      "/grade-keeper/api/session",
+      200
+    ],
+    [
+      "/grade-keeper/api/session",
+      200
+    ],
+    [
+      "/grade-keeper/api/profile-requests",
+      200
+    ],
+    [
+      "/grade-keeper/api/profile-requests/12/process",
+      503
+    ],
+    [
+      "/grade-keeper/api/profile-requests/12/process",
+      200
+    ],
+    [
+      "/grade-keeper/api/profile-requests",
+      200
+    ],
+    [
+      "/grade-keeper/api/profile-requests/13/process",
+      200
+    ]
+  ],
+  "errors": []
+}
