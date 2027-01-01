@@ -19,3 +19,17 @@ target/
 
 # 本地登录账号与口令资料
 /登录资料/
+
+# 本机运维配置、快照和临时日志
+/.gradekeeper/
+/CJ-local/
+/profiles/
+/backup/
+/accounts.txt
+/base.json
+/base.json.sha256
+/reserve.json
+/before-*.json
+*.log
+*.ser
+*.sec

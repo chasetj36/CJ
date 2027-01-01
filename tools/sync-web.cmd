@@ -7,8 +7,8 @@ rem  ASCII only on purpose (cmd.exe renders UTF-8 comments as garbage).
 rem ===========================================================================
 setlocal
 
-set SRC=D:\XueXi\javaweb\CJ\src\main\webapp
-set DST=D:\XueXi\javaweb\CJ\target\grade-keeper
+set "SRC=%~dp0..\src\main\webapp"
+set "DST=%~dp0..\target\grade-keeper"
 
 if not exist "%DST%" (
   echo [ERROR] build output not found: %DST%

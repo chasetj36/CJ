@@ -16,7 +16,8 @@ public class ExportLoginFiles {
   boolean overwrite=args.length==1&&args[0].equals("--overwrite");
   Path dir=Path.of("登录资料");Files.createDirectories(dir);
   if(!overwrite&&(Files.exists(dir.resolve("教师登录账号.md"))||Files.exists(dir.resolve("学生登录账号.md"))))throw new IllegalStateException("Use --overwrite to refresh existing login files");
-  String seed=Files.readString(Path.of("db/seed.sql"));Matcher match=Pattern.compile("统一初始口令：(\\d+)").matcher(seed);if(!match.find())throw new IllegalStateException("Initial password reference not found");String initial=match.group(1);
+  var console=System.console();if(console==null)throw new IllegalStateException("Interactive console required");
+  String initial=new String(console.readPassword("Local seed password: "));
   Map<String,String> known=new HashMap<>();
   var saved=new Gson().fromJson(Files.readString(Path.of("target/new-teacher-credentials.json")),List.class);
   for(Object entry:saved){Map<?,?> row=(Map<?,?>)entry;known.put((String)row.get("loginName"),(String)row.get("password"));}

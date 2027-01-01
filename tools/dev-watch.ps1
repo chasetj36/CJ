@@ -13,8 +13,8 @@
 #  ASCII only on purpose.
 # ===========================================================================
 
-$global:src = 'D:\XueXi\javaweb\CJ\src\main\webapp'
-$global:dst = 'D:\XueXi\javaweb\CJ\target\grade-keeper'
+$global:src = Join-Path (Split-Path -Parent $PSScriptRoot) 'src\main\webapp'
+$global:dst = Join-Path (Split-Path -Parent $PSScriptRoot) 'target\grade-keeper'
 
 if (-not (Test-Path $global:dst)) {
     Write-Host "[ERROR] build output not found: $($global:dst)" -ForegroundColor Red
