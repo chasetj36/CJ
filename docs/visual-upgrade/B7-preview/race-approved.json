@@ -1,0 +1,15 @@
+{
+  "course": 7,
+  "id": 8,
+  "first": true,
+  "codes": [
+    200,
+    409
+  ],
+  "status": "approved",
+  "score": "88.5",
+  "versions": 2,
+  "notifications": 1,
+  "waiters": 2,
+  "time": "2026-12-30 20:29:59"
+}

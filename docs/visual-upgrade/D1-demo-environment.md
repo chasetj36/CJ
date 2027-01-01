@@ -1,6 +1,6 @@
 # 绩枢 D1 · 答辩专用环境验收
 
-2026-12-30 · [本机操作卡](../../../CJ-demo/答辩使用说明.md) · [演示入口](http://127.0.0.1:18496/grade-keeper/index.html)
+2026-12-30 · 本机操作卡位于 `D:/XueXi/javaweb/CJ-demo/答辩使用说明.md` · [演示入口](http://127.0.0.1:18496/grade-keeper/index.html)
 
 ## 部署边界
 

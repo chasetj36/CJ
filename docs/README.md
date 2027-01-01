@@ -1,18 +1,27 @@
 # 绩枢文档导航
 
-[项目运行与部署](../README.md) · [开发集成与交付](acceptance/delivery-round4.md) · [任务登记册](pm/tasks.md)
+[运行与部署](../README.md) · [数据库迁移](../db/README.md) · [开发工具](../tools/README.md) · [任务登记册](pm/tasks.md)
+
+## 当前交付
+
+- **第三组课程项目**　[F1 最终验收](visual-upgrade/F1-final-release.md) · [当前原型](prototypes/当前版原型/)
+
+- **现场演练**　[D1-03 单环境交付](visual-upgrade/D1-03-unified-delivery.md) · [现场操作卡](../使用说明.md) · [实测截图](visual-upgrade/D1-03-preview/)
+- **质量验收**　[B6 最终回归报告](visual-upgrade/B6-final-acceptance.md) · [截图与打印报告](visual-upgrade/B6-preview/)
+- **设计与实现**　[B1–B6 分阶段索引](visual-upgrade/README.md) · [组件指南](visual-upgrade/B1-component-guide.md)
+- **历史参考**　[2026-12-16 项目说明及接口表](acceptance/project-20261216.md) · [开发集成与交付](acceptance/delivery-round4.md)
 
 ## 需求与原型
 
-三份交付版按 2026-12-16 实现整理。BR01–BR20 为修订后的原规则，S01–S33 保留故事编号，X01–X12 为后续增量对照编号。原始练习表格、填写日期和冲刺规划见 [10 月原稿](requirements/baseline/)。
+交付版同步至 2026-12-31。保留 BR01–BR20、S01–S33 和 X01–X12，新增 X13–X19，对应[全系统回归](visual-upgrade/B6-final-acceptance.md)、[更正审批与学生反馈](visual-upgrade/B7-feedback-acceptance.md)和[统一演示环境](visual-upgrade/D1-03-unified-delivery.md)。原始练习表格、填写日期和冲刺规划见 [10 月原稿](requirements/baseline/)。
 
-[轻量需求说明](requirements/轻量需求说明.docx) · [用户故事清单](requirements/用户故事清单.docx) · [产品待办列表](requirements/产品待办列表.docx) · [原型图](prototypes/) · [工作台原型](prototypes/teacher-course-workbench.html)
+[轻量需求说明](requirements/轻量需求说明.docx) · [用户故事清单](requirements/用户故事清单.docx) · [产品待办列表](requirements/产品待办列表.docx) · [当前原型清单](prototypes/当前版原型/页面清单.png) · [历史设计](prototypes/) · [工作台原型](prototypes/teacher-course-workbench.html)
 
 ## 项目管理
 
 [项目章程](pm/project.md) · [风险与决策](pm/risks-decisions.md) · [交接记录](pm/handoff.md) · [恢复说明](pm/resume-prompt.md)
 
-## 验收报告
+## 历史验收报告
 
 - [业务回归测试（2026-12-16）](acceptance/business-20261216/README.md)
 
