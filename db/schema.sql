@@ -391,6 +391,7 @@ CREATE TABLE IF NOT EXISTS grade_correction (
     submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     reviewer_id BIGINT UNSIGNED NULL,
     review_note VARCHAR(500) NULL,
+    student_note VARCHAR(500) NULL,
     reviewed_at DATETIME NULL,
     pending_sheet_id BIGINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN status = 'pending' THEN sheet_id END) STORED,
     UNIQUE KEY uk_correction_pending (pending_sheet_id),

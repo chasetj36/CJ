@@ -5,14 +5,16 @@ import com.chasetj36.gradekeeper.service.StudentExtensionService;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
-@WebServlet(name="studentExtensionServlet",urlPatterns={"/api/profile-requests/*","/api/my/publications"})
+@WebServlet(name="studentExtensionServlet",urlPatterns={"/api/profile-requests/*","/api/my/publications","/api/my/progress"})
 public class StudentExtensionServlet extends BaseServlet{
  private static final long serialVersionUID=1L;
  private final StudentExtensionService service=new StudentExtensionService();
  @Override protected void doGet(HttpServletRequest req,HttpServletResponse resp)throws IOException{
   SessionUser u=SessionUser.require(req);String tail=req.getPathInfo();Object result;
   resp.setHeader("Cache-Control", "no-store");
-  if("/api/my/publications".equals(req.getServletPath())){
+  if("/api/my/progress".equals(req.getServletPath())){
+   result=service.progress(u,parseId(req.getParameter("courseId"),"课程编号"));
+  }else if("/api/my/publications".equals(req.getServletPath())){
    String id=req.getParameter("courseId");if(id==null)throw ApiException.badRequest("缺少课程编号");
    String publication=req.getParameter("publicationId");
    result=service.publications(u,parseId(id,"课程编号"),publication==null?null:parseId(publication,"公布记录编号"));

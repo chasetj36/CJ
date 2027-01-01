@@ -3602,9 +3602,9 @@
           sub: AcademicTerm.offeringName(course) + ' · ' + g.className + ' · ' + changes.length + ' 条待提交',
           cls: 'correction-preview',
           body: '<div class="change-list">' + changes.map(changeSummary).join('') +
-            '</div><label class="publication-note-field" for="correctionNote">更正原因与公布说明</label>' +
+            '</div><label class="publication-note-field" for="correctionNote">更正原因（供教务审批）</label>' +
             '<textarea class="input" id="correctionNote" maxlength="500" rows="3">' + esc(note) + '</textarea>' +
-            '<p class="m-foot">审批期间学生仍看到原正式成绩。教务批准后公布更正并通知学生。</p>',
+            '<p class="m-foot">审批期间学生仍看到原正式成绩。教务批准后公布更正。学生可见说明由教务单独填写。</p>',
           buttons: [
             {text:'取消'},
             {text:'提交教务审批', danger: true,primary:true,onClick:function () {

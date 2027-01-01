@@ -141,6 +141,53 @@ public class StudentExtensionService {
             return history;
         });
     }
+    /** All reads share the same transaction. Never return the batch or either internal note. */
+    public Map<String,Object> progress(SessionUser user, long courseId) {
+        if (user.getRole() != Role.STUDENT) throw ApiException.forbidden("仅学生可查看本人进度");
+        long student = user.getAccountId();
+        return tx(c -> {
+            var course = MyDao.listCourses(c, student).stream()
+                    .filter(item -> item.getCourseId() == courseId && item.isPublished())
+                    .findFirst().orElseThrow(() -> ApiException.forbidden("只能查看本人已公布课程"));
+            var corrections = query(c, """
+                    SELECT r.status, DATE_FORMAT(r.submitted_at,'%Y-%m-%d %H:%i:%s') AS submittedAt,
+                           DATE_FORMAT(r.reviewed_at,'%Y-%m-%d %H:%i:%s') AS reviewedAt,
+                           CASE WHEN r.status<>'pending' THEN r.student_note END AS studentNote,
+                           CASE WHEN r.status='approved' THEN x.prior END AS oldScore,
+                           CASE WHEN r.status='approved' THEN x.result_score END AS newScore,
+                           CASE WHEN r.status='approved' THEN x.prior_parts END AS oldParts,
+                           CASE WHEN r.status='approved' THEN x.result_parts END AS newParts
+                    FROM grade_correction r
+                    JOIN JSON_TABLE(r.changes, '$[*]' COLUMNS (
+                         sid BIGINT PATH '$.studentId', prior VARCHAR(32) PATH '$.before',
+                         result_score VARCHAR(32) PATH '$.after', prior_parts TEXT PATH '$.beforeParts',
+                         result_parts TEXT PATH '$.afterParts')) x ON x.sid=?
+                    WHERE r.course_id=? ORDER BY r.id DESC
+                    """, student, courseId);
+            var publications = query(c, """
+                    SELECT p.score,p.source,DATE_FORMAT(p.published_at,'%Y-%m-%d %H:%i:%s') AS publishedAt,
+                           IF(r.id IS NULL,0,1) AS corrected
+                    FROM grade_publication p LEFT JOIN grade_correction r
+                      ON r.sheet_id=p.sheet_id AND r.status='approved'
+                      AND JSON_EXTRACT(r.request_body,'$.version')+1=p.sheet_version
+                    WHERE p.student_id=? AND p.course_id=? ORDER BY p.id DESC
+                    """, student, courseId);
+            var reviews = query(c, """
+                    SELECT DATE_FORMAT(created_at,'%Y-%m-%d %H:%i:%s') AS submittedAt,
+                           DATE_FORMAT(replied_at,'%Y-%m-%d %H:%i:%s') AS repliedAt
+                    FROM grade_review WHERE student_id=? AND course_id=? ORDER BY id DESC
+                    """, student, courseId);
+            var exams = query(c, """
+                    SELECT a.kind,d.final_score AS score,DATE_FORMAT(d.published_at,'%Y-%m-%d %H:%i:%s') AS publishedAt
+                    FROM grade_exam_decision d JOIN grade_exam_attempt a ON a.id=d.attempt_id
+                    JOIN grade_sheet gs ON gs.id=d.sheet_id
+                    WHERE d.student_id=? AND gs.course_id=? ORDER BY d.id DESC
+                    """, student, courseId);
+            return Map.of("course",course, "corrections",corrections, "publications",publications,
+                    "reviews",reviews, "exams",exams);
+        });
+    }
+
     public static void recordPublication(Connection c,long sheetId,String rawNote) throws SQLException {
         String note=rawNote==null?"":rawNote.strip();
         if(note.length()>500)throw ApiException.badRequest("公布说明最多 500 字");

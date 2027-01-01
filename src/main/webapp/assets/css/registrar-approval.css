@@ -91,3 +91,8 @@
 .ra-detail h2 .chip-done { color:var(--green-fg); background:#e2f7ef }
 .ra-detail h2 .chip-danger { color:var(--red); background:var(--red-bg) }
 @media(min-width:851px){.ra-table { max-height:max(350px,42dvh) }}
+.ra-detail footer textarea { min-height:66px; display:block; line-height:1.5; padding:9px 12px }
+.ra-detail footer textarea + h3 { margin-top:16px }
+.ra-detail #studentNoteHint { margin:0 0 8px; font-size:13px }
+.ra-detail footer h3 { font-size:16px }
+#registrarDialog .ra-reason { white-space:pre-wrap; overflow-wrap:anywhere }

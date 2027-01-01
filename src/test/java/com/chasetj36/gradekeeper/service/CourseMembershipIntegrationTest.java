@@ -125,6 +125,63 @@ class CourseMembershipIntegrationTest {
   assertEquals(new java.math.BigDecimal("75.00"),history.original());
  }
 
+ private long reviewer;
+ private long pendingChange() throws Exception {
+  reviewer=insert("INSERT INTO account(login_name,password_hash,role,display_name,must_change_pwd) VALUES(?,'test','registrar','教务',0)", "b7-"+course);
+  update("UPDATE course SET registrar_id=? WHERE id=?",reviewer,course);
+  courses.joinMembers(teacher,course,batch(a));
+  long sheet=sheets.createSheet(teacher,course,a).getSheetId();
+  sheets.confirm(teacher,sheet,scores(sheet,Map.of(s1,"72.5",s2,"68")));
+  sheets.unlock(teacher,sheet,scores(sheet,Map.of()));
+  var request=scores(sheet,Map.of(s1,"88.5",s2,"68"));
+  request.setPublicationNote("private-request");
+  return sheets.requestCorrection(teacher,sheet,request);
+ }
+ String progressOf(long student){
+  return com.chasetj36.gradekeeper.common.JsonUtil.toJson(new StudentExtensionService(()->borrowed)
+    .progress(new SessionUser(student,"student","测试",Role.STUDENT,false),course));
+ }
+ @Test void rejectionNeedsBothNotesAndNotifiesOnlyAffectedStudent() throws Exception {
+  long id=pendingChange();
+  for(String text:new String[]{null,"   ","　","长".repeat(501)}){
+   assertEquals(400,assertThrows(ApiException.class,()->sheets.resolveCorrection(reviewer,id,
+    new GradeCorrectionDao.Decision(false,"private",text))).getStatus());
+  }
+  assertEquals(400,assertThrows(ApiException.class,()->sheets.resolveCorrection(reviewer,id,
+   new GradeCorrectionDao.Decision(false," ","说明"))).getStatus());
+  assertFalse(progressOf(s1).contains("88.5"));
+  sheets.resolveCorrection(reviewer,id,new GradeCorrectionDao.Decision(false,"private","公开说明"));
+  String json=progressOf(s1);
+  assertTrue(json.contains("公开说明"));
+  assertFalse(json.contains("private")||json.contains("88.5"));
+  assertFalse(progressOf(s2).contains("公开说明"));
+  assertEquals(1,num("SELECT COUNT(*) FROM notification WHERE title='成绩更正申请未获批准' AND recipient_id="+s1));
+  assertEquals(0,num("SELECT COUNT(*) FROM notification WHERE title='成绩更正申请未获批准' AND recipient_id="+s2));
+  assertEquals(2,num("SELECT COUNT(*) FROM grade_publication WHERE course_id="+course));
+  update("UPDATE grade_correction SET student_note=NULL WHERE id=?",id);
+  assertTrue(progressOf(s1).contains("rejected"));
+  assertFalse(progressOf(s1).contains("private"));
+ }
+ @Test void approvalNotesDoNotLeakToUnchangedStudents() throws Exception {
+  long id=pendingChange();
+  sheets.resolveCorrection(reviewer,id,new GradeCorrectionDao.Decision(true,"private","已核算"));
+  String json=progressOf(s1);
+  assertTrue(json.contains("已核算")&&json.contains("88.5"));
+  assertFalse(json.contains("private"));
+  assertFalse(progressOf(s2).contains("已核算"));
+  assertEquals(0,num("SELECT COUNT(*) FROM grade_publication WHERE course_id="+course+" AND note LIKE '%private%'"));
+  assertThrows(ApiException.class,()->progressOf(s3));
+  assertThrows(ApiException.class,()->new StudentExtensionService(()->borrowed)
+    .progress(new SessionUser(teacher,"teacher","教师",Role.TEACHER,false),course));
+ }
+ @Test void failedPublicationRollsBackDecisionAndNotice() throws Exception {
+  long id=pendingChange();
+  update("UPDATE grade_sheet SET version=version+1 WHERE course_id=?",course);
+  assertThrows(ApiException.class,()->sheets.resolveCorrection(reviewer,id,new GradeCorrectionDao.Decision(true,"private","说明")));
+  assertEquals(1,num("SELECT COUNT(*) FROM grade_correction WHERE status='pending' AND student_note IS NULL AND id="+id));
+  assertEquals(0,num("SELECT COUNT(*) FROM notification WHERE title='成绩更正已公布' AND recipient_id="+s1));
+  assertEquals(2,num("SELECT COUNT(*) FROM grade_publication WHERE course_id="+course));
+ }
  @Test void registrarControlsDeadlineCorrectionAndArchiveInItsCourseScope() throws Exception {
   long registrar = insert("INSERT INTO account(login_name,password_hash,role,display_name,must_change_pwd) VALUES(?,'test','registrar','教务测试',0)", "reg-"+course);
   long outside = insert("INSERT INTO account(login_name,password_hash,role,display_name,must_change_pwd) VALUES(?,'test','registrar','范围外教务',0)", "reg-out-"+course);
@@ -159,7 +216,7 @@ class CourseMembershipIntegrationTest {
   assertEquals(1,sheets.pendingCorrections(registrar,false).size());
   assertTrue(sheets.pendingCorrections(outside,false).isEmpty());
   assertEquals(403,assertThrows(ApiException.class,()->sheets.resolveCorrection(outside,firstRequest,new GradeCorrectionDao.Decision(true,null))).getStatus());
-  sheets.resolveCorrection(registrar,firstRequest,new GradeCorrectionDao.Decision(false,"请再复查"));
+  sheets.resolveCorrection(registrar,firstRequest,new GradeCorrectionDao.Decision(false,"请再复查","依据不足"));
   assertEquals(0,num(correctionNotices));
   assertEquals("75.0",ownCourse(s1).getScore());
   long secondRequest = sheets.requestCorrection(teacher,sheet,amendment);

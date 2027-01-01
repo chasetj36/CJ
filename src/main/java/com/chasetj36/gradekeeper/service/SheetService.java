@@ -266,7 +266,11 @@ public class SheetService {
 
     public void resolveCorrection(long registrar, long id, GradeCorrectionDao.Decision decision) {
         if (decision == null || decision.approve() == null) throw ApiException.badRequest("请选择审批结果");
-        String note = decision.note() == null ? "" : decision.note().strip();
+        String note = approvalText(decision.note());
+        String studentNote = approvalText(decision.studentNote());
+        if (studentNote.length() > 500 || (!decision.approve() && studentNote.isEmpty())) {
+            throw ApiException.badRequest("驳回须填写学生可见说明，最多 500 字");
+        }
         if (note.length() > 500 || (!decision.approve() && note.isEmpty())) {
             throw ApiException.badRequest("驳回须说明原因，审批意见最多 500 字");
         }
@@ -274,6 +278,8 @@ public class SheetService {
             var request = corrections.forReviewer(conn, registrar, id);
             var h = requireOwned(conn, request.teacherId(), request.sheetId());
             if (!Long.valueOf(registrar).equals(h.getRegistrarId())) throw ApiException.forbidden("该申请不在您的教务管理范围内");
+            // 先以条件更新争取唯一处理权。后续公布或通知失败时同事务回滚。
+            corrections.resolve(conn, id, registrar, decision.approve(), note, studentNote.isEmpty() ? null : studentNote);
             if (decision.approve()) {
                 GradeSubmit body = request.body();
                 requireEditable(conn, request.teacherId(), h.getSheetId(), body.getVersion());
@@ -282,12 +288,23 @@ public class SheetService {
                 if (!changes.equals(request.changes())) {
                     throw ApiException.conflict("CORRECTION_CHANGED", "实际差异已变化，请退回教师重新提交");
                 }
+                // 整班版本共用公布说明，个人处理说明只在本人进度接口中提供。
+                body.setPublicationNote("本次正式成绩已由教务核准，个人变更请查看成绩处理进度。");
                 publish(conn, h, registrar, body, prepared);
                 dao.notifyApprovedCorrection(conn, h.getSheetId(), changes);
+            } else {
+                try {
+                    CommunicationService.notifyRejectedCorrection(conn, h.getCourseId(), request.changes());
+                } catch (java.sql.SQLException e) {
+                    throw new IllegalStateException("写入更正驳回通知失败", e);
+                }
             }
-            corrections.resolve(conn, id, registrar, decision.approve(), note);
             return null;
         });
+    }
+
+    private static String approvalText(String text) {
+        return text == null ? "" : text.replace('\u00a0', ' ').replace('\u202f', ' ').strip();
     }
 
     private void requireManagedPublication(GradeSheetDao.Header h) {

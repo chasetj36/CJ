@@ -116,12 +116,15 @@ function createApprovalView(host, tabs, confirmDecision) {
         <div class="ra-table" role="region" tabindex="0" aria-label="学生更正明细"><table><thead><tr><th>学生 / 学号</th><th>成绩项目</th><th>原公布值</th><th>申请值</th><th>变化</th></tr></thead>
         ${row.changes.map(c=>'<tbody>'+comparison(c)+'</tbody>').join('')}</table></div>
         ${row.changes.some(same)?'<p>总评不变的学生也可能有分项或权重调整，请核对明细。</p>':''}</section>
-        <footer>${pending?`<h3><label for="registrarNote">审批意见</label><small id="raCount"></small></h3>
-          <textarea class="input" id="registrarNote" maxlength="500" rows="4" placeholder="批准可选填，驳回请说明原因"></textarea>
+        <footer>${pending?`<h3><label for="registrarNote">审批意见（教师与教务可见）</label><small id="raCount"></small></h3>
+          <textarea class="input" id="registrarNote" maxlength="500" rows="2" placeholder="批准可选填，驳回请说明原因"></textarea>
+          <h3><label for="studentNote">学生可见说明</label><small id="studentNoteCount"></small></h3>
+          <p id="studentNoteHint">此说明将展示给本次更正涉及的 ${row.changes.length} 名学生，请勿填写其他学生信息或内部管理内容。</p>
+          <textarea class="input" id="studentNote" aria-describedby="studentNoteHint studentNoteCount" maxlength="500" rows="2" placeholder="请说明处理依据、成绩影响及下一步"></textarea>
           <p role="alert">${esc(warning?.text||'')}</p>
           <div><button class="btn ra-reject" ${warning?.resolved?'disabled':''}>驳回</button>
           <button class="btn btn-primary" ${warning?'disabled':''}>批准并公布</button></div>`:
-          '<h3>审批结果 · '+labels[row.status]+(row.status==='rejected'?'（申请值未生效）':'')+'</h3><small>'+shortDate(row.reviewedAt)+'</small><div class="ra-reason">'+esc(row.reviewNote||'未填写审批意见')+'</div>'}</footer>`;
+          '<h3>审批结果 · '+labels[row.status]+(row.status==='rejected'?'（申请值未生效）':'')+'</h3><small>'+shortDate(row.reviewedAt)+'</small><div class="ra-reason">'+'教师与教务可见　'+esc(row.reviewNote||'未填写审批意见')+'</div><div class="ra-reason">学生可见说明　'+esc(row.studentNote||'未单独填写，按处理结果显示通用说明')+'</div>'}</footer>`;
       const comparisonTable=detail.querySelector('.ra-table');
       if(comparisonTable.scrollHeight>comparisonTable.clientHeight){
         comparisonTable.insertAdjacentHTML('afterend','<small class="ra-scroll-hint">向下滚动表格，核对全部学生及分项。</small>');
@@ -129,9 +132,12 @@ function createApprovalView(host, tabs, confirmDecision) {
       detail.querySelector('.ra-back').onclick=()=>{reading=false;grid.classList.remove('ra-reading');list.querySelector('[aria-pressed=true]').focus();};
       if(!pending)return;
       const note=detail.querySelector('textarea'),alert=detail.querySelector('[role=alert]');
-      note.value=drafts.get(id)||'';
-      note.oninput=()=>{
-        drafts.set(id,note.value);
+      const student=detail.querySelector('#studentNote');
+      note.value=drafts.get(id)?.note||'';
+      student.value=drafts.get(id)?.student||'';
+      student.oninput=note.oninput=()=>{
+        drafts.set(id,{note:note.value,student:student.value});
+        detail.querySelector('#studentNoteCount').textContent='驳回必填 · '+student.value.length+' / 500';
         detail.querySelector('#raCount').textContent='驳回必填 · '+note.value.length+' / 500';
         alert.textContent=warning?.text||'';
       };
@@ -139,7 +145,8 @@ function createApprovalView(host, tabs, confirmDecision) {
       detail.querySelectorAll('footer button').forEach((button,i)=>button.onclick=()=>{
         const approve=i===1;
         if(!approve&&!note.value.trim()){alert.textContent='请填写驳回原因';note.focus();return;}
-        confirmDecision(row,approve,note.value.trim(),error=>{
+        if(!approve&&!student.value.trim()){alert.textContent='驳回时请填写学生可见说明';student.focus();return;}
+        confirmDecision(row,approve,note.value.trim(),student.value.trim(),error=>{
           if(!error){drafts.delete(id);blocked.delete(id);selected=null;reading=false;return;}
           const changed=error.code==='CORRECTION_CHANGED';
           const resolved=['CORRECTION_RESOLVED','SHEET_LOCKED','VERSION_CONFLICT'].includes(error.code);

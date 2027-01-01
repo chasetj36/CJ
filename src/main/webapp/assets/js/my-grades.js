@@ -70,7 +70,73 @@
     return '<dl class="result-components" aria-label="已公布分项成绩">' + rows + '</dl>';
   }
 
-  function resultCard(c) {
+  function processing(data) {
+    const c = data.course, last = data.corrections[0], exam = !!c.examSource;
+    const events = [];
+    function add(at, title, text, tone = '') {
+      if (at) events.push({at, title, text, tone});
+    }
+    function points(n) { return n == null ? '未留存' : Number(n) + ' 分'; }
+    function changeText(item) {
+      if (item.newScore == null) return '本次未留存新总评';
+      if (item.oldScore == null) return '正式成绩 ' + points(item.newScore);
+      const diff = Math.round((Number(item.newScore) - Number(item.oldScore)) * 100);
+      const digits = diff % 10 === 0 ? 1 : 2;
+      return points(item.oldScore) + ' → ' + points(item.newScore) +
+        (diff ? '（' + (diff > 0 ? '+' : '') + (diff / 100).toFixed(digits) + '）' : '（总评不变）');
+    }
+    const titles = {pending:'更正审批中', rejected:'更正已驳回', approved:'更正已生效'};
+    const unchanged = '本次更正未获批准，原正式成绩保持不变。';
+    const waiting = '教师已提交成绩更正申请，正在等待教务审批。审批完成前，原正式成绩仍然有效。';
+    function explanation(item) {
+      if (item.status === 'pending') return waiting;
+      if (item.status === 'rejected') return item.studentNote || unchanged;
+      return item.studentNote || '更正已获批准，正式成绩已更新。';
+    }
+    data.corrections.forEach((item, i) => {
+      const approved = item.status === 'approved';
+      const parts = approved && item.oldParts !== item.newParts ?
+        ' 分项：' + (item.oldParts || '未留存') + ' → ' + (item.newParts || '未留存') : '';
+      if (item.reviewedAt && item.status !== 'pending') add(item.reviewedAt, titles[item.status],
+        (approved ? changeText(item) + '。' : item.studentNote ? '原成绩保持不变。' : '') + explanation(item) + parts, item.status);
+      add(item.submittedAt, item.status === 'pending' ? (data.corrections[i+1]?.status === 'rejected' ? '重新提交 · 更正审批中' : titles.pending) :
+        (data.corrections[i+1]?.status === 'rejected' ? '重新提交更正' : '提交成绩更正'),
+        item.status === 'pending' ? waiting : '提交时原成绩继续有效。', item.status === 'pending' ? 'pending' : '');
+    });
+    data.exams.forEach(e => add(e.publishedAt, '教务核定 · ' + ExamAssessments.label(e.kind),
+      e.score == null ? '记录考试状态，无分数。' : '核定结果 ' + points(e.score)));
+    data.reviews.forEach(r => {
+      add(r.repliedAt, '教师已答复复核', '可在复核记录中查看答复。');
+      add(r.submittedAt, '提交成绩复核', '复核申请不会直接修改成绩。');
+    });
+    data.publications.forEach((p, i, all) => {
+      if (!Number(p.corrected)) add(p.publishedAt, p.source === 'baseline' ? '历史留存' :
+        (i === all.length-1 ? '首次正式公布' : '正式公布'), '课程正式成绩 ' + points(p.score));
+    });
+    events.sort((a,b) => b.at.localeCompare(a.at));
+    const status = last?.status;
+    const currentTitle = exam && status === 'approved' ? '课程正式成绩已更正' : titles[status];
+    const examHelp = '当前有效结果以教务核定为准。如有疑问，请联系任课教师或教务。';
+    const advice = status === 'pending' ? '请等待教务处理，无需重复提交。' :
+      status === 'rejected' ? '无需再次操作。如有疑问，请联系任课教师。' :
+      '请核对当前有效成绩，无需确认。如有疑问，请联系任课教师。';
+    const next = c.reviewStatus === 'pending' ?
+      '<a href="affairs.html?tab=reviews&course=' + c.courseId + '">复核处理中 · 查看申请进度</a>' :
+      !exam && status !== 'pending' ? '<button type="button" data-to-review>申请成绩复核</button>' : '';
+    return `<section class="grade-progress" aria-label="成绩处理结果">
+      ${exam ? '<p class="gp-exam">课程正式公布成绩　'+esc(points(data.publications[0]?.score))+'<br>'+examHelp+'</p>' : ''}
+      ${last ? `<div class="gp-status ${status}">
+        <h3>${currentTitle}<time>${status === 'pending'?'提交':'处理'}于 ${esc(last.reviewedAt || last.submittedAt)}</time></h3>
+        ${status === 'approved' ? '<strong>课程正式成绩　'+esc(changeText(last))+'</strong>' : ''}
+        ${status === 'rejected' && last.studentNote ? '<strong>原正式成绩保持不变</strong>' : ''}<p>${esc(explanation(last))}</p></div>` : ''}
+      <div class="gp-next">${!exam || status === 'pending' ? advice : ''} ${next}</div>
+      <details class="gp-log"><summary>成绩处理进度 <small>${events.length} 条记录</small></summary>
+        <ol>${events.map(e=>`<li class="${e.tone}"><time>${esc(e.at)}</time><b>${esc(e.title)}</b><p>${esc(e.text)}</p></li>`).join('')}</ol>
+        ${!events.length ? '<p>暂无可回查的处理记录。</p>' : ''}
+      </details></section>`;
+  }
+
+  function resultCard(c, data) {
     return '<div class="result-card" id="result-course-' + c.courseId + '">' +
       subjectIcon(c) +
       '<div class="row-main">' +
@@ -79,20 +145,21 @@
         (c.examSource ? '<span class="cell-sub">教务确认 · ' + esc(ExamAssessments.label(c.examSource)) + '</span>' :
         '') +
         '<div class="result-meta">' + esc(AcademicTerm.label(c.termCode)) +
-          ' · 任课教师：' + esc(c.teacher) + ' · 公布时间：' + esc(dateTime(c).slice(0, 16)) + '</div>' +
-        '<span class="chip chip-done">已公布</span>' +
+          ' · 任课教师：' + esc(c.teacher) + (c.examSource ? ' · 核定时间：' : ' · 公布时间：') + esc(dateTime(c)) + '</div>' +
+        '<span class="chip chip-done">' + (c.examSource ? '考试已核定' : '已正式公布') + '</span>' +
         '<span class="result-own">' + (c.classRank && c.classRank.leaderboardAvailable ?
           '班级成绩榜已开放' : '仅本人可见') + '</span>' +
       '</div>' +
-      '<div class="result-score"><b>' + esc(c.score ?? ExamAssessments.label(c.examSource)) + '</b><span>本人最终成绩</span>' +
+      '<div class="result-score"><b>' + esc(c.score ?? ExamAssessments.label(c.examSource)) + '</b><span>当前有效成绩 · ' + (c.examSource ? '考试核定' : '正式公布') + '</span>' +
         (c.classRank ? '<span class="student-rank">' + esc(classRankLabel(c)) + '</span>' +
           '<span>按本课程加入时的班级分组</span>' : '') + leaderboardButton(c) + '</div>' +
       (!c.examSource ? publishedComponents(c.components) : '') +
       '</div>' +
+      processing(data) +
       '<details class="publication-history" data-course-id="' + c.courseId + '"><summary>' +
         (c.examSource ? '查看常规成绩公布轨迹' : '查看正式公布轨迹') + '</summary>' +
       '<p class="insight-note">只展示正式公布结果。启用前仅保留最近结果，更早版本无法还原。</p><div class="publication-list"></div></details>' +
-      (c.examSource ? '<p class="insight-note">如对教务核定结果有疑问，请联系任课教师或教务。</p>' :
+      (c.examSource ? '' :
         '<section class="grade-review"><h3>成绩复核</h3><div data-reviews></div>' +
         '<a href="affairs.html?tab=reviews&course=' + c.courseId + '">在通知与申请中查看</a></section>');
   }
@@ -178,7 +245,7 @@
       }
       drafts.delete(c.courseId);
       updateReviewStatus(c, 'pending');
-      if (host.isConnected) loadReviews(c, host);
+      if (host.isConnected) openDetail(c);
     };
   }
 
@@ -206,11 +273,31 @@
   }
   card.addEventListener('publication-unavailable', publicationFallback);
 
-  function openDetail(course, publication) {
+  async function openDetail(course, publication) {
     if (!course || !course.published) return;
     showNotice('');
-    card.innerHTML = resultCard(course);
-    drawer.showModal();
+    card.innerHTML = hint('正在核对当前有效成绩…');
+    const pending = card.firstElementChild;
+    if (!drawer.open) drawer.showModal();
+    let data;
+    try {
+      data = await API.get('my/progress', {courseId:course.courseId});
+    } catch (error) {
+      if (!pending.isConnected) return;
+      card.innerHTML = hint(error.message || '读取失败') + '<button class="btn btn-ghost">重试</button>';
+      card.querySelector('button').onclick = () => openDetail(course, publication);
+      return;
+    }
+    if (!pending.isConnected) return;
+    Object.assign(course, data.course);
+    // 以同一事务中返回的有效成绩和进度绘制详情。
+    card.innerHTML = resultCard(course, data);
+    const link = card.querySelector('[data-to-review]');
+    if (link) link.onclick = () => {
+      const target = card.querySelector('#reviewReason') || card.querySelector('.grade-review');
+      target.scrollIntoView({block:'center'});
+      target.focus();
+    };
     drawer.scrollTop = 0;
     const reviews = card.querySelector('[data-reviews]');
     if (reviews) loadReviews(course, reviews);

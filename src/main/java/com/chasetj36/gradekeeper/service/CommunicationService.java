@@ -147,6 +147,20 @@ public class CommunicationService {
                 + "WHERE gs.id=? AND g.published_score IS NOT NULL", sheetId);
     }
 
+    static void notifyRejectedCorrection(Connection c, long courseId, List<GradeCorrectionDao.Change> changes)
+            throws SQLException {
+        for (var change : changes) {
+            execute(c, """
+                    INSERT INTO notification(recipient_id,title,message,destination)
+                    SELECT cm.student_id,'成绩更正申请未获批准',
+                           CONCAT(c.name,' 的成绩更正未获批准，原成绩保持不变，请查看处理说明。'),
+                           CONCAT('grades:', c.id)
+                    FROM course_member cm JOIN course c ON c.id=cm.course_id
+                    WHERE c.id=? AND cm.student_id=?
+                    """, courseId, change.studentId());
+        }
+    }
+
     public static void notifyApprovedCorrection(Connection c, long sheetId, List<GradeCorrectionDao.Change> changes)
             throws SQLException {
         String sql = """

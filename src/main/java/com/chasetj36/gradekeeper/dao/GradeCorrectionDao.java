@@ -15,13 +15,15 @@ public class GradeCorrectionDao {
     public record Change(long studentId, String studentNo, String name, String before, String after,
                          String beforeParts, String afterParts) {}
     public record Review(long id, long courseId, long sheetId, String courseName, String className, String teacher,
-                         String status, String reason, String submittedAt, String reviewNote, String reviewedAt,
+                         String status, String reason, String submittedAt, String reviewNote, String studentNote, String reviewedAt,
                          List<Change> changes) {}
     public record Request(long sheetId, long teacherId, GradeSubmit body, List<Change> changes) {}
-    public record Decision(Boolean approve, String note) {}
+    public record Decision(Boolean approve, String note, String studentNote) {
+        public Decision(Boolean approve, String note) { this(approve, note, null); }
+    }
 
     private static final String REVIEW_QUERY = """
-            SELECT r.id, r.course_id, r.sheet_id, r.status, r.reason, r.changes, r.review_note,
+            SELECT r.id, r.course_id, r.sheet_id, r.status, r.reason, r.changes, r.review_note, r.student_note,
                    DATE_FORMAT(r.submitted_at, '%Y-%m-%d %H:%i:%s') AS submitted_at,
                    DATE_FORMAT(r.reviewed_at, '%Y-%m-%d %H:%i:%s') AS reviewed_at,
                    c.name AS course_name, cl.name AS class_name, a.display_name AS teacher
@@ -80,7 +82,7 @@ public class GradeCorrectionDao {
                 while (rows.next()) result.add(new Review(rows.getLong("id"),rows.getLong("course_id"),
                         rows.getLong("sheet_id"),rows.getString("course_name"),rows.getString("class_name"),
                         rows.getString("teacher"),rows.getString("status"),rows.getString("reason"),
-                        rows.getString("submitted_at"),rows.getString("review_note"),rows.getString("reviewed_at"),readChanges(rows)));
+                        rows.getString("submitted_at"),rows.getString("review_note"),rows.getString("student_note"),rows.getString("reviewed_at"),readChanges(rows)));
             }
             return result;
         } catch (SQLException e) {
@@ -107,15 +109,16 @@ public class GradeCorrectionDao {
         }
     }
 
-    public void resolve(Connection conn, long id, long registrar, boolean approved, String note) {
+    public void resolve(Connection conn, long id, long registrar, boolean approved, String note, String studentNote) {
         try (var ps = conn.prepareStatement("""
-                UPDATE grade_correction SET status=?, reviewer_id=?, review_note=?, reviewed_at=NOW()
+                UPDATE grade_correction SET status=?, reviewer_id=?, review_note=?, student_note=?, reviewed_at=NOW()
                 WHERE id=? AND status='pending'
                 """)) {
             ps.setString(1,approved ? "approved" : "rejected");
             ps.setLong(2,registrar);
             ps.setString(3,note);
-            ps.setLong(4,id);
+            ps.setString(4,studentNote);
+            ps.setLong(5,id);
             if (ps.executeUpdate()!=1) throw ApiException.conflict("CORRECTION_RESOLVED","该申请已处理");
         } catch (SQLException e) {
             throw new IllegalStateException("保存审批结果失败", e);

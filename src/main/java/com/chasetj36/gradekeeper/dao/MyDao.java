@@ -112,9 +112,16 @@ public class MyDao {
                     + "WHERE s.account_id = ?";
 
     public List<MyCourse> listCourses(long studentId) {
+        try (Connection conn = connections.open()) {
+            return listCourses(conn, studentId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("读取学生成绩失败", e);
+        }
+    }
+
+    public static List<MyCourse> listCourses(Connection conn, long studentId) {
         List<MyCourse> result = new ArrayList<>();
-        try (Connection conn = connections.open();
-             PreparedStatement ps = conn.prepareStatement(SQL_MY_COURSES)) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_MY_COURSES)) {
             ps.setLong(1, studentId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -243,7 +250,7 @@ public class MyDao {
      * <p>库里是 DECIMAL(6,2)，0 分读出来是 0.00；0 位小数的课程应该显示 0，
      * 1 位的显示 0.0。0 分必须照常显示，不能当成空（BR08）。
      */
-    private String format(BigDecimal value, int decimalPlaces) {
+    private static String format(BigDecimal value, int decimalPlaces) {
         return value.setScale(decimalPlaces, RoundingMode.HALF_UP).toPlainString();
     }
 }

@@ -232,17 +232,18 @@
 
   if (approvalPage) document.querySelector('.office-heading p').textContent='核对已公布成绩与教师提交的更正，查看审批结果';
 
-  function confirmDecision(row, accepted, note, finish) {
+  function confirmDecision(row, accepted, note, studentNote, finish) {
     const label=accepted?'批准并公布':'驳回申请';
     const course=courses.find(c=>c.courseId===row.courseId);
     start('确认'+label+'？',
       '<p>'+esc(AcademicTerm.label(course?.termCode))+' · '+esc(row.teacher)+'</p>'+
       '<p>'+esc(row.courseName)+' · '+esc(row.className)+' · 申请 #'+row.id+'</p>'+
       '<p>涉及 '+row.changes.length+' 名学生。'+(accepted?'批准后立即公布更正成绩。':'教师需重新提交，当前公布成绩保持不变。')+'</p>'+
-      '<div class="ra-reason">审批意见　'+esc(note||'未填写')+'</div>',
+      '<div class="ra-reason">教师与教务可见　'+esc(note||'未填写')+'</div>'+
+      '<div class="ra-reason">学生可见说明　'+esc(studentNote||'更正已获批准，正式成绩已更新。')+'</div>',
       label,async function(){
         try {
-          await API.post('registrar/corrections/'+row.id,{approve:accepted,note});
+          await API.post('registrar/corrections/'+row.id,{approve:accepted,note,studentNote});
         } catch(error) {
           if (!finish(error)) throw error;
           dialog.close();
